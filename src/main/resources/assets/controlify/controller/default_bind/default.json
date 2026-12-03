@@ -38,6 +38,7 @@
     "controlify:inv_select": ["controlify:button/south"],
     "controlify:inv_quick_move": ["controlify:button/north"],
     "controlify:inv_take_half": ["controlify:button/west"],
+    "controlify:inv_swap_offhand": ["controlify:button/right_stick"],
     "controlify:pick_block": ["controlify:button/dpad_left"],
     "controlify:radial_menu": ["controlify:button/dpad_right"],
     "controlify:radial_axis_up": ["controlify:axis/right_stick_up"],

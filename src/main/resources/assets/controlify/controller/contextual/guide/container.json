@@ -80,6 +80,15 @@
       "where": "right",
       "if": { "all_of": ["controlify:hovering_slot", "controlify:holding_item", "controlify:can_place_held_item"] },
       "then": { "translate": "controlify.guide.container.take_one" }
+    },
+    {
+      "for": "controlify:inv_swap_offhand",
+      "where": "right",
+      "if": {
+        "all_of": ["controlify:hovering_slot"],
+        "none_of": ["controlify:holding_item"]
+      },
+      "then": { "translate": "controlify.guide.container.swap_offhand" }
     }
   ]
 }

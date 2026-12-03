@@ -67,6 +67,7 @@ keyboard layout [shortcuts](../resource-packs/keyboard-layouts#keys).
 | `controlify:inv_select` | Select Item | `controlify:container` |
 | `controlify:inv_quick_move` | Quick Move | `controlify:container` |
 | `controlify:inv_take_half` | Take Half | `controlify:container` |
+| `controlify:inv_swap_offhand` | Swap With Offhand | `controlify:container` |
 | `controlify:drop_inventory` | Drop Item (In Containers) | `controlify:container` |
 
 ## Creative
