@@ -27,14 +27,19 @@ import org.jetbrains.annotations.Nullable;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.util.Optional;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
-public class SDLControllerBackend extends ControllerBackend {
+public class SDLControllerBackend extends ControllerBackend implements SdlCallbacks.EventFilter {
 	private final Sdl sdl;
 	private final ControlifyLogger logger;
 	private final SDLControllerEventStage controllerEventStage;
 	private final EventBus<SDLControllerEvent> controllerEventBus;
 
-	private SdlEvent event;
+	// controller events mirrored from the native queue by the event watch registered
+	// in setup(); never consume the native queue, it may be shared with other SDL users
+	private final Queue<SdlEvent> controllerEvents = new ConcurrentLinkedQueue<>();
+	private boolean eventWatchRegistered;
 	private long lastFrameTimeNanos = -1;
 
 	public SDLControllerBackend(Sdl sdl, Controlify controlify, ControllerManager controllerManager) {
@@ -43,11 +48,15 @@ public class SDLControllerBackend extends ControllerBackend {
 		this.logger = CUtil.LOGGER.createSubLogger("SDLControllerBackend");
 		this.controllerEventStage = new SDLControllerEventStage();
 		this.controllerEventBus = new EventBus<>();
-		this.event = new SdlEvent();
 	}
 
 	@Override
 	public void setup() {
+		if (!this.sdl.events().SDL_AddEventWatch(this, SdlPointer.NULL)) {
+			throw new IllegalStateException("Failed to register SDL event watch");
+		}
+		this.eventWatchRegistered = true;
+
 		this.logger.debugLog("Loading gamepad mappings...");
 
 		Optional<Resource> resourceOpt = Minecraft.getInstance().getResourceManager()
@@ -102,19 +111,43 @@ public class SDLControllerBackend extends ControllerBackend {
 
 	@Override
 	public void pollEvents() {
-		if (this.event == null) {
-			this.logger.warn("SDL_Event has somehow been set to null. Recreating...");
-			this.event = new SdlEvent();
+		// on platforms where nothing else pumps SDL's event loop, device
+		// detection and event generation rely on us pumping explicitly
+		this.sdl.events().SDL_PumpEvents();
+
+		SdlEvent event;
+		while ((event = this.controllerEvents.poll()) != null) {
+			this.controllerEventStage.onEvent(event, this::onControllerEvent);
 		}
 
-		while (this.sdl.events().SDL_PollEvent(this.event)) {
-			this.controllerEventStage.onEvent(this.event, this::onControllerEvent);
-		}
+		// drop the native copies of mirrored events so the queue cannot grow unboundedly
+		this.sdl.events().SDL_FlushEvents(SdlEvents.SDL_EVENT_JOYSTICK_AXIS_MOTION,
+				SdlEvents.SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED);
 
 		long timeNanos = this.sdl.timer().SDL_GetTicksNS();
 		long deltaTimeNanos = this.lastFrameTimeNanos == -1 ? 0 : timeNanos - this.lastFrameTimeNanos;
 		this.lastFrameTimeNanos = timeNanos;
 		this.onControllerEvent(new SDLControllerEvent.Frame(timeNanos, deltaTimeNanos));
+	}
+
+	@Override
+	public boolean filter(SdlPointer userdata, SdlEvent event) {
+		int type = event.type();
+		if (type >= SdlEvents.SDL_EVENT_JOYSTICK_AXIS_MOTION
+				&& type <= SdlEvents.SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED) {
+			this.controllerEvents.offer(event);
+		}
+		// never consume: events must stay in the native queue for other consumers
+		return true;
+	}
+
+	@Override
+	public void close() {
+		if (this.eventWatchRegistered) {
+			this.sdl.events().SDL_RemoveEventWatch(this, SdlPointer.NULL);
+			this.eventWatchRegistered = false;
+		}
+		this.controllerEvents.clear();
 	}
 
 	private void onControllerEvent(SDLControllerEvent event) {
