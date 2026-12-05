@@ -337,6 +337,9 @@ public class ControllerCoordinator implements AutoCloseable {
 			return;
 		}
 		this.closed = true;
+		if (this.backend != null) {
+			this.backend.close();
+		}
 		this.inputSubscriptions.values().forEach(EventSource.Subscription::close);
 		this.inputSubscriptions.clear();
 		this.controllersWithInput.clear();

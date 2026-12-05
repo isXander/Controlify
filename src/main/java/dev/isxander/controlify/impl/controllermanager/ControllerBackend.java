@@ -37,6 +37,11 @@ public abstract class ControllerBackend {
 	/// them, potentially creating controllers and adding them to {@link ControllerManager}.
 	public abstract void pollEvents();
 
+	/// Called when the game is stopping, allowing the backend to release
+	/// any resources or native registrations. Does nothing by default.
+	public void close() {
+	}
+
 	protected ControllerType getControllerType(HIDID hidId) {
 		return this.controlify.controllerTypeManager().getControllerType(hidId);
 	}
