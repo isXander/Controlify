@@ -1,0 +1,25 @@
+// redirects Maven Central to Google's mirror to avoid 429s on shared runners.
+// Installed into ~/.gradle/init.d by the workflows; local builds use Central directly.
+
+def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def centralHosts = ['repo.maven.apache.org', 'repo1.maven.org'] as Set
+
+def mirrorCentral = { RepositoryHandler repos ->
+    repos.withType(MavenArtifactRepository).configureEach { repo ->
+        if (repo.url.host in centralHosts) {
+            logger.info("Redirecting repository '${repo.name}' (${repo.url}) to $mirrorUrl")
+            repo.url = mirrorUrl
+        }
+    }
+}
+
+beforeSettings { settings ->
+    mirrorCentral(settings.pluginManagement.repositories)
+    mirrorCentral(settings.buildscript.repositories)
+    mirrorCentral(settings.dependencyResolutionManagement.repositories)
+}
+
+allprojects { project ->
+    mirrorCentral(project.buildscript.repositories)
+    mirrorCentral(project.repositories)
+}
