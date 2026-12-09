@@ -27,6 +27,8 @@ import org.jetbrains.annotations.Nullable;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.util.Optional;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 public class SDLControllerBackend extends ControllerBackend {
 	private final Sdl sdl;
@@ -34,7 +36,9 @@ public class SDLControllerBackend extends ControllerBackend {
 	private final SDLControllerEventStage controllerEventStage;
 	private final EventBus<SDLControllerEvent> controllerEventBus;
 
-	private SdlEvent event;
+	private final Queue<SdlEvent> controllerEvents = new ConcurrentLinkedQueue<>();
+	// must be the same instance for add/remove: the FFM callback address is cached per callback object
+	private final SdlCallbacks.EventFilter eventWatch = this::onSdlEvent;
 	private long lastFrameTimeNanos = -1;
 
 	public SDLControllerBackend(Sdl sdl, Controlify controlify, ControllerManager controllerManager) {
@@ -43,11 +47,18 @@ public class SDLControllerBackend extends ControllerBackend {
 		this.logger = CUtil.LOGGER.createSubLogger("SDLControllerBackend");
 		this.controllerEventStage = new SDLControllerEventStage();
 		this.controllerEventBus = new EventBus<>();
-		this.event = new SdlEvent();
 	}
 
 	@Override
 	public void setup() {
+		// Usually Controlify does not share an SDL instance and therefore an event queue with Minecraft.
+		// This would mean that we could use SDL_PollEvents instead of SDL_AddEventWatch.
+		// Android launchers, however, give Controlify and Minecraft the same instance of SDL,
+		// leaving the event queue polling in contention; both would attempt to drain, one would get nothing.
+		if (!this.sdl.events().SDL_AddEventWatch(this.eventWatch, SdlPointer.NULL)) {
+			throw new IllegalStateException("Failed to register SDL event watch");
+		}
+
 		this.logger.debugLog("Loading gamepad mappings...");
 
 		Optional<Resource> resourceOpt = Minecraft.getInstance().getResourceManager()
@@ -81,8 +92,8 @@ public class SDLControllerBackend extends ControllerBackend {
 			} finally {
 				if (stream != null) {
 					// I think SDL_AddGamepadMappingsFromIO closes this stream
-					// as it JVM crashes if I call this
-					//this.sdl.ioStream().SDL_CloseIO(stream);
+					// as it JVM crashes if I call this:
+					// this.sdl.ioStream().SDL_CloseIO(stream);
 				}
 			}
 		} catch (Throwable e) {
@@ -102,19 +113,44 @@ public class SDLControllerBackend extends ControllerBackend {
 
 	@Override
 	public void pollEvents() {
-		if (this.event == null) {
-			this.logger.warn("SDL_Event has somehow been set to null. Recreating...");
-			this.event = new SdlEvent();
+		// on platforms where nothing else pumps SDL's event loop, device
+		// detection and event generation rely on us pumping explicitly
+		this.sdl.events().SDL_PumpEvents();
+
+		SdlEvent event;
+		while ((event = this.controllerEvents.poll()) != null) {
+			this.controllerEventStage.onEvent(event, this::onControllerEvent);
 		}
 
-		while (this.sdl.events().SDL_PollEvent(this.event)) {
-			this.controllerEventStage.onEvent(this.event, this::onControllerEvent);
-		}
+		// drop the native copies of mirrored events so the queue cannot grow unboundedly
+		this.sdl.events().SDL_FlushEvents(
+				SdlEvents.SDL_EVENT_JOYSTICK_AXIS_MOTION,
+				SdlEvents.SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED
+		);
 
 		long timeNanos = this.sdl.timer().SDL_GetTicksNS();
 		long deltaTimeNanos = this.lastFrameTimeNanos == -1 ? 0 : timeNanos - this.lastFrameTimeNanos;
 		this.lastFrameTimeNanos = timeNanos;
 		this.onControllerEvent(new SDLControllerEvent.Frame(timeNanos, deltaTimeNanos));
+	}
+
+	private boolean onSdlEvent(SdlPointer userdata, SdlEvent event) {
+		int type = event.type();
+		if (type >= SdlEvents.SDL_EVENT_JOYSTICK_AXIS_MOTION
+				&& type <= SdlEvents.SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED) {
+			this.controllerEvents.offer(event);
+		}
+		// always succeed: although this is technically SDL_EventFilter
+		// and the return value is the filter result, SDL event watches change
+		// the semantics to be "success"
+		return true;
+	}
+
+	@Override
+	public void close() {
+		// no-op if it was never registered
+		this.sdl.events().SDL_RemoveEventWatch(this.eventWatch, SdlPointer.NULL);
+		this.controllerEvents.clear();
 	}
 
 	private void onControllerEvent(SDLControllerEvent event) {
