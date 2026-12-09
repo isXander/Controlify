@@ -30,16 +30,15 @@ import java.util.Optional;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-public class SDLControllerBackend extends ControllerBackend implements SdlCallbacks.EventFilter {
+public class SDLControllerBackend extends ControllerBackend {
 	private final Sdl sdl;
 	private final ControlifyLogger logger;
 	private final SDLControllerEventStage controllerEventStage;
 	private final EventBus<SDLControllerEvent> controllerEventBus;
 
-	// controller events mirrored from the native queue by the event watch registered
-	// in setup(); never consume the native queue, it may be shared with other SDL users
 	private final Queue<SdlEvent> controllerEvents = new ConcurrentLinkedQueue<>();
-	private boolean eventWatchRegistered;
+	// must be the same instance for add/remove: the FFM callback address is cached per callback object
+	private final SdlCallbacks.EventFilter eventWatch = this::onSdlEvent;
 	private long lastFrameTimeNanos = -1;
 
 	public SDLControllerBackend(Sdl sdl, Controlify controlify, ControllerManager controllerManager) {
@@ -52,10 +51,13 @@ public class SDLControllerBackend extends ControllerBackend implements SdlCallba
 
 	@Override
 	public void setup() {
-		if (!this.sdl.events().SDL_AddEventWatch(this, SdlPointer.NULL)) {
+		// Usually Controlify does not share an SDL instance and therefore an event queue with Minecraft.
+		// This would mean that we could use SDL_PollEvents instead of SDL_AddEventWatch.
+		// Android launchers, however, give Controlify and Minecraft the same instance of SDL,
+		// leaving the event queue polling in contention; both would attempt to drain, one would get nothing.
+		if (!this.sdl.events().SDL_AddEventWatch(this.eventWatch, SdlPointer.NULL)) {
 			throw new IllegalStateException("Failed to register SDL event watch");
 		}
-		this.eventWatchRegistered = true;
 
 		this.logger.debugLog("Loading gamepad mappings...");
 
@@ -90,8 +92,8 @@ public class SDLControllerBackend extends ControllerBackend implements SdlCallba
 			} finally {
 				if (stream != null) {
 					// I think SDL_AddGamepadMappingsFromIO closes this stream
-					// as it JVM crashes if I call this
-					//this.sdl.ioStream().SDL_CloseIO(stream);
+					// as it JVM crashes if I call this:
+					// this.sdl.ioStream().SDL_CloseIO(stream);
 				}
 			}
 		} catch (Throwable e) {
@@ -121,8 +123,10 @@ public class SDLControllerBackend extends ControllerBackend implements SdlCallba
 		}
 
 		// drop the native copies of mirrored events so the queue cannot grow unboundedly
-		this.sdl.events().SDL_FlushEvents(SdlEvents.SDL_EVENT_JOYSTICK_AXIS_MOTION,
-				SdlEvents.SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED);
+		this.sdl.events().SDL_FlushEvents(
+				SdlEvents.SDL_EVENT_JOYSTICK_AXIS_MOTION,
+				SdlEvents.SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED
+		);
 
 		long timeNanos = this.sdl.timer().SDL_GetTicksNS();
 		long deltaTimeNanos = this.lastFrameTimeNanos == -1 ? 0 : timeNanos - this.lastFrameTimeNanos;
@@ -130,23 +134,22 @@ public class SDLControllerBackend extends ControllerBackend implements SdlCallba
 		this.onControllerEvent(new SDLControllerEvent.Frame(timeNanos, deltaTimeNanos));
 	}
 
-	@Override
-	public boolean filter(SdlPointer userdata, SdlEvent event) {
+	private boolean onSdlEvent(SdlPointer userdata, SdlEvent event) {
 		int type = event.type();
 		if (type >= SdlEvents.SDL_EVENT_JOYSTICK_AXIS_MOTION
 				&& type <= SdlEvents.SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED) {
 			this.controllerEvents.offer(event);
 		}
-		// never consume: events must stay in the native queue for other consumers
+		// always succeed: although this is technically SDL_EventFilter
+		// and the return value is the filter result, SDL event watches change
+		// the semantics to be "success"
 		return true;
 	}
 
 	@Override
 	public void close() {
-		if (this.eventWatchRegistered) {
-			this.sdl.events().SDL_RemoveEventWatch(this, SdlPointer.NULL);
-			this.eventWatchRegistered = false;
-		}
+		// no-op if it was never registered
+		this.sdl.events().SDL_RemoveEventWatch(this.eventWatch, SdlPointer.NULL);
 		this.controllerEvents.clear();
 	}
 
