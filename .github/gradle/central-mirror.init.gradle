@@ -19,7 +19,7 @@ beforeSettings { settings ->
     mirrorCentral(settings.dependencyResolutionManagement.repositories)
 }
 
-allprojects { project ->
+gradle.beforeProject { project ->
     mirrorCentral(project.buildscript.repositories)
     mirrorCentral(project.repositories)
 }
