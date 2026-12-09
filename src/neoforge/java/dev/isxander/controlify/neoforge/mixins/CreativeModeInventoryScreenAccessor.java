@@ -8,12 +8,16 @@ package dev.isxander.controlify.neoforge.mixins;
 
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.world.item.CreativeModeTab;
-import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
+//? if >=26.4 {
+import net.neoforged.neoforge.client.gui.CreativeModeTabPageManager;
+//?} else {
+/*import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
 import java.util.List;
+*///?}
 
 @Mixin(CreativeModeInventoryScreen.class)
 public interface CreativeModeInventoryScreenAccessor {
@@ -25,6 +29,11 @@ public interface CreativeModeInventoryScreenAccessor {
 	@Invoker
 	void invokeSelectTab(CreativeModeTab tab);
 
+	//? if >=26.4 {
 	@Accessor
+	CreativeModeTabPageManager getPages();
+	//?} else {
+	/*@Accessor
 	List<CreativeTabsScreenPage> getPages();
+	*///?}
 }
