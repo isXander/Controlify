@@ -36,7 +36,7 @@ public class SDLNativesLoader {
 
 	private static final ControlifyLogger LOGGER = CUtil.LOGGER.createSubLogger("SDLNativesLoader");
 
-	public static Sdl load() {
+	public static Sdl load(boolean bypassSteamInput) {
 		List<SdlLoader> serviceLoader = ServiceUtil.loadAll(SdlLoader.class);
 
 		LOGGER.debugLog("Using in-jar SDL path {}", NATIVE_SDL_PATH);
@@ -47,7 +47,7 @@ public class SDLNativesLoader {
 			.or(() -> loadFromSystem(serviceLoader))
 			.orElseThrow(() -> new IllegalStateException("Could not load SDL natives"));
 
-		startSdl(sdl);
+		startSdl(sdl, bypassSteamInput);
 
 		return sdl;
 	}
@@ -142,7 +142,7 @@ public class SDLNativesLoader {
 		}
 	}
 
-	private static void startSdl(Sdl sdl) {
+	private static void startSdl(Sdl sdl, boolean bypassSteamInput) {
 		SdlVersion.SdlVersionNumber nativesVersion = SdlVersion.SdlVersionNumber.fromPacked(sdl.version().SDL_GetVersion());
 		SdlVersion.SdlVersionNumber javaVersion = sdl.version().SDL_GetJavaBindingsVersion();
 		LOGGER.log("Loading SDL3 version: {}. Java bindings targeting: {}", nativesVersion, javaVersion);
@@ -158,12 +158,16 @@ public class SDLNativesLoader {
 		sdl.hints().SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
 		sdl.hints().SDL_SetHint(SDL_HINT_JOYSTICK_LINUX_DEADZONES, "1");
 
-		// Steam sets these if the game is launched via the client.
-		// It's intended to make sure the game sees Steam Input instead of the raw device. We don't want that.
-		sdl.hints().SDL_SetHintWithPriority(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES, "", SDL_HINT_OVERRIDE);
-		// This works even though SDL has its own environment cache: the joystick code reads this
-		// variable directly from the process environment, so unsetting it here bypasses the cache.
-		sdl.stdinc().SDL_unsetenv_unsafe("SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD");
+		if (bypassSteamInput) {
+			// Steam sets these if the game is launched via the client.
+			// It's intended to make sure the game sees Steam Input instead of the raw device. We don't want that.
+			sdl.hints().SDL_SetHintWithPriority(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES, "", SDL_HINT_OVERRIDE);
+			// This works even though SDL has its own environment cache: the joystick code reads this
+			// variable directly from the process environment, so unsetting it here bypasses the cache.
+			sdl.stdinc().SDL_unsetenv_unsafe("SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD");
+		} else {
+			LOGGER.log("Not bypassing Steam Input, as configured");
+		}
 
 		// initialise SDL with just joystick and gamecontroller subsystems
 		if (!sdl.init().SDL_Init(SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD | SDL_INIT_EVENTS)) {

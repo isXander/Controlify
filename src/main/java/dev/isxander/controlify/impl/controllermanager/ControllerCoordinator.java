@@ -17,8 +17,12 @@ import dev.isxander.controlify.impl.config.settings.device.DeviceSettings;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.controller.ControllerInfo;
 import dev.isxander.controlify.impl.driver.sdl.SDLNativesLoader;
+import dev.isxander.controlify.impl.driver.steam.SteamApiMode;
+import dev.isxander.controlify.impl.driver.steam.SteamHelper;
+import dev.isxander.controlify.impl.gui.screen.AskToInitialiseSteamApiScreen;
 import dev.isxander.controlify.impl.gui.screen.AskToMapControllerScreen;
 import dev.isxander.controlify.impl.gui.screen.BluetoothWarningScreen;
+import dev.isxander.controlify.impl.gui.screen.BypassSteamInputNoticeScreen;
 import dev.isxander.controlify.impl.input.signal.PhysicalInputSignal;
 import dev.isxander.controlify.impl.input.signal.PhysicalSignal;
 import dev.isxander.controlify.impl.utils.CUtil;
@@ -85,7 +89,7 @@ public class ControllerCoordinator implements AutoCloseable {
 
 	public boolean initialize() {
 		try {
-			this.backend = new SDLControllerBackend(SDLNativesLoader.load(), this.controlify, this.controllerManager);
+			this.backend = new SDLControllerBackend(SDLNativesLoader.load(this.config.getSettings().globalSettings().bypassSteamInput), this.controlify, this.controllerManager);
 			this.backend.setup();
 		} catch (Throwable throwable) {
 			CUtil.LOGGER.error("Failed to initialize controller backend", throwable);
@@ -266,7 +270,20 @@ public class ControllerCoordinator implements AutoCloseable {
 			this.setCurrentController(controller, true);
 		}
 
+		this.initializeSteamIfDecided();
+
 		SetupWizard wizard = new SetupWizard();
+		// first, since it changes how Steam treats the controller during the stages after it
+		wizard.addStage(
+				() -> SteamHelper.launchContext() == SteamHelper.LaunchContext.OUTSIDE_STEAM
+						&& this.config.getSettings().globalSettings().steamApiSpacewar == SteamApiMode.ASK
+						&& SteamHelper.isSteamRunning(),
+				AskToInitialiseSteamApiScreen::new);
+		wizard.addStage(
+				() -> SteamHelper.steamProvidedSteamInput()
+						&& this.config.getSettings().globalSettings().bypassSteamInput
+						&& !this.config.getSettings().globalSettings().seenBypassSteamInputNotice,
+				BypassSteamInputNoticeScreen::new);
 		wizard.addStage(
 				() -> !controller.input().isGamepad()
 						&& this.config.getSettings().getOrCreateDeviceSettings(controller.uid()).mapping == null,
@@ -283,6 +300,19 @@ public class ControllerCoordinator implements AutoCloseable {
 		}
 		this.setupWizardManager.push(wizard);
 		Events.CONTROLLER_CONNECTED.emit(new ControllerEvents.ControllerConnected(this.controlify, controller, hotplugged));
+	}
+
+	/// Initialises the Steam API on the first connected controller, unless the user is yet to decide on
+	/// Spacewar. Waiting for a controller keeps Steam from showing the game as Spacewar without one.
+	private void initializeSteamIfDecided() {
+		boolean shouldInitialise = switch (SteamHelper.launchContext()) {
+			case STEAM_SHORTCUT -> false;
+			case STEAM_APP -> true;
+			case OUTSIDE_STEAM -> this.config.getSettings().globalSettings().steamApiSpacewar == SteamApiMode.ENABLED;
+		};
+		if (shouldInitialise) {
+			SteamHelper.initializeSteam();
+		}
 	}
 
 	/// A controller is giving input while a button is held or an axis is pushed beyond the threshold.

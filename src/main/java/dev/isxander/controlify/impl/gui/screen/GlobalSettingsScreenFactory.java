@@ -9,6 +9,7 @@ package dev.isxander.controlify.impl.gui.screen;
 import dev.isxander.controlify.impl.Controlify;
 import dev.isxander.controlify.impl.config.settings.GlobalSettings;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
+import dev.isxander.controlify.impl.driver.steam.SteamApiMode;
 import dev.isxander.controlify.impl.reacharound.ReachAroundMode;
 import dev.isxander.controlify.impl.server.ServerPolicies;
 import dev.isxander.controlify.impl.server.ServerPolicy;
@@ -117,10 +118,17 @@ public class GlobalSettingsScreenFactory {
 												globalSettings.preferredProfile = Math.max(0, value))
 										.controller(option -> IntegerFieldControllerBuilder.create(option).min(0))
 										.build())
+								.option(Option.<SteamApiMode>createBuilder()
+										.name(Component.translatable("controlify.gui.steam_api_spacewar"))
+										.description(OptionDescription.of(Component.translatable("controlify.gui.steam_api_spacewar.tooltip")))
+										.binding(GlobalSettings.defaults().steamApiSpacewar, () -> globalSettings.steamApiSpacewar, v -> globalSettings.steamApiSpacewar = v)
+										.controller(opt -> EnumControllerBuilder.create(opt).enumClass(SteamApiMode.class))
+										.flag(OptionFlag.GAME_RESTART)
+										.build())
 								.option(Option.<Boolean>createBuilder()
-										.name(Component.translatable("controlify.gui.initialise_steam_api"))
-										.description(OptionDescription.of(Component.translatable("controlify.gui.initialise_steam_api.tooltip")))
-										.binding(GlobalSettings.defaults().initialiseSteamApi, () -> globalSettings.initialiseSteamApi, v -> globalSettings.initialiseSteamApi = v)
+										.name(Component.translatable("controlify.gui.bypass_steam_input"))
+										.description(OptionDescription.of(Component.translatable("controlify.gui.bypass_steam_input.tooltip")))
+										.binding(GlobalSettings.defaults().bypassSteamInput, () -> globalSettings.bypassSteamInput, v -> globalSettings.bypassSteamInput = v)
 										.controller(TickBoxControllerBuilder::create)
 										.flag(OptionFlag.GAME_RESTART)
 										.build())

@@ -8,6 +8,7 @@ package dev.isxander.controlify.impl.config.settings;
 
 import com.google.common.collect.Sets;
 import dev.isxander.controlify.impl.config.dto.GlobalConfig;
+import dev.isxander.controlify.impl.driver.steam.SteamApiMode;
 import dev.isxander.controlify.impl.reacharound.ReachAroundMode;
 import dev.isxander.controlify.impl.server.ServerPolicies;
 import net.minecraft.client.Minecraft;
@@ -34,7 +35,9 @@ public class GlobalSettings {
 	public final Set<String> seenServers;
 	public boolean showSplitscreenAd;
 	public int preferredProfile;
-	public boolean initialiseSteamApi;
+	public SteamApiMode steamApiSpacewar;
+	public boolean bypassSteamInput;
+	public boolean seenBypassSteamInputNotice;
 
 	private GlobalSettings() {
 		this.virtualMouseScreens = Sets.newHashSet(
@@ -51,7 +54,9 @@ public class GlobalSettings {
 		this.seenServers = new HashSet<>();
 		this.showSplitscreenAd = true;
 		this.preferredProfile = 0;
-		this.initialiseSteamApi = true;
+		this.steamApiSpacewar = SteamApiMode.ASK;
+		this.bypassSteamInput = true;
+		this.seenBypassSteamInputNotice = false;
 	}
 
 	public GlobalSettings(
@@ -67,7 +72,9 @@ public class GlobalSettings {
 			Set<String> seenServers,
 			boolean showSplitscreenAd,
 			int preferredProfile,
-			boolean initialiseSteamApi
+			SteamApiMode steamApiSpacewar,
+			boolean bypassSteamInput,
+			boolean seenBypassSteamInputNotice
 	) {
 		this.virtualMouseScreens = new HashSet<>(virtualMouseScreens);
 		this.mixedInput = mixedInput;
@@ -81,7 +88,9 @@ public class GlobalSettings {
 		this.seenServers = new HashSet<>(seenServers);
 		this.showSplitscreenAd = showSplitscreenAd;
 		this.preferredProfile = Math.max(0, preferredProfile);
-		this.initialiseSteamApi = initialiseSteamApi;
+		this.steamApiSpacewar = steamApiSpacewar;
+		this.bypassSteamInput = bypassSteamInput;
+		this.seenBypassSteamInputNotice = seenBypassSteamInputNotice;
 	}
 
 	public boolean shouldUseKeyboardMovement() {
@@ -128,7 +137,9 @@ public class GlobalSettings {
 				Set.copyOf(dto.seenServers()),
 				dto.showSplitscreenAd(),
 				dto.preferredProfile(),
-				dto.initialiseSteamApi()
+				dto.steamApiSpacewar(),
+				dto.bypassSteamInput(),
+				dto.seenBypassSteamInputNotice()
 		);
 	}
 
@@ -149,7 +160,9 @@ public class GlobalSettings {
 				List.copyOf(seenServers),
 				showSplitscreenAd,
 				preferredProfile,
-				initialiseSteamApi
+				steamApiSpacewar,
+				bypassSteamInput,
+				seenBypassSteamInputNotice
 		);
 	}
 }

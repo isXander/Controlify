@@ -12,14 +12,10 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 import dev.isxander.controlify.impl.config.dto.dfu.ControlifyTypeReferences;
-import dev.isxander.controlify.impl.config.settings.GlobalSettings;
 
 public final class InitialiseSteamApiFix extends DataFix {
-	private final GlobalSettings globalDefaults;
-
-	public InitialiseSteamApiFix(Schema outputSchema, GlobalSettings globalDefaults) {
+	public InitialiseSteamApiFix(Schema outputSchema) {
 		super(outputSchema, true);
-		this.globalDefaults = globalDefaults;
 	}
 
 	@Override
@@ -39,7 +35,7 @@ public final class InitialiseSteamApiFix extends DataFix {
 			return root;
 		}
 
-		global = global.set("initialise_steam_api", root.createBoolean(globalDefaults.initialiseSteamApi));
+		global = global.set("initialise_steam_api", root.createBoolean(true) /* the schema 14 default */);
 		return root.set("global", global);
 	}
 }

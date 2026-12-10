@@ -152,7 +152,7 @@ class ConfigMigrationTest {
 		);
 
 		JsonObject fixedGlobal = ((JsonObject) fixed.getValue()).getAsJsonObject("global");
-		assertTrue(fixedGlobal.has("initialise_steam_api"));
+		assertTrue(fixedGlobal.has("steam_api_spacewar"));
 		assertFalse(fixedGlobal.has("ingame_button_guide_scale"));
 	}
 
