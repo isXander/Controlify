@@ -134,7 +134,10 @@ public abstract class ChatScreenMixin extends Screen implements ChatScreenBehavi
 	public boolean controlify$acceptKeyCode(int keycode, int scancode, int modifiers) {
 		boolean bypassInput = List.of(
 				InputConstants.KEY_RETURN,
-				InputConstants.KEY_ESCAPE
+				InputConstants.KEY_ESCAPE,
+				InputConstants.KEY_TAB,
+				InputConstants.KEY_UP,
+				InputConstants.KEY_DOWN
 		).contains(keycode);
 
 		Predicate<GuiEventListener> keyPress = listener -> listener.keyPressed(dev.isxander.controlify.impl.utils.KeyEvents.of(keycode, scancode, modifiers));
