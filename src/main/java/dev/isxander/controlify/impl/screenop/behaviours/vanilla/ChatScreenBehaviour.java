@@ -46,23 +46,16 @@ public final class ChatScreenBehaviour implements ScreenBehaviour {
 		var controller = (ControllerImpl) input;
 
 		CmdSuggestionsController suggestionsController = access.controlify$getSuggestionsController();
+
+		// like vanilla keyboard up/down: cycle command suggestions if they are open, otherwise chat history
+		while (ControlifyActions.GUI_SECONDARY_NAVI_DOWN.on(controller).pulse().consumePulse()) {
+			this.cycleSuggestionsOrHistory(suggestionsController, 1, controller);
+		}
+		while (ControlifyActions.GUI_SECONDARY_NAVI_UP.on(controller).pulse().consumePulse()) {
+			this.cycleSuggestionsOrHistory(suggestionsController, -1, controller);
+		}
+
 		if (suggestionsController != null) {
-			while (ControlifyActions.GUI_SECONDARY_NAVI_DOWN.on(controller).pulse().consumePulse()) {
-				if (suggestionsController.controlify$cycle(1)) {
-
-					context.playFocusChangeSound();
-
-					this.clearCommandSuggesterHint(controller);
-				}
-			}
-			while (ControlifyActions.GUI_SECONDARY_NAVI_UP.on(controller).pulse().consumePulse()) {
-				if (suggestionsController.controlify$cycle(-1)) {
-
-					context.playFocusChangeSound();
-
-					this.clearCommandSuggesterHint(controller);
-				}
-			}
 			while (ControlifyActions.GUI_SECONDARY_NAVI_RIGHT.on(controller).pulse().consumePulse()) {
 				if (suggestionsController.controlify$useSuggestion()) {
 
@@ -104,6 +97,20 @@ public final class ChatScreenBehaviour implements ScreenBehaviour {
 			}
 		}
 		next.run();
+	}
+
+	private void cycleSuggestionsOrHistory(@Nullable CmdSuggestionsController suggestionsController, int amount, ControllerImpl controller) {
+		if (suggestionsController != null && suggestionsController.controlify$cycle(amount)) {
+			context.playFocusChangeSound();
+			this.clearCommandSuggesterHint(controller);
+			return;
+		}
+
+		String before = access.controlify$getInput().getValue();
+		this.screen.moveInHistory(amount);
+		if (!before.equals(access.controlify$getInput().getValue())) {
+			context.playFocusChangeSound();
+		}
 	}
 
 	private void clearCommandSuggesterHint(ControllerImpl controller) {
