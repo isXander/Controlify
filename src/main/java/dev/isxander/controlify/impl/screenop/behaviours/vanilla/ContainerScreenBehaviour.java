@@ -77,7 +77,7 @@ public final class ContainerScreenBehaviour implements ScreenBehaviour {
 				context.playNavigationHaptic(controller);
 			}
 			if (ControlifyActions.INV_SWAP_OFFHAND.on(controller).pulse().consumeAllPulses()
-					&& MinecraftUtil.getScreen() == screen && screen.getMenu().getCarried().isEmpty()) {
+					&& screen.getMenu().getCarried().isEmpty()) {
 				access.controlify$clickSlot(slot, slot.index, 40, ContainerInput.SWAP);
 				context.playNavigationHaptic(controller);
 			}
