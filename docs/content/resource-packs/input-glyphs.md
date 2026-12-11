@@ -100,12 +100,14 @@ A chord is drawn as its modifiers, a `+`, then its trigger.
 
 ### 4. Gesture badges (optional) {#gesture-badges}
 
-When an action's binding uses a gesture such as a tap or a long press, a small badge is drawn after its glyph.
+When an action's binding needs a long press or a long hold, a small badge is drawn after its glyph.
 A glyph set without badges uses the badges from `controlify:default`, so you can skip this step.
 
-Badges use the key `controlify:gesture/<gesture>`. The default set has badges for `tap`, `long_press`, `release`
-and `long_hold`. A gesture with no mapping in either set, like `press` or `hold`, has no badge. See
-[Gestures](../developers/actions#gestures) for the full list.
+Badges use the key `controlify:gesture/<gesture>`. The default set maps `long_press` and `long_hold` to the same
+badge, and nothing else. The other gestures can't share an input with each other, only with a long gesture, so a
+plain glyph always means "press it" and the badge always means "hold it". A gesture with no mapping in either set
+has no badge. See [Gestures](../developers/actions#gestures) for the full list. To tell more gestures apart in
+your glyph set, add glyphs for them to its font and map them.
 
 The badge is drawn directly after the input glyph. To make it overlap the glyph, start the badge's mapping with a
 character from a `space` provider with a negative advance, followed by the badge itself. The default set does this:
@@ -118,24 +120,21 @@ character from a `space` provider with a negative advance, followed by the badge
   "file": "controlify:font/controller/gestures.png",
   "ascent": 11,
   "height": 16,
-  "chars": [""]
+  "chars": [""]
 }
 ```
 
 ```jsonc
 // in the font mapping
 {
-  "controlify:gesture/tap": "",
-  "controlify:gesture/long_press": "",
-  "controlify:gesture/release": "",
-  "controlify:gesture/long_hold": ""
+  "controlify:gesture/long_press": "",
+  "controlify:gesture/long_hold": ""
 }
 ```
 
-The advance of a bitmap glyph is the width up to its right-most pixel, plus one. `gestures.png` is 24 pixels wide,
-so each badge has a 6 pixel cell, and each badge is drawn against the right edge of its cell. An advance of `-7`
-moves the badge back over the right edge of the input glyph and leaves the total width unchanged. Leave out the
-space character to draw the badge after the glyph instead.
+The advance of a bitmap glyph is the width up to its right-most pixel, plus one. The badge in `gestures.png` is
+6 pixels wide, so its advance is 7. An advance of `-7` moves the badge back over the right edge of the input glyph
+and leaves the total width unchanged. Leave out the space character to draw the badge after the glyph instead.
 
 ## Changing a built-in glyph set
 

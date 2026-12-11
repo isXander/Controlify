@@ -1138,9 +1138,8 @@ public class ControllerConfigScreenFactory {
 					.toList();
 			ActionBinding binding = bindings.get(index);
 			MutableComponent described = Component.empty().append(bindingGlyph(pair, binding));
-			// Spelling the gesture out beside its badge teaches what each badge means.
+			// Most gestures have no badge, so this is the only place that tells them apart.
 			pair.action().activatorConfig().displayGesture(binding)
-					.filter(gesture -> Controlify.instance().inputFontMapper().hasGestureBadge(fontNamespace(pair), gesture))
 					.ifPresent(gesture -> described.append(" ").append(
 							Component.translatable("controlify.gesture." + gesture.getSerializedName())
 									.withStyle(ChatFormatting.GRAY)));
