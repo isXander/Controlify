@@ -99,6 +99,13 @@ public class ActionDispatcher implements EventSink<LogicalSignal> {
 		this.dispatchDirty = true;
 	}
 
+	/// Whether the input reaches the action through the current layers, rather than being taken by a layer above
+	/// or belonging to a layer that isn't active.
+	public boolean reaches(LogicalInput input, ActionImpl action) {
+		this.rebuildDispatchIfDirty();
+		return this.dispatch.getOrDefault(input, Set.of()).contains(action);
+	}
+
 	/// Releases state from a physical mapping that is being replaced.
 	public void resetInputState() {
 		this.continuousInputs.clear();

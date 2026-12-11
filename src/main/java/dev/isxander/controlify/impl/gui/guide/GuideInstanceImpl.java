@@ -6,10 +6,10 @@
  */
 package dev.isxander.controlify.impl.gui.guide;
 
-import dev.isxander.controlify.api.action.Action;
 import dev.isxander.controlify.api.contextual.Context;
 import dev.isxander.controlify.api.contextual.GuideInstance;
-import dev.isxander.controlify.api.gui.font.ActionGlyphs;
+import dev.isxander.controlify.impl.Controlify;
+import dev.isxander.controlify.impl.action.ActionImpl;
 import dev.isxander.controlify.impl.contextual.ContextualDomainImpl;
 import dev.isxander.controlify.impl.contextual.ContextualState;
 import dev.isxander.controlify.impl.contextual.GuideLocation;
@@ -57,11 +57,13 @@ public class GuideInstanceImpl<C extends Context> implements GuideInstance<C> {
 		var controller = (ControllerImpl) context.controller();
 
 		for (GuideRule guide : guides) {
-			Action action = guide.action().onOrNull(controller);
-			if (action == null || action.primaryInput() == null) {
-				// skip this rule if the action is not bound
+			// skip this rule unless the player can press its action right now: an unbound action,
+			// or one whose every input a higher layer takes, can't be pressed
+			if (!(guide.action().onOrNull(controller) instanceof ActionImpl action) || action.firstReachableBinding().isEmpty()) {
 				continue;
 			}
+			// with a reachable binding, the action's glyph shows that binding
+			Component glyph = Controlify.instance().inputFontMapper().getComponentFromAction(controller.info().type().id(), action);
 
 			PrecomputedLines.Builder builder = switch (guide.location()) {
 				case LEFT -> leftBuilder;
@@ -73,9 +75,9 @@ public class GuideInstanceImpl<C extends Context> implements GuideInstance<C> {
 
 			// formulate the text to display
 			Component text = Component.empty()
-					.append(glyphAfter ? guide.text() : ActionGlyphs.action(action.spec().id()))
+					.append(glyphAfter ? guide.text() : glyph)
 					.append(" ")
-					.append(glyphAfter ? ActionGlyphs.action(action.spec().id()) : guide.text());
+					.append(glyphAfter ? glyph : guide.text());
 
 			// precompute the width and height of the text
 			int ruleNameWidth = font.width(guide.text());
@@ -84,7 +86,7 @@ public class GuideInstanceImpl<C extends Context> implements GuideInstance<C> {
 			int backgroundLeft = glyphAfter ? 0 : glyphWidth;
 			int backgroundRight = backgroundLeft + ruleNameWidth;
 
-			int height = ComponentFontHelper.getComponentHeight(font, ActionGlyphs.action(action.spec().id())); // use input glyph height only as it's bound to be the tallest
+			int height = ComponentFontHelper.getComponentHeight(font, glyph); // use input glyph height only as it's bound to be the tallest
 
 			builder.addLine(text, width, height, backgroundLeft, backgroundRight);
 		}

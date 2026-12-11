@@ -101,18 +101,17 @@ public class InputFontMapper implements SimpleControlifyReloadListener<InputFont
 		return mappings.getOrDefault(namespace, defaultFontMap);
 	}
 
-	/// The action's primary binding, as shown in prompts.
+	/// The action's binding as shown in prompts: see {@link ActionImpl#displayedBinding()}.
 	public MutableComponent getComponentFromAction(Identifier namespace, @Nullable Action action) {
-		if (action == null || action.bindings().isEmpty()) {
-			// TODO: implement some sort of "unbound" character
-			return Component.literal("?");
+		// ActionImpl is the only implementation; null means the action doesn't exist for this controller
+		if (action instanceof ActionImpl impl) {
+			Optional<ActionBinding> binding = impl.displayedBinding();
+			if (binding.isPresent()) {
+				return getComponentFromBinding(namespace, binding.get(), impl.activatorConfig().displayGesture(binding.get()));
+			}
 		}
-
-		ActionBinding primary = action.bindings().getFirst();
-		Optional<Gesture> gesture = action instanceof ActionImpl impl
-				? impl.activatorConfig().displayGesture(primary)
-				: Optional.empty();
-		return getComponentFromBinding(namespace, primary, gesture);
+		// TODO: implement some sort of "unbound" character
+		return Component.literal("?");
 	}
 
 	/// The binding's input glyph followed by the badge for {@code gesture}, if it has one.

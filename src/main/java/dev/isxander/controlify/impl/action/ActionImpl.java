@@ -176,6 +176,23 @@ public class ActionImpl implements Action, Comparable<ActionImpl> {
 		this.state.reset();
 	}
 
+	/// The first binding, in display order, whose input reaches this action in the current layers.
+	/// A higher layer may take one binding's input but not another's, so this isn't always the primary binding.
+	public Optional<ActionBinding> firstReachableBinding() {
+		for (ActionBinding binding : this.bindings) {
+			if (this.actionDispatcher.reaches(binding.input(), this)) {
+				return Optional.of(binding);
+			}
+		}
+		return Optional.empty();
+	}
+
+	/// The binding to show in prompts and glyphs: the first one the player can press right now, or the primary
+	/// binding when none can, such as an in-game action named while a screen is open. Empty when unbound.
+	public Optional<ActionBinding> displayedBinding() {
+		return this.firstReachableBinding().or(() -> this.bindings.stream().findFirst());
+	}
+
 	public ActionState state() {
 		return this.state;
 	}
