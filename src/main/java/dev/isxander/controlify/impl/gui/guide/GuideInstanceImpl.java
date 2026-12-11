@@ -6,6 +6,7 @@
  */
 package dev.isxander.controlify.impl.gui.guide;
 
+import dev.isxander.controlify.api.action.ActionAccessor;
 import dev.isxander.controlify.api.contextual.Context;
 import dev.isxander.controlify.api.contextual.GuideInstance;
 import dev.isxander.controlify.impl.Controlify;
@@ -22,9 +23,12 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
 
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 public class GuideInstanceImpl<C extends Context> implements GuideInstance<C> {
@@ -49,21 +53,31 @@ public class GuideInstanceImpl<C extends Context> implements GuideInstance<C> {
 	public void update(@NonNull C context) {
 		RuleEngine<GuideRule.Key, GuideRule> ruleEngine = this.ruleEngineSupplier.get();
 		ContextualState state = this.domain.calculateState(context, ruleEngine.factDependencies());
-		List<GuideRule> guides = ruleEngine.evaluate(state, _ -> true, "guide/" + this.domain.id());
+		var controller = (ControllerImpl) context.controller();
+
+		// each rule shows its first action the player can press right now, and competes with other rules for its place;
+		// an unbound action, or one whose every input a higher layer takes, can't be pressed
+		Map<GuideRule, Component> glyphs = new IdentityHashMap<>();
+		Identifier fontNamespace = controller.info().type().id();
+		List<GuideRule> guides = ruleEngine.evaluateKeyed(state, rule -> {
+			for (ActionAccessor accessor : rule.actions()) {
+				if (!(accessor.onOrNull(controller) instanceof ActionImpl action)) {
+					continue;
+				}
+				if (action.firstReachableBinding().isPresent()) {
+					// with a reachable binding, the action's glyph shows that binding
+					glyphs.put(rule, Controlify.instance().inputFontMapper().getComponentFromAction(fontNamespace, action));
+					return rule.keyFor(accessor);
+				}
+			}
+			return null;
+		}, "guide/" + this.domain.id());
 
 		var leftBuilder = new PrecomputedLines.Builder();
 		var rightBuilder = new PrecomputedLines.Builder();
 
-		var controller = (ControllerImpl) context.controller();
-
 		for (GuideRule guide : guides) {
-			// skip this rule unless the player can press its action right now: an unbound action,
-			// or one whose every input a higher layer takes, can't be pressed
-			if (!(guide.action().onOrNull(controller) instanceof ActionImpl action) || action.firstReachableBinding().isEmpty()) {
-				continue;
-			}
-			// with a reachable binding, the action's glyph shows that binding
-			Component glyph = Controlify.instance().inputFontMapper().getComponentFromAction(controller.info().type().id(), action);
+			Component glyph = glyphs.get(guide);
 
 			PrecomputedLines.Builder builder = switch (guide.location()) {
 				case LEFT -> leftBuilder;

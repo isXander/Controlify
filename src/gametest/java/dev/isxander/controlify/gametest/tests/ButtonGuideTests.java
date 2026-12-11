@@ -85,7 +85,8 @@ public class ButtonGuideTests implements FabricClientGameTest, ClientModInitiali
 
 					Set<String> expectedActions = Set.of("jump", "sneak", "drop", "inventory", "attack", "use");
 					Set<String> actualActions = ruleEngine.rules().stream()
-							.map(rule -> rule.action().actionId())
+							.flatMap(rule -> rule.actions().stream())
+							.map(action -> action.actionId())
 							.map(id -> id.getPath())
 							.collect(Collectors.toSet());
 					if (!actualActions.equals(expectedActions)) {
@@ -117,7 +118,7 @@ public class ButtonGuideTests implements FabricClientGameTest, ClientModInitiali
 			String actionPath
 	) {
 		var actionId = CUtil.rl(actionPath);
-		if (rules.stream().noneMatch(rule -> rule.action().actionId().equals(actionId))) {
+		if (rules.stream().noneMatch(rule -> rule.actions().stream().anyMatch(action -> action.actionId().equals(actionId)))) {
 			throw new AssertionError("Expected a matching guide rule for '" + actionId + "': " + rules);
 		}
 	}
@@ -129,7 +130,7 @@ public class ButtonGuideTests implements FabricClientGameTest, ClientModInitiali
 	) {
 		var actionId = CUtil.rl(actionPath);
 		List<GuideRule> rules = ruleEngine.rules().stream()
-				.filter(rule -> rule.action().actionId().equals(actionId))
+				.filter(rule -> rule.actions().stream().anyMatch(action -> action.actionId().equals(actionId)))
 				.toList();
 		if (rules.isEmpty() || rules.stream().anyMatch(rule -> rule.location() != expectedLocation)) {
 			throw new AssertionError(

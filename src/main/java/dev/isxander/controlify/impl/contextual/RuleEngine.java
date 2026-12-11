@@ -15,6 +15,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /// An ordered set of contextual rules for one output type.
@@ -56,18 +57,24 @@ public final class RuleEngine<K, R extends Rule<K>> {
 	}
 
 	public List<R> evaluate(ContextualState state, Predicate<R> shouldEvaluate, @Nullable String debugContext) {
+		return this.evaluateKeyed(state, rule -> shouldEvaluate.test(rule) ? rule.key() : null, debugContext);
+	}
+
+	/// Like {@link #evaluate(ContextualState, Predicate, String)}, but each rule's key is worked out at evaluation
+	/// time instead of taken from {@link Rule#key()}. A rule resolving to no key is skipped without consuming one.
+	public List<R> evaluateKeyed(ContextualState state, Function<R, @Nullable K> keyResolver, @Nullable String debugContext) {
 		Objects.requireNonNull(state, "state");
 
 		List<R> matches = new ArrayList<>();
 		Set<K> consumedKeys = new HashSet<>();
 		for (int index = 0; index < this.rules.size(); index++) {
 			R rule = this.rules.get(index);
-			if (!shouldEvaluate.test(rule)) {
+			K key = keyResolver.apply(rule);
+			if (key == null) {
 				ContextualDebug.logRule(debugContext, index, rule.key(), rule.predicate(), state, "FILTERED", null);
 				continue;
 			}
 
-			K key = rule.key();
 			if (consumedKeys.contains(key)) {
 				ContextualDebug.logRule(debugContext, index, key, rule.predicate(), state, "SKIPPED (key already won)", null);
 				continue;

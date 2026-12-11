@@ -121,13 +121,29 @@ packs. The example shows its horn and boost while the player is in a boat:
 
 | Field | Meaning |
 |---|---|
-| `for` | The action to show, with its current input |
+| `for` | The action to show, with its current input, or a list of actions to show the first one the player can press |
 | `where` | `left` or `right` |
 | `if` | A predicate |
 | `then` | The text, as a string or text component |
 
 Higher-priority resource packs' rules are checked first, then each file's rules in order. For each action and side,
-the first rule that matches wins. Set `"replace": true` in a file to ignore every lower-priority pack's rules:
+the first rule that matches wins. A rule skips actions the player can't press right now, because they're unbound
+or a higher action layer takes every one of their bindings, so it only competes for the action it shows. A rule
+with no such action doesn't apply.
+
+Give `for` a list when several actions do the same thing in a situation. Both sneak actions dismount, so this rule
+shows once, beside whichever the player has bound, preferring the toggle:
+
+```json
+{
+  "for": ["controlify:toggle_sneak", "controlify:sneak"],
+  "where": "left",
+  "if": "controlify:in_vehicle",
+  "then": { "translate": "controlify.guide.ingame.dismount" }
+}
+```
+
+Set `"replace": true` in a file to ignore every lower-priority pack's rules:
 
 ```json
 {
