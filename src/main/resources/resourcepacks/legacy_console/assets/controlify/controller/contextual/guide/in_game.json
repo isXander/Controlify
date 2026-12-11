@@ -1157,7 +1157,7 @@
       "if": {
         "all_of": [
           "controlify:verbosity_minimal",
-          "controlify:looking_at_block"
+          "controlify:looking_at_interactable_block"
         ]
       },
       "then": {

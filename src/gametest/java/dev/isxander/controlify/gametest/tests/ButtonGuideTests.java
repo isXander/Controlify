@@ -21,6 +21,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.EntityHitResult;
 
 import java.util.List;
@@ -65,6 +67,18 @@ public class ButtonGuideTests implements FabricClientGameTest, ClientModInitiali
 				var state = domain.calculateState(inGameContext, ruleEngine.factDependencies());
 				assertFact(state, "looking_at_entity");
 				assertFact(state, "looking_at_merchant");
+				if (state.facts().getOrDefault(CUtil.rl("looking_at_interactable_block"), true)) {
+					throw new AssertionError("Expected 'looking_at_interactable_block' to be false while looking at an entity");
+				}
+
+				assertUseBehaviour(Blocks.CHEST, true);
+				assertUseBehaviour(Blocks.OAK_DOOR, true);
+				assertUseBehaviour(Blocks.LEVER, true);
+				// only overrides useItemOn
+				assertUseBehaviour(Blocks.TNT, true);
+				assertUseBehaviour(Blocks.STONE, false);
+				assertUseBehaviour(Blocks.OAK_STAIRS, false);
+				assertUseBehaviour(Blocks.GRASS_BLOCK, false);
 
 				var matchingRules = ruleEngine.evaluate(state);
 				assertActionRule(matchingRules, "attack");
@@ -104,6 +118,12 @@ public class ButtonGuideTests implements FabricClientGameTest, ClientModInitiali
 		}
 
 		controlify.resetSettings();
+	}
+
+	private static void assertUseBehaviour(Block block, boolean expected) {
+		if (BlockUseBehaviour.hasUseBehaviour(block) != expected) {
+			throw new AssertionError("Expected " + block + " to " + (expected ? "have" : "not have") + " use behaviour");
+		}
 	}
 
 	private static void assertFact(ContextualState state, String path) {

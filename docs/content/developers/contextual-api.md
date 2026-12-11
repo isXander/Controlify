@@ -257,7 +257,7 @@ Facts:
   `fishing_hook_cast`
 - Using an item: `use_animation/<animation>` for each use animation, like `use_animation/bow`,
   `use_animation/eat` or `use_animation/spyglass`, true for the animation of the item being used
-- Looking at: `looking_at_entity`, `looking_at_block`, `looking_at_air`, `looking_at_villager`,
+- Looking at: `looking_at_entity`, `looking_at_block`, `looking_at_interactable_block`, `looking_at_air`, `looking_at_villager`,
   `looking_at_merchant`, `looking_at_rideable`, `looking_at_chest_boat`, `looking_at_container_minecart`,
   `looking_at_closed_openable`, `looking_at_open_openable`, `looking_at_container`, `looking_at_button`,
   `looking_at_lever`, `looking_at_bell`, `looking_at_bed`, `looking_at_crafting_table`, `looking_at_furnace`,
@@ -265,6 +265,11 @@ Facts:
   `looking_at_repair_station`, `looking_at_stonecutter`, `looking_at_loom`, `looking_at_cartography_table`
 
 All of them are in the `controlify` namespace.
+
+`looking_at_interactable_block` is true when the block's class has its own use behaviour, which covers
+modded blocks too. It is a guess: the game can't say whether using a block will do anything without
+doing it. It stays true for a block that only reacts in some states or to some items, like an iron door
+or a cauldron, and is false for a block a mod makes usable through an event.
 
 ### Container
 

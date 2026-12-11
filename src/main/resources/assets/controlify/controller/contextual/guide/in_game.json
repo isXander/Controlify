@@ -612,7 +612,7 @@
     {
       "for": "controlify:use",
       "where": "right",
-      "if": { "all_of": ["controlify:verbosity_minimal", "controlify:looking_at_block"] },
+      "if": { "all_of": ["controlify:verbosity_minimal", "controlify:looking_at_interactable_block"] },
       "then": { "translate": "controlify.guide.ingame.use" }
     },
     {
