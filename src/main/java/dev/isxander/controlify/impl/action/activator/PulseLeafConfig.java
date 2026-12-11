@@ -17,10 +17,10 @@ import java.util.Optional;
 /// Pulses once per instant gesture.
 public record PulseLeafConfig(Gesture instantGesture, boolean editable) implements LeafConfig {
 	public static final String TYPE_ID = "pulse";
-	public static final PulseLeafConfig DEFAULT = new PulseLeafConfig(Gesture.PRESS, false);
+	public static final PulseLeafConfig DEFAULT = new PulseLeafConfig(Gesture.PRESS, true);
 	public static final MapCodec<PulseLeafConfig> MAP_CODEC = RecordCodecBuilder.<PulseLeafConfig>mapCodec(instance -> instance.group(
 			Gesture.CODEC.optionalFieldOf("gesture", Gesture.PRESS).forGetter(PulseLeafConfig::instantGesture),
-			Codec.BOOL.optionalFieldOf("editable", false).forGetter(PulseLeafConfig::editable)
+			Codec.BOOL.optionalFieldOf("editable", true).forGetter(PulseLeafConfig::editable)
 	).apply(instance, PulseLeafConfig::new)).validate(config -> config.instantGesture().kind() == Gesture.Kind.INSTANT
 			? DataResult.success(config)
 			: DataResult.error(() -> "A pulse activator needs an instant gesture, not " + config.instantGesture().getSerializedName()));

@@ -62,16 +62,16 @@ A type with no options can be written as just its name, like `"span"`.
 
 | Type | Outputs | Options |
 |---|---|---|
-| `pulse` | One pulse per gesture | `gesture`: an instant gesture, default `press`<br>`editable`: default `false` |
-| `span` | Holds the latch while the gesture lasts, and pulses once when it starts | `gesture`: a span gesture, default `hold`<br>`editable`: default `false`<br>`pulse_on_start`: default `true` |
+| `pulse` | One pulse per gesture | `gesture`: an instant gesture, default `press`<br>`editable`: default `true` |
+| `span` | Holds the latch while the gesture lasts, and pulses once when it starts | `gesture`: a span gesture, default `hold`<br>`editable`: default `true`<br>`pulse_on_start`: default `true` |
 | `continuous` | The bound axis value | |
 | `latch_toggle` | Toggles the latch on each pulse | `source_pulse`: the activator whose pulses toggle it |
 | `pulse_repeat_latch` | Pulses when the latch turns on, then repeats while it stays on | `source_latch`: the activator to read<br>`initial_delay_ms`: default `250`<br>`repeat_delay_ms`: default `50` |
 
 `pulse`, `span` and `continuous` are leaves: they read the action's bindings directly. `latch_toggle` and
 `pulse_repeat_latch` transform another activator's output instead, so they have no gesture of their own. Only a
-leaf's gesture can be `editable`, which lets players change it per binding in the controls settings. To make
-a `latch_toggle` editable, make its `source_pulse` leaf editable.
+leaf's gesture can be `editable`, which lets players change it per binding in the controls settings. Leaves are
+editable unless you set `"editable": false`. A `latch_toggle` is editable through its `source_pulse` leaf.
 
 #### Gestures
 
@@ -103,7 +103,8 @@ bindings. Controlify's GUI press does this:
 "controlify:gui_press": [
   {
     "type": "span",
-    "pulse_on_start": false
+    "pulse_on_start": false,
+    "editable": false
   },
   {
     "type": "pulse",
@@ -116,7 +117,8 @@ Buttons activate on the pulse, which only fires if the player didn't navigate aw
 keyboard reads the latch instead, to repeat a key while it is held. Similarly, the look actions are
 `["continuous", "pulse"]`: stick look reads the continuous value, and flick stick flicks on the pulse.
 
-A list can contain at most one editable leaf.
+A list can contain at most one editable leaf, so mark all but one of its `pulse` and `span` leaves
+`"editable": false`. A `continuous` leaf is never editable, which is why the look actions need no marking.
 
 ### Default bindings
 

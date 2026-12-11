@@ -21,50 +21,37 @@
   ],
   "controlify:gyro_button": "span",
   "controlify:jump": "span",
-  "controlify:sprint": {
-    "type": "span",
-    "editable": true
-  },
+  "controlify:sprint": "span",
   "controlify:toggle_sprint": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
-  "controlify:sneak": {
-    "type": "span",
-    "editable": true
-  },
+  "controlify:sneak": "span",
   "controlify:toggle_sneak": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:attack": "span",
   "controlify:use": "span",
   "controlify:drop": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:drop_stack": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:pause": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:change_perspective": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:swap_hands": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:next_slot": {
     "type": "pulse_repeat_latch",
@@ -78,54 +65,20 @@
     "initial_delay_ms": 500,
     "repeat_delay_ms": 200
   },
-  "controlify:hotbar_item_select_radial": {
-    "type": "span",
-    "editable": true
-  },
-  "controlify:hotbar_slot_1": {
-    "type": "pulse",
-    "editable": true
-  },
-  "controlify:hotbar_slot_2": {
-    "type": "pulse",
-    "editable": true
-  },
-  "controlify:hotbar_slot_3": {
-    "type": "pulse",
-    "editable": true
-  },
-  "controlify:hotbar_slot_4": {
-    "type": "pulse",
-    "editable": true
-  },
-  "controlify:hotbar_slot_5": {
-    "type": "pulse",
-    "editable": true
-  },
-  "controlify:hotbar_slot_6": {
-    "type": "pulse",
-    "editable": true
-  },
-  "controlify:hotbar_slot_7": {
-    "type": "pulse",
-    "editable": true
-  },
-  "controlify:hotbar_slot_8": {
-    "type": "pulse",
-    "editable": true
-  },
-  "controlify:hotbar_slot_9": {
-    "type": "pulse",
-    "editable": true
-  },
-  "controlify:game_mode_switcher": {
-    "type": "span",
-    "editable": true
-  },
+  "controlify:hotbar_item_select_radial": "span",
+  "controlify:hotbar_slot_1": "pulse",
+  "controlify:hotbar_slot_2": "pulse",
+  "controlify:hotbar_slot_3": "pulse",
+  "controlify:hotbar_slot_4": "pulse",
+  "controlify:hotbar_slot_5": "pulse",
+  "controlify:hotbar_slot_6": "pulse",
+  "controlify:hotbar_slot_7": "pulse",
+  "controlify:hotbar_slot_8": "pulse",
+  "controlify:hotbar_slot_9": "pulse",
+  "controlify:game_mode_switcher": "span",
   "controlify:inventory": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:inv_select": "pulse",
   "controlify:inv_quick_move": "pulse",
@@ -133,105 +86,80 @@
   "controlify:drop_inventory": "pulse",
   "controlify:pick_block": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:pick_block_nbt": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
-  "controlify:hotbar_load_radial": {
-    "type": "span",
-    "editable": true
-  },
-  "controlify:hotbar_save_radial": {
-    "type": "span",
-    "editable": true
-  },
+  "controlify:hotbar_load_radial": "span",
+  "controlify:hotbar_save_radial": "span",
   "controlify:open_chat": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:toggle_hud_visibility": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:show_player_list": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:take_screenshot": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
-  "controlify:debug_radial": {
-    "type": "span",
-    "editable": true
-  },
+  "controlify:debug_radial": "span",
   "controlify:toggle_debug_menu": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:toggle_debug_menu_fps": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:toggle_debug_menu_net": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:toggle_debug_menu_prof": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:debug_reload_chunks": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:debug_toggle_chunk_borders": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:debug_toggle_advanced_tooltips": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:debug_toggle_entity_hitboxes": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:debug_reload_resource_packs": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:debug_clear_chat": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:debug_start_stop_profiling": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "controlify:gui_press": [
     {
       "type": "span",
-      "pulse_on_start": false
+      "pulse_on_start": false,
+      "editable": false
     },
     {
       "type": "pulse",
@@ -241,7 +169,8 @@
   "controlify:gui_back": [
     {
       "type": "span",
-      "pulse_on_start": false
+      "pulse_on_start": false,
+      "editable": false
     },
     {
       "type": "pulse",
@@ -305,10 +234,7 @@
     "initial_delay_ms": 750,
     "repeat_delay_ms": 150
   },
-  "controlify:radial_menu": {
-    "type": "span",
-    "editable": true
-  },
+  "controlify:radial_menu": "span",
   "controlify:radial_axis_up": "continuous",
   "controlify:radial_axis_down": "continuous",
   "controlify:radial_axis_left": "continuous",
@@ -353,8 +279,7 @@
   "controlify:vmouse_page_up": "pulse",
   "controlify:vmouse_toggle": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "voicechat:ptt_hold": {
     "type": "span",
@@ -362,8 +287,7 @@
   },
   "voicechat:ptt_toggle": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "voicechat:whisper_hold": {
     "type": "span",
@@ -371,12 +295,10 @@
   },
   "voicechat:whisper_toggle": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   },
   "voicechat:mute_microphone": {
     "type": "pulse",
-    "gesture": "tap",
-    "editable": true
+    "gesture": "tap"
   }
 }
