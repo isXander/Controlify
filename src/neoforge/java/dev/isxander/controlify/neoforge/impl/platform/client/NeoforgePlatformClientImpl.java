@@ -109,11 +109,12 @@ public class NeoforgePlatformClientImpl implements PlatformClientUtilImpl {
 	@Override
 	public void addHudLayer(Identifier id, HudRenderLayer renderLayer) {
 		getModEventBus().addListener(
-				RegisterGuiLayersEvent.class,
 				//? if >=26.4 {
+				RegisterHudLayersEvent.class,
 				e -> e.registerAboveAll(id, graphics -> renderLayer.render(graphics, graphics.deltaTracker()))
 				//?} else {
-				/*e -> e.registerAboveAll(id, renderLayer::render)
+				/*RegisterGuiLayersEvent.class,
+				e -> e.registerAboveAll(id, renderLayer::render)
 				*///?}
 		);
 	}
