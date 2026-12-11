@@ -7,7 +7,6 @@
 package dev.isxander.controlify.impl.contextual;
 
 import dev.isxander.controlify.api.contextual.*;
-import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.mixins.feature.guide.ingame.EntityAccessor;
 import dev.isxander.controlify.mixins.feature.guide.ingame.PlayerAccessor;
 import dev.isxander.controlify.impl.utils.CUtil;
@@ -111,14 +110,6 @@ public final class ContextualStateContributors {
 				context.player().isUnderWater()
 		);
 
-		sink.contributeFact(
-				CUtil.rl("is_toggle_sneak"),
-				((ControllerImpl) context.controller()).settings().generic.toggleSneak
-		);
-		sink.contributeFact(
-				CUtil.rl("is_toggle_sprint"),
-				((ControllerImpl) context.controller()).settings().generic.toggleSprint
-		);
 		sink.contributeFact(
 				CUtil.rl("input_moving"),
 				!context.player().input.getMoveVector().equals(Vec2.ZERO)

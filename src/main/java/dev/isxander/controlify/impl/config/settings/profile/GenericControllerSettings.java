@@ -11,23 +11,17 @@ import dev.isxander.controlify.impl.config.dto.profile.GenericControllerConfig;
 
 public class GenericControllerSettings {
 	public boolean autoJump;
-	public boolean toggleSprint;
-	public boolean toggleSneak;
 	public boolean disableFlyDrifting;
 	public GuideSettings guide;
 	public KeyboardSettings keyboard;
 
 	public GenericControllerSettings(
 			boolean autoJump,
-			boolean toggleSprint,
-			boolean toggleSneak,
 			boolean disableFlyDrifting,
 			GuideSettings guide,
 			KeyboardSettings keyboard
 	) {
 		this.autoJump = autoJump;
-		this.toggleSprint = toggleSprint;
-		this.toggleSneak = toggleSneak;
 		this.disableFlyDrifting = disableFlyDrifting;
 		this.guide = guide;
 		this.keyboard = keyboard;
@@ -36,8 +30,6 @@ public class GenericControllerSettings {
 	public static GenericControllerSettings fromDTO(GenericControllerConfig dto) {
 		return new GenericControllerSettings(
 				dto.autoJump(),
-				dto.toggleSprint(),
-				dto.toggleSneak(),
 				dto.disableFlyDrifting(),
 				GuideSettings.fromDTO(dto.guide()),
 				KeyboardSettings.fromDTO(dto.keyboard())
@@ -47,8 +39,6 @@ public class GenericControllerSettings {
 	public GenericControllerConfig toDTO() {
 		return new GenericControllerConfig(
 				autoJump,
-				toggleSprint,
-				toggleSneak,
 				disableFlyDrifting,
 				guide.toDTO(),
 				keyboard.toDTO()

@@ -31,7 +31,10 @@ public class ClientPacketListenerMixin {
 	private Component useControllerTextForSneakTip(Component original) {
 		return Controlify.instance().getCurrentController()
 				.flatMap(c -> Controlify.instance().currentInputMode().isController() ? Optional.of(c) : Optional.empty())
-				.flatMap(c -> Optional.ofNullable(ControlifyActions.SNEAK.onOrNull(c)))
+				// either sneak action dismounts, so show whichever one is bound, preferring the default toggle
+				.flatMap(c -> Optional.ofNullable(ControlifyActions.TOGGLE_SNEAK.onOrNull(c))
+						.filter(a -> a.primaryInput() != null)
+						.or(() -> Optional.ofNullable(ControlifyActions.SNEAK.onOrNull(c))))
 				.map(a -> ActionGlyphs.action(a.spec().id()))
 				.orElse(original);
 	}

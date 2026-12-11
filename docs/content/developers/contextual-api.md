@@ -248,7 +248,7 @@ Facts:
 
 - Movement: `on_ground`, `in_vehicle`, `flying`, `creative_flying`, `elytra_flying`, `can_elytra_fly`,
   `on_climbable`, `on_slow_block`, `in_liquid`, `in_water`, `under_water`, `sneaking`, `sprinting`,
-  `input_moving`, `is_toggle_sneak`, `is_toggle_sprint`
+  `input_moving`
 - Riding: `riding_saddled_horse`, `riding_saddled_equine`, `riding_saddled_camel`, `riding_saddled_nautilus`,
   `riding_happy_ghast`
 - Game mode: `is_spectator`, `is_creative`, `is_survival`, `has_hearts`

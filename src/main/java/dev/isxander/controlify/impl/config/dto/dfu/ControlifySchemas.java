@@ -136,4 +136,10 @@ public final class ControlifySchemas {
 			super(versionKey, parent);
 		}
 	}
+
+	public static class V17 extends Schema {
+		public V17(int versionKey, Schema parent) {
+			super(versionKey, parent);
+		}
+	}
 }

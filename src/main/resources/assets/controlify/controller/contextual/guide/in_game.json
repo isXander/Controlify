@@ -54,19 +54,25 @@
       "then": { "translate": "controlify.guide.ingame.start_elytra" }
     },
     {
-      "for": "controlify:sneak",
+      "for": ["controlify:toggle_sneak", "controlify:sneak"],
       "where": "left",
       "if": { "all_of": ["controlify:verbosity_minimal", "controlify:in_vehicle"] },
       "then": { "translate": "controlify.guide.ingame.dismount" }
     },
     {
-      "for": "controlify:sneak",
+      "for": "controlify:toggle_sneak",
+      "where": "left",
+      "if": { "all_of": ["controlify:verbosity_minimal", "controlify:sneaking"] },
+      "then": { "translate": "controlify.guide.ingame.stop_sneaking" }
+    },
+    {
+      "for": ["controlify:toggle_sneak", "controlify:sneak"],
       "where": "left",
       "if": { "all_of": ["controlify:verbosity_minimal", "controlify:creative_flying"] },
       "then": { "translate": "controlify.guide.ingame.fly_down" }
     },
     {
-      "for": "controlify:sneak",
+      "for": ["controlify:toggle_sneak", "controlify:sneak"],
       "where": "left",
       "if": {
         "all_of": ["controlify:verbosity_minimal", "controlify:in_water"],
@@ -75,22 +81,16 @@
       "then": { "translate": "controlify.guide.ingame.swim_down" }
     },
     {
-      "for": "controlify:sneak",
+      "for": ["controlify:toggle_sneak", "controlify:sneak"],
       "where": "left",
       "if": { "all_of": ["controlify:verbosity_minimal", "controlify:on_climbable"] },
       "then": { "translate": "controlify.guide.ingame.climb_down" }
     },
     {
-      "for": "controlify:sneak",
-      "where": "left",
-      "if": { "all_of": ["controlify:verbosity_minimal", "controlify:is_toggle_sneak", "controlify:sneaking"] },
-      "then": { "translate": "controlify.guide.ingame.stop_sneaking" }
-    },
-    {
-      "for": "controlify:sneak",
+      "for": "controlify:toggle_sneak",
       "where": "left",
       "if": {
-        "all_of": ["controlify:verbosity_minimal", "controlify:is_toggle_sneak"],
+        "all_of": ["controlify:verbosity_minimal"],
         "none_of": ["controlify:sneaking"]
       },
       "then": { "translate": "controlify.guide.ingame.start_sneaking" }
@@ -100,12 +100,12 @@
       "where": "left",
       "if": {
         "all_of": ["controlify:verbosity_minimal"],
-        "none_of": ["controlify:is_toggle_sneak", "controlify:sneaking"]
+        "none_of": ["controlify:sneaking", "controlify:in_vehicle", "controlify:creative_flying", "controlify:in_water", "controlify:on_climbable"]
       },
       "then": { "translate": "controlify.guide.ingame.sneak" }
     },
     {
-      "for": "controlify:sprint",
+      "for": ["controlify:toggle_sprint", "controlify:sprint"],
       "where": "left",
       "if": {
         "all_of": ["controlify:verbosity_reduced", "controlify:input_moving", "controlify:under_water"],
@@ -114,7 +114,7 @@
       "then": { "translate": "controlify.guide.ingame.start_swimming" }
     },
     {
-      "for": "controlify:sprint",
+      "for": ["controlify:toggle_sprint", "controlify:sprint"],
       "where": "left",
       "if": {
         "all_of": ["controlify:verbosity_reduced", "controlify:input_moving"],
@@ -123,19 +123,19 @@
       "then": { "translate": "controlify.guide.ingame.start_sprinting" }
     },
     {
-      "for": "controlify:sprint",
+      "for": "controlify:toggle_sprint",
       "where": "left",
       "if": {
-        "all_of": ["controlify:verbosity_reduced", "controlify:sprinting", "controlify:is_toggle_sprint", "controlify:under_water"],
+        "all_of": ["controlify:verbosity_reduced", "controlify:sprinting", "controlify:under_water"],
         "none_of": ["controlify:in_vehicle", "controlify:flying"]
       },
       "then": { "translate": "controlify.guide.ingame.stop_swimming" }
     },
     {
-      "for": "controlify:sprint",
+      "for": "controlify:toggle_sprint",
       "where": "left",
       "if": {
-        "all_of": ["controlify:verbosity_reduced", "controlify:sprinting", "controlify:is_toggle_sprint"],
+        "all_of": ["controlify:verbosity_reduced", "controlify:sprinting"],
         "none_of": ["controlify:under_water", "controlify:in_vehicle", "controlify:flying"]
       },
       "then": { "translate": "controlify.guide.ingame.stop_sprinting" }

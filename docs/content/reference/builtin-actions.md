@@ -28,7 +28,9 @@ keyboard layout [shortcuts](../resource-packs/keyboard-layouts#keys).
 | `controlify:gyro_button` | Gyro Button | `controlify:in_game` |
 | `controlify:jump` | Jump | `controlify:in_game` |
 | `controlify:sprint` | Sprint | `controlify:in_game` |
-| `controlify:sneak` | Sneak | `controlify:in_game` |
+| `controlify:toggle_sprint` | Sprint (Toggle) | `controlify:in_game` |
+| `controlify:sneak` | Sneak (Hold) | `controlify:in_game` |
+| `controlify:toggle_sneak` | Sneak (Toggle) | `controlify:in_game` |
 
 `controlify:gyro_button` only appears in the controls settings for controllers with a gyro.
 

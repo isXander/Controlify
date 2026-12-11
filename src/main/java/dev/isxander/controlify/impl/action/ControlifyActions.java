@@ -13,7 +13,6 @@ import dev.isxander.controlify.api.action.ActionSpec;
 import dev.isxander.controlify.api.action.ActionSpecBuilder;
 import dev.isxander.controlify.api.action.BuiltinActionLayers;
 import dev.isxander.controlify.impl.action.proxy.ActionProxyManagerImpl;
-import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.platform.client.PlatformClientUtil;
 import dev.isxander.controlify.impl.utils.CUtil;
 import net.minecraft.ChatFormatting;
@@ -84,8 +83,16 @@ public final class ControlifyActions {
 			.id(CUtil.rl("sprint"))
 			.category(MOVEMENT_CATEGORY)
 			.layer(BuiltinActionLayers.IN_GAME));
+	public static final ActionAccessor TOGGLE_SPRINT = register(ActionSpec.builder()
+			.id(CUtil.rl("toggle_sprint"))
+			.category(MOVEMENT_CATEGORY)
+			.layer(BuiltinActionLayers.IN_GAME));
 	public static final ActionAccessor SNEAK = register(ActionSpec.builder()
 			.id(CUtil.rl("sneak"))
+			.category(MOVEMENT_CATEGORY)
+			.layer(BuiltinActionLayers.IN_GAME));
+	public static final ActionAccessor TOGGLE_SNEAK = register(ActionSpec.builder()
+			.id(CUtil.rl("toggle_sneak"))
 			.category(MOVEMENT_CATEGORY)
 			.layer(BuiltinActionLayers.IN_GAME));
 	public static final ActionAccessor ATTACK = register(ActionSpec.builder()
@@ -440,8 +447,6 @@ public final class ControlifyActions {
 	private static void registerProxies(ActionProxyManager proxies) {
 		// read when the proxies register rather than at class init, when options may not exist yet
 		Options options = Minecraft.getInstance().options;
-		proxies.proxyKeyMapping(SPRINT, options.keySprint,
-				controller -> ((ControllerImpl) controller).settings().generic.toggleSprint);
 		proxies.proxyKeyMapping(ATTACK, options.keyAttack);
 		proxies.proxyKeyMapping(USE, options.keyUse);
 	}

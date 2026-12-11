@@ -13,7 +13,7 @@ import dev.isxander.controlify.impl.config.settings.GlobalSettings;
 import dev.isxander.controlify.impl.config.settings.profile.ProfileSettings;
 
 public final class ControlifyDataFixer {
-	public static final int CURRENT_VERSION = 16;
+	public static final int CURRENT_VERSION = 17;
 
 	public static DataFixer getFixer() {
 		return ProductionFixerHolder.FIXER;
@@ -80,6 +80,9 @@ public final class ControlifyDataFixer {
 
 		var v16 = builder.addSchema(16, ControlifySchemas.V16::new);
 		builder.addFixer(new SteamApiModeFix(v16, globalDefaults));
+
+		var v17 = builder.addSchema(17, ControlifySchemas.V17::new);
+		builder.addFixer(new ToggleActionsFix(v17));
 
 		return builder.build().fixer();
 	}

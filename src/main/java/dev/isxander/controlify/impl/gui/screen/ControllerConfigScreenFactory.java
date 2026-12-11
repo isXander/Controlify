@@ -365,37 +365,20 @@ public class ControllerConfigScreenFactory {
 			ProfileSettings defaults,
 			Optional<ControllerImpl> controller
 	) {
-		if (controller.isEmpty()) {
-			return Optional.empty();
-		}
-
-		ValueFormatter<Boolean> holdToggleFormatter = v -> Component.translatable("controlify.gui.format.hold_toggle." + (v ? "toggle" : "hold"));
-
 		GenericControllerSettings config = settings.generic;
 		GenericControllerSettings def = defaults.generic;
 
-		return Optional.of(OptionGroup.createBuilder()
-				.name(Component.translatable("controlify.gui.config.group.gameplay"))
-				.option(Option.<Boolean>createBuilder()
-						.name(Component.translatable("controlify.gui.toggle_sprint"))
-						.description(OptionDescription.createBuilder()
-								.text(Component.translatable("controlify.gui.toggle_sprint.tooltip"))
-								.build())
-						.binding(def.toggleSprint, () -> config.toggleSprint, v -> config.toggleSprint = v)
-						.controller(opt -> BooleanControllerBuilder.create(opt)
-								.formatValue(holdToggleFormatter)
-								.coloured(false))
-						.build())
-				.option(Option.<Boolean>createBuilder()
-						.name(Component.translatable("controlify.gui.toggle_sneak"))
-						.description(OptionDescription.createBuilder()
-								.text(Component.translatable("controlify.gui.toggle_sneak.tooltip"))
-								.build())
-						.binding(def.toggleSneak, () -> config.toggleSneak, v -> config.toggleSneak = v)
-						.controller(opt -> BooleanControllerBuilder.create(opt)
-								.formatValue(holdToggleFormatter)
-								.coloured(false))
-						.build())
+		var group = OptionGroup.createBuilder()
+				.name(Component.translatable("controlify.gui.config.group.gameplay"));
+		// bind the hold action, the toggle action, or both
+		for (ActionAccessor action : List.of(
+				ControlifyActions.TOGGLE_SPRINT, ControlifyActions.SPRINT,
+				ControlifyActions.TOGGLE_SNEAK, ControlifyActions.SNEAK
+		)) {
+			this.bindingOptions.option(action).ifPresent(group::option);
+		}
+
+		return Optional.of(group
 				.option(Option.<Boolean>createBuilder()
 						.name(Component.translatable("controlify.gui.auto_jump"))
 						.description(OptionDescription.createBuilder()

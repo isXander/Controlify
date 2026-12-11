@@ -153,9 +153,9 @@ public final class TheHolyMigrationFix extends DataFix {
 				root.createString("auto_jump"), old.get("auto_jump")
 						.result().orElse(root.createBoolean(defaults.autoJump)),
 				root.createString("toggle_sprint"), old.get("toggle_sprint")
-						.result().orElse(root.createBoolean(defaults.toggleSprint)),
+						.result().orElse(root.createBoolean(true)),
 				root.createString("toggle_sneak"), old.get("toggle_sneak")
-						.result().orElse(root.createBoolean(defaults.toggleSneak)),
+						.result().orElse(root.createBoolean(true)),
 				root.createString("disable_fly_drifting"), old.get("disable_fly_drifting")
 						.result().orElse(root.createBoolean(defaults.disableFlyDrifting)),
 				root.createString("guide"), guide,

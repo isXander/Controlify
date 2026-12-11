@@ -394,8 +394,8 @@ actions in v4, so resource packs and code that use them by ID keep working. See
 The only removed names are the deprecated Java aliases `CYCLE_OPT_FORWARD` and `CYCLE_OPT_BACKWARD` (see the
 table above). Their IDs were never separate.
 
-`controlify:open_chat` no longer drives `options.keyChat`, as it did in v3. In v4, only `controlify:sprint`,
-`controlify:attack` and `controlify:use` proxy key mappings, so their pulses aren't available to read.
+`controlify:open_chat` no longer drives `options.keyChat`, as it did in v3. In v4, only `controlify:attack`
+and `controlify:use` proxy key mappings, so their pulses aren't available to read.
 
 ## Screens
 

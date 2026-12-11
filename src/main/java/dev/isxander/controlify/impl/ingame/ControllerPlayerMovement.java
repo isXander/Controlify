@@ -23,6 +23,7 @@ public class ControllerPlayerMovement extends ClientInput {
 	private final ControllerImpl controller;
 	private final LocalPlayer player;
 	private boolean wasFlying, wasPassenger;
+	private boolean sneakToggled, sprintToggled;
 
 	public ControllerPlayerMovement(ControllerImpl controller, LocalPlayer player) {
 		this.controller = controller;
@@ -51,7 +52,6 @@ public class ControllerPlayerMovement extends ClientInput {
 			leftImpulse = Math.abs(leftImpulse) >= threshold ? Math.copySign(1, leftImpulse) : 0;
 		}
 
-		boolean shiftKeyDown = keyPresses.shift();
 		boolean jumping = keyPresses.jump();
 
 		boolean up = forwardImpulse > 0;
@@ -61,33 +61,36 @@ public class ControllerPlayerMovement extends ClientInput {
 
 		this.setMoveVec(forwardImpulse, leftImpulse);
 
-		// this over-complication is so exiting a GUI with the button still held doesn't trigger a jump.
+		// a press and release within a single tick leaves no latch behind, so the pulse catches it
 		Action jump = ControlifyActions.JUMP.on(controller);
 		jumping = jump.pulse().consumeAllPulses() || jump.latch().isLatchActive();
 
-		Action sneak = ControlifyActions.SNEAK.on(controller);
-		if (player.getAbilities().flying || (player.isInWater() && !player.onGround()) || player.getVehicle() != null || !controller.settings().generic.toggleSneak) {
-			if (sneak.pulse().consumeAllPulses()) {
-				shiftKeyDown = true;
-			}
-			if (!sneak.latch().isLatchActive()) {
-				shiftKeyDown = false;
-			}
-		} else {
-			while (sneak.pulse().consumePulse()) {
-				shiftKeyDown = !shiftKeyDown;
-			}
-		}
-		if ((!player.getAbilities().flying && wasFlying && player.onGround()) || (!player.isPassenger() && wasPassenger)) {
-			shiftKeyDown = false;
-		}
+		boolean flying = player.getAbilities().flying;
+		boolean passenger = player.isPassenger();
 
-		boolean sprinting = ControlifyActions.SPRINT.on(controller).latch().isLatchActive();
+		while (ControlifyActions.TOGGLE_SNEAK.on(controller).pulse().consumePulse()) {
+			this.sneakToggled = !this.sneakToggled;
+		}
+		// a toggled sneak would otherwise dismount straight away, or end flight by descending into the ground
+		if ((flying && !this.wasFlying) || (!flying && this.wasFlying && player.onGround())
+				|| (passenger != this.wasPassenger)) {
+			this.sneakToggled = false;
+		}
+		Action sneak = ControlifyActions.SNEAK.on(controller);
+		sneak.pulse().consumeAllPulses();
+		boolean shiftKeyDown = this.sneakToggled || sneak.latch().isLatchActive();
+
+		while (ControlifyActions.TOGGLE_SPRINT.on(controller).pulse().consumePulse()) {
+			this.sprintToggled = !this.sprintToggled;
+		}
+		// sprint only needs to be down for sprinting to start, so a click shorter than a tick still counts
+		Action sprint = ControlifyActions.SPRINT.on(controller);
+		boolean sprinting = this.sprintToggled || sprint.pulse().consumeAllPulses() || sprint.latch().isLatchActive();
 
 		this.keyPresses = new Input(up, down, left, right, jumping, shiftKeyDown, sprinting);
 
-		this.wasFlying = player.getAbilities().flying;
-		this.wasPassenger = player.isPassenger();
+		this.wasFlying = flying;
+		this.wasPassenger = passenger;
 	}
 
 	private void setMoveVec(float forward, float left) {

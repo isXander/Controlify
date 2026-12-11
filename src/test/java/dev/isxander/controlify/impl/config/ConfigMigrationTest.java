@@ -77,7 +77,6 @@ class ConfigMigrationTest {
 		assertTrue(profile.flickStick().enabled());
 
 		assertTrue(profile.generic().autoJump());
-		assertFalse(profile.generic().toggleSprint());
 		assertEquals(1.4f, profile.input().sensitivity().hLookSensitivity());
 		assertTrue(profile.input().sensitivity().vLookInvert());
 		assertEquals(0.15f, profile.input().sensitivity().defaultDeadzone());
@@ -99,6 +98,40 @@ class ConfigMigrationTest {
 		assertEquals(GyroSpace.LOCAL_ROLL, profile.gyro().space());
 		// flick stick needed gyro sensitivity above zero
 		assertFalse(profile.flickStick().enabled());
+	}
+
+	@Test
+	void toggleSettingsBecomeBindings() throws IOException {
+		// the fixture chose hold sprint and toggle sneak, with neither bound
+		var bindings = migrator().migrateProfile(readJson("/config-migrations/profile_v8.json")).config()
+				.input().bindings().bindings();
+
+		assertEquals(List.of(single("button/left_stick")), bindings.get(id("sprint")));
+		assertEquals(List.of(), bindings.get(id("toggle_sprint")));
+		// toggle sneak matches the new defaults, so nothing is stored
+		assertFalse(bindings.containsKey(id("sneak")));
+		assertFalse(bindings.containsKey(id("toggle_sneak")));
+	}
+
+	@Test
+	void customBindingsMoveToTheChosenAction() throws IOException {
+		JsonObject source = migrator().migrateProfile(readJson("/config-migrations/profile_v8.json")).json();
+		source.addProperty("schema_version", 16);
+		JsonObject generic = source.getAsJsonObject("generic");
+		generic.addProperty("toggle_sneak", true);
+		generic.addProperty("toggle_sprint", false);
+		JsonObject bindings = source.getAsJsonObject("input").getAsJsonObject("bindings");
+		bindings.add("controlify:sneak", JsonParser.parseString(
+				"[{\"input\": \"controlify:button/east\", \"gesture\": \"long_hold\"}]"));
+		bindings.add("controlify:sprint", JsonParser.parseString("[\"controlify:button/north\"]"));
+
+		var result = migrator().migrateProfile(source).config().input().bindings().bindings();
+
+		// a hold gesture can't apply to the toggle action, so it is dropped
+		assertEquals(List.of(single("button/east")), result.get(id("toggle_sneak")));
+		assertFalse(result.containsKey(id("sneak")));
+		assertEquals(List.of(single("button/north")), result.get(id("sprint")));
+		assertEquals(List.of(), result.get(id("toggle_sprint")));
 	}
 
 	@Test

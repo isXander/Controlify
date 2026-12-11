@@ -21,8 +21,24 @@
   ],
   "controlify:gyro_button": "span",
   "controlify:jump": "span",
-  "controlify:sprint": "span",
-  "controlify:sneak": "span",
+  "controlify:sprint": {
+    "type": "span",
+    "editable": true
+  },
+  "controlify:toggle_sprint": {
+    "type": "pulse",
+    "gesture": "tap",
+    "editable": true
+  },
+  "controlify:sneak": {
+    "type": "span",
+    "editable": true
+  },
+  "controlify:toggle_sneak": {
+    "type": "pulse",
+    "gesture": "tap",
+    "editable": true
+  },
   "controlify:attack": "span",
   "controlify:use": "span",
   "controlify:drop": {

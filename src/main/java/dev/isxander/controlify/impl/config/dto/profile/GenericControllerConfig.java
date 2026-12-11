@@ -12,16 +12,12 @@ import dev.isxander.controlify.api.contextual.GuideVerbosity;
 
 public record GenericControllerConfig(
 		boolean autoJump,
-		boolean toggleSprint,
-		boolean toggleSneak,
 		boolean disableFlyDrifting,
 		GuideConfig guide,
 		KeyboardConfig keyboard
 ) {
 	public static final Codec<GenericControllerConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.BOOL.fieldOf("auto_jump").forGetter(GenericControllerConfig::autoJump),
-			Codec.BOOL.fieldOf("toggle_sprint").forGetter(GenericControllerConfig::toggleSprint),
-			Codec.BOOL.fieldOf("toggle_sneak").forGetter(GenericControllerConfig::toggleSneak),
 			Codec.BOOL.fieldOf("disable_fly_drifting").forGetter(GenericControllerConfig::disableFlyDrifting),
 			GuideConfig.CODEC.fieldOf("guide").forGetter(GenericControllerConfig::guide),
 			KeyboardConfig.CODEC.fieldOf("keyboard").forGetter(GenericControllerConfig::keyboard)
