@@ -106,10 +106,12 @@ public final class ContextualDomainImpl<C extends Context> implements Contextual
 					DataResult<List<FactDefinition>> result = FactDefinition.LIST_CODEC.parse(ops, json);
 					var facts = result.getOrThrow(error -> new IllegalArgumentException("Failed to parse contextual facts: " + error));
 
+					// layers are read from the lowest priority pack up, so the map holds the layers below this one
+					var layer = new HashMap<Identifier, FactDefinition>();
 					for (FactDefinition fact : facts) {
-						factsMap.remove(fact.id());
-						factsMap.put(fact.id(), fact);
+						layer.put(fact.id(), fact.layeredOver(factsMap.get(fact.id())));
 					}
+					factsMap.putAll(layer);
 				} catch (Exception e) {
 					CUtil.LOGGER.error(
 							"Failed to load contextual facts for domain '{}' from pack '{}'; skipping this layer",

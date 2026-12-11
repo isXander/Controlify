@@ -48,6 +48,11 @@ public sealed interface ContextualPredicate {
 
 	boolean matches(ContextualState state);
 
+	/// Returns this predicate with every reference to `fact` swapped for `replacement`.
+	default ContextualPredicate replaceFact(Identifier fact, ContextualPredicate replacement) {
+		return this;
+	}
+
 	record Compound(
 			Optional<Set<ContextualPredicate>> allOf,
 			Optional<Set<ContextualPredicate>> noneOf,
@@ -87,6 +92,25 @@ public sealed interface ContextualPredicate {
 		}
 
 		@Override
+		public ContextualPredicate replaceFact(Identifier fact, ContextualPredicate replacement) {
+			return new Compound(
+					replaceFact(this.allOf, fact, replacement),
+					replaceFact(this.noneOf, fact, replacement),
+					replaceFact(this.anyOf, fact, replacement)
+			);
+		}
+
+		private static Optional<Set<ContextualPredicate>> replaceFact(
+				Optional<Set<ContextualPredicate>> predicates,
+				Identifier fact,
+				ContextualPredicate replacement
+		) {
+			return predicates.map(set -> set.stream()
+					.map(predicate -> predicate.replaceFact(fact, replacement))
+					.collect(Collectors.toUnmodifiableSet()));
+		}
+
+		@Override
 		public Set<Identifier> factDependencies() {
 			return Stream.concat(Stream.concat(this.allOf.stream(), this.noneOf.stream()), this.anyOf.stream())
 					.flatMap(Collection::stream)
@@ -107,6 +131,11 @@ public sealed interface ContextualPredicate {
 		@Override
 		public boolean matches(ContextualState state) {
 			return state.facts().getOrDefault(fact(), false);
+		}
+
+		@Override
+		public ContextualPredicate replaceFact(Identifier fact, ContextualPredicate replacement) {
+			return fact().equals(fact) ? replacement : this;
 		}
 
 		@Override

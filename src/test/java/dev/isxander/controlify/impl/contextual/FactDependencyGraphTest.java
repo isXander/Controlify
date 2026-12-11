@@ -10,10 +10,13 @@ import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FactDependencyGraphTest {
@@ -55,6 +58,67 @@ class FactDependencyGraphTest {
 		assertTrue(state.facts().get(FROM_SOURCE));
 	}
 
+	@Test
+	void selfReferenceReadsContributedValue() {
+		FactDependencyGraph graph = FactDependencyGraph.compile(List.of(
+				new FactDefinition(SOURCE, anyOf(new ContextualPredicate.Fact(SOURCE), new ContextualPredicate.Fact(ROOT)))
+		));
+
+		assertEquals(Set.of(SOURCE, ROOT), graph.externalDependencies());
+		assertFalse(evaluate(graph, SOURCE, Map.of()));
+		assertTrue(evaluate(graph, SOURCE, Map.of(SOURCE, true)));
+		assertTrue(evaluate(graph, SOURCE, Map.of(ROOT, true)));
+	}
+
+	@Test
+	void layersExtendTheLayerBelowThroughSelfReference() {
+		FactDefinition bottom = new FactDefinition(SOURCE, anyOf(new ContextualPredicate.Fact(SOURCE), new ContextualPredicate.Fact(ROOT)));
+		FactDefinition middle = new FactDefinition(SOURCE, anyOf(new ContextualPredicate.Fact(SOURCE), new ContextualPredicate.Fact(MIDDLE)));
+		FactDefinition top = new FactDefinition(SOURCE, new ContextualPredicate.Compound(
+				Optional.of(Set.of(new ContextualPredicate.Fact(SOURCE))),
+				Optional.of(Set.of(new ContextualPredicate.Fact(LEAF))),
+				Optional.empty()
+		));
+		FactDefinition layered = top.layeredOver(middle.layeredOver(bottom.layeredOver(null)));
+		FactDependencyGraph graph = FactDependencyGraph.compile(List.of(layered));
+
+		assertFalse(evaluate(graph, SOURCE, Map.of()));
+		// the contributed value and both lower layers each reach the top
+		assertTrue(evaluate(graph, SOURCE, Map.of(SOURCE, true)));
+		assertTrue(evaluate(graph, SOURCE, Map.of(ROOT, true)));
+		assertTrue(evaluate(graph, SOURCE, Map.of(MIDDLE, true)));
+		// the top layer narrows what the layers below produce
+		assertFalse(evaluate(graph, SOURCE, Map.of(ROOT, true, LEAF, true)));
+	}
+
+	@Test
+	void layerWithoutSelfReferenceReplacesTheLayerBelow() {
+		FactDefinition bottom = new FactDefinition(SOURCE, anyOf(new ContextualPredicate.Fact(SOURCE), new ContextualPredicate.Fact(ROOT)));
+		FactDefinition top = new FactDefinition(SOURCE, new ContextualPredicate.Fact(MIDDLE));
+		FactDependencyGraph graph = FactDependencyGraph.compile(List.of(top.layeredOver(bottom)));
+
+		assertEquals(Set.of(MIDDLE), graph.externalDependencies());
+		assertFalse(evaluate(graph, SOURCE, Map.of(SOURCE, true, ROOT, true)));
+		assertTrue(evaluate(graph, SOURCE, Map.of(MIDDLE, true)));
+	}
+
+	@Test
+	void rejectsCyclesThroughOtherFacts() {
+		assertThrows(CyclicFactDependencyException.class, () -> FactDependencyGraph.compile(List.of(
+				new FactDefinition(ROOT, new ContextualPredicate.Fact(MIDDLE)),
+				new FactDefinition(MIDDLE, new ContextualPredicate.Fact(ROOT))
+		)));
+	}
+
+	private static boolean evaluate(FactDependencyGraph graph, Identifier fact, Map<Identifier, Boolean> contributed) {
+		ContextualStateAccumulator accumulator = new ContextualStateAccumulator();
+		contributed.forEach(accumulator::contributeFact);
+		return graph.evaluate(accumulator, Set.of(fact)).facts().get(fact);
+	}
+
+	private static ContextualPredicate anyOf(ContextualPredicate... predicates) {
+		return new ContextualPredicate.Compound(Optional.empty(), Optional.empty(), Optional.of(Set.of(predicates)));
+	}
 
 	private static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath("test", path);

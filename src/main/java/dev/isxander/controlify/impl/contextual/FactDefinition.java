@@ -8,6 +8,7 @@ package dev.isxander.controlify.impl.contextual;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,6 +33,18 @@ public record FactDefinition(
 									LinkedHashMap::new
 							))
 			);
+
+	/// Stacks this definition on top of the same fact's definition from a lower-priority pack.
+	///
+	/// A reference to the fact's own ID means its value from the layer below, so it is swapped for the
+	/// lower definition's predicate. A definition that doesn't reference itself replaces the lower one.
+	/// With no lower definition, the reference is left alone and reads the contributed value.
+	public FactDefinition layeredOver(@Nullable FactDefinition lower) {
+		if (lower == null) {
+			return this;
+		}
+		return new FactDefinition(id(), predicate().replaceFact(id(), lower.predicate()));
+	}
 
 	public static Map<Identifier, FactDefinition> toMap(List<FactDefinition> list) {
 		return list.stream()

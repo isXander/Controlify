@@ -84,7 +84,24 @@ resource packs. Each derived fact is a predicate. The player is in the `controli
 <<< @/../../src/example/resources/assets/controlify/controller/contextual/facts/in_game.json
 
 Derived facts can use other facts in their predicates. Controlify works out the order to evaluate them in, and rejects
-facts that depend on themselves.
+facts that depend on each other in a loop.
+
+A fact that is defined again in a higher priority pack replaces the definition below it. To build on that definition
+instead, reference the fact's own ID: there it means the fact's value from the layer below, which is the next lower
+pack's definition, or the [source fact](#source-facts) contributed under that ID when no pack below defines it. This
+adds a mod's block to `controlify:looking_at_interactable_block` without losing Controlify's own value or what other
+mods add:
+
+```json
+{
+  "controlify:looking_at_interactable_block": {
+    "any_of": [
+      "controlify:looking_at_interactable_block",
+      { "slot": "controlify:hit_result", "block": { "blocks": "examplemod:pedestal" } }
+    ]
+  }
+}
+```
 
 ### Source facts
 

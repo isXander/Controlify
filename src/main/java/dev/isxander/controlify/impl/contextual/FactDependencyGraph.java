@@ -27,6 +27,8 @@ import java.util.concurrent.ConcurrentHashMap;
 ///
 /// References to other data-defined facts are graph edges. References which do not have a
 /// definition are treated as source facts and are expected to be supplied by contributors.
+/// So is a fact's reference to itself: it reads the value contributed under its own ID, before
+/// the fact's definition replaces it.
 public final class FactDependencyGraph {
 	private static final Comparator<Identifier> IDENTIFIER_ORDER = Comparator.comparing(Identifier::toString);
 	private static final FactDependencyGraph EMPTY = new FactDependencyGraph(Map.of(), Map.of(), List.of(), Set.of());
@@ -112,7 +114,8 @@ public final class FactDependencyGraph {
 		return this.evaluationOrder;
 	}
 
-	/// Referenced facts which have no data definition and must be supplied by contributors.
+	/// Referenced facts which must be supplied by contributors: those with no data definition, and
+	/// those whose definition references itself.
 	public Set<Identifier> externalDependencies() {
 		return this.externalDependencies;
 	}
@@ -198,7 +201,10 @@ public final class FactDependencyGraph {
 			this.path.add(id);
 
 			for (Identifier dependency : this.dependencies.get(id)) {
-				if (this.definitions.containsKey(dependency)) {
+				if (dependency.equals(id)) {
+					// the contributed value, which the definition reads before replacing it
+					this.externalDependencies.add(dependency);
+				} else if (this.definitions.containsKey(dependency)) {
 					this.visit(dependency);
 				} else {
 					this.externalDependencies.add(dependency);
