@@ -126,8 +126,8 @@ public class NeoforgePlatformClientImpl implements PlatformClientUtilImpl {
 			var graphics = e.getGuiGraphics();
 			event.onRender(e.getScreen(), graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
 			//?} else {
-			/*event.onRender(e.getScreen(), e.getGuiGraphics(), e.getMouseX(), e.getMouseY(), e.getPartialTick());
-			*///?}
+			//event.onRender(e.getScreen(), e.getGuiGraphics(), e.getMouseX(), e.getMouseY(), e.getPartialTick());
+			//?}
 		});
 	}
 

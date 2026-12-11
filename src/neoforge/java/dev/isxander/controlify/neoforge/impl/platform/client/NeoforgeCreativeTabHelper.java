@@ -17,8 +17,8 @@ import java.util.List;
 //? if >=26.4 {
 import dev.isxander.controlify.neoforge.mixins.CreativeModeTabPageManagerAccessor;
 //?} else {
-/*import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
-*///?}
+//import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
+//?}
 
 public class NeoforgeCreativeTabHelper implements CreativeTabHelper {
 	private final CreativeModeInventoryScreen screen;

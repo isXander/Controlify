@@ -133,8 +133,8 @@ public class SignKeyboardTests implements FabricClientGameTest {
 		//? if >=26.3 {
 		return sign.getText(SignTextSlot.FRONT).getMessages(false).stream().map(Component::getString).toList();
 		//?} else {
-		/*return java.util.Arrays.stream(sign.getFrontText().getMessages(false)).map(Component::getString).toList();
-		*///?}
+		//return java.util.Arrays.stream(sign.getFrontText().getMessages(false)).map(Component::getString).toList();
+		//?}
 	}
 
 	private static void checkLines(SignBlockEntity sign, String where) {

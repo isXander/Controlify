@@ -8,7 +8,7 @@ package dev.isxander.controlify.compat.sodium.mixins;
 
 //? if sodium {
 
-/*import dev.isxander.controlify.impl.screenop.behaviours.element.ControlValueAccess;
+import dev.isxander.controlify.impl.screenop.behaviours.element.ControlValueAccess;
 import net.caffeinemc.mods.sodium.client.config.structure.IntegerOption;
 import net.caffeinemc.mods.sodium.client.gui.ColorTheme;
 import net.caffeinemc.mods.sodium.client.gui.options.control.AbstractOptionList;
@@ -35,4 +35,4 @@ public abstract class SliderControlElementMixin extends ControlElement implement
 		));
 	}
 }
-*///?}
+//?}
