@@ -17,3 +17,7 @@ This version has the following targets:
 - For resource packs and mods, a contextual fact can now build on its definition in a lower priority pack by referencing its own ID, instead of only replacing it. A fact referencing itself used to fail the whole fact reload.
 - Button glyphs now only show a gesture badge for a long press or long hold, using one badge for both. Tap and release no longer have a badge, and the binding tooltip names the gesture of every binding. Resource packs can still map a badge for any gesture.
 - Secondary navigation up and down in chat now steps through your message history when no command suggestions are open, like the arrow keys on a keyboard.
+- Add new `controlify:inv_swap_offhand` action (thanks Wyvest).
+- Fix crash in NeoForge 26.4 since a new beta build broke it.
+- Forward Tab and Up/Down to ChatScreen from on-screen keyboard (thank you Joshua).
+- Re-add Sodium and Iris compatibility in 26.4
