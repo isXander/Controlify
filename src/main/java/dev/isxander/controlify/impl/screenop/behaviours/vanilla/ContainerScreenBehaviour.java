@@ -76,6 +76,11 @@ public final class ContainerScreenBehaviour implements ScreenBehaviour {
 				access.controlify$clickSlot(slot, slot.index, 1, ContainerInput.PICKUP);
 				context.playNavigationHaptic(controller);
 			}
+			if (ControlifyActions.INV_SWAP_OFFHAND.on(controller).pulse().consumeAllPulses()
+					&& screen.getMenu().getCarried().isEmpty()) {
+				access.controlify$clickSlot(slot, slot.index, 40, ContainerInput.SWAP);
+				context.playNavigationHaptic(controller);
+			}
 		} else {
 			context.virtualMouse().emulateClicks(controller);
 		}

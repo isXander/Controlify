@@ -191,6 +191,10 @@ public final class ControlifyActions {
 			.id(CUtil.rl("inv_take_half"))
 			.category(INVENTORY_CATEGORY)
 			.layer(BuiltinActionLayers.CONTAINER));
+	public static final ActionAccessor INV_SWAP_OFFHAND = register(ActionSpec.builder()
+			.id(CUtil.rl("inv_swap_offhand"))
+			.category(INVENTORY_CATEGORY)
+			.layer(BuiltinActionLayers.CONTAINER));
 	public static final ActionAccessor DROP_INVENTORY = register(ActionSpec.builder()
 			.id(CUtil.rl("drop_inventory"))
 			.category(INVENTORY_CATEGORY)

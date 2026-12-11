@@ -83,6 +83,7 @@
   "controlify:inv_select": "pulse",
   "controlify:inv_quick_move": "pulse",
   "controlify:inv_take_half": "pulse",
+  "controlify:inv_swap_offhand": "pulse",
   "controlify:drop_inventory": "pulse",
   "controlify:pick_block": {
     "type": "pulse",

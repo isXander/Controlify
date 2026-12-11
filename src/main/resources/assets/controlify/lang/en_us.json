@@ -443,6 +443,7 @@
   "controlify.action.controlify.inv_select": "Select Item",
   "controlify.action.controlify.inv_quick_move": "Quick Move",
   "controlify.action.controlify.inv_take_half": "Take Half",
+  "controlify.action.controlify.inv_swap_offhand": "Swap With Offhand",
   "controlify.action.controlify.drop": "Drop Item",
   "controlify.action.controlify.drop_stack": "Drop Stack",
   "controlify.action.controlify.drop_inventory": "Drop Item (In Containers)",
@@ -652,6 +653,7 @@
   "controlify.guide.container.take_half": "Take Half",
   "controlify.guide.container.take_one": "Place One",
   "controlify.guide.container.quick_move": "Quick Move",
+  "controlify.guide.container.swap_offhand": "Swap Offhand",
   "controlify.guide.container.take_from_bundle": "Take From Bundle",
 
   "controlify.radial_menu.configure_hint": "Configure actions in the controller settings.",
