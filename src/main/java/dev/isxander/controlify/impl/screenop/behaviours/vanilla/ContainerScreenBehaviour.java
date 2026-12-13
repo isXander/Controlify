@@ -24,6 +24,7 @@ import net.minecraft.client.gui.ItemSlotMouseAction;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
@@ -31,6 +32,8 @@ import java.util.function.Consumer;
 /// Inventory interaction, slot snap targets and the contextual inventory guide.
 /// Recipe books and creative tabs add independent behaviours to this one.
 public final class ContainerScreenBehaviour implements ScreenBehaviour {
+	private static final long DOUBLE_CLICK_THRESHOLD_NANOS = 250_000_000L;
+
 	private final ScreenContext<? extends AbstractContainerScreen<?>> context;
 	private final AbstractContainerScreen<?> screen;
 	private final Access access;
@@ -38,6 +41,7 @@ public final class ContainerScreenBehaviour implements ScreenBehaviour {
 	private final GuideInstance<ContainerContext> guide;
 	private final GuideRenderer.Renderable guideRenderer;
 	private @Nullable Slot previousSlot;
+	private @Nullable LastSelect lastSelect;
 
 	public ContainerScreenBehaviour(ScreenContext<? extends AbstractContainerScreen<?>> context) {
 		this.context = context;
@@ -51,6 +55,7 @@ public final class ContainerScreenBehaviour implements ScreenBehaviour {
 	@Override
 	public void handleInteraction(Controller controller, Runnable next) {
 		if (!context.isVirtualMouseEnabled()) {
+			lastSelect = null;
 			next.run();
 			return;
 		}
@@ -62,8 +67,8 @@ public final class ContainerScreenBehaviour implements ScreenBehaviour {
 				next.run();
 				return;
 			}
-			if (ControlifyActions.INV_SELECT.on(controller).pulse().consumeAllPulses()) {
-				access.controlify$clickSlot(slot, slot.index, 0, ContainerInput.PICKUP);
+			while (MinecraftUtil.getScreen() == screen && ControlifyActions.INV_SELECT.on(controller).pulse().consumePulse()) {
+				handleSelect(slot);
 				context.playNavigationHaptic(controller);
 			}
 			boolean slotHasItem = slot.hasItem();
@@ -93,6 +98,56 @@ public final class ContainerScreenBehaviour implements ScreenBehaviour {
 			}
 		}
 		next.run();
+	}
+
+	private void handleSelect(Slot slot) {
+		long now = System.nanoTime();
+		var menu = screen.getMenu();
+		var carried = menu.getCarried();
+		boolean doubleClick = lastSelect != null && lastSelect.matches(slot, now, carried, slot.getItem());
+		lastSelect = null;
+
+		if (doubleClick && menu.canTakeItemForPickAll(ItemStack.EMPTY, slot)) {
+			if (tryPickupAll(slot, carried)) {
+				return;
+			}
+			if (carried.isEmpty() && slot.hasItem()) {
+				access.controlify$clickSlot(slot, slot.index, 0, ContainerInput.PICKUP);
+				if (MinecraftUtil.getScreen() == screen) {
+					tryPickupAll(slot, menu.getCarried());
+				}
+				return;
+			}
+		}
+
+		access.controlify$clickSlot(slot, slot.index, 0, ContainerInput.PICKUP);
+		if (!doubleClick && MinecraftUtil.getScreen() == screen && (!menu.getCarried().isEmpty() || slot.hasItem())) {
+			lastSelect = new LastSelect(slot, now, menu.getCarried().copy(), slot.getItem().copy());
+		}
+	}
+
+	private boolean tryPickupAll(Slot slot, ItemStack carried) {
+		if (!carried.isEmpty() && carried.getCount() < carried.getMaxStackSize() && !slot.hasItem()) {
+			access.controlify$clickSlot(slot, slot.index, 0, ContainerInput.PICKUP_ALL);
+			return true;
+		}
+		return false;
+	}
+
+	@Override
+	public void onScreenActiveChanged(boolean active) {
+		if (!active) {
+			lastSelect = null;
+		}
+	}
+
+	private record LastSelect(Slot slot, long timeNanos, ItemStack carried, ItemStack slotItem) {
+		boolean matches(Slot slot, long nowNanos, ItemStack carried, ItemStack slotItem) {
+			return this.slot == slot
+					&& nowNanos - this.timeNanos <= DOUBLE_CLICK_THRESHOLD_NANOS
+					&& ItemStack.matches(this.carried, carried)
+					&& ItemStack.matches(this.slotItem, slotItem);
+		}
 	}
 
 	@Override
