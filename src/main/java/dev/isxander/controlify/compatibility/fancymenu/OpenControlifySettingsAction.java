@@ -10,7 +10,11 @@ import org.jetbrains.annotations.Nullable;
 
 public class OpenControlifySettingsAction extends Action {
     public OpenControlifySettingsAction() {
-        super("controlify:open-settings");
+        this("controlify-open-settings");
+    }
+
+    OpenControlifySettingsAction(String identifier) {
+        super(identifier);
     }
 
     @Override
