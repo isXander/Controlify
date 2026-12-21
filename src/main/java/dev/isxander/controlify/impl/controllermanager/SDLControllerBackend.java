@@ -125,7 +125,7 @@ public class SDLControllerBackend extends ControllerBackend {
 		// drop the native copies of mirrored events so the queue cannot grow unboundedly
 		this.sdl.events().SDL_FlushEvents(
 				SdlEvents.SDL_EVENT_JOYSTICK_AXIS_MOTION,
-				SdlEvents.SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED
+				SdlEvents.SDL_EVENT_GAMEPAD_CAPSENSE_RELEASE
 		);
 
 		long timeNanos = this.sdl.timer().SDL_GetTicksNS();
@@ -136,8 +136,10 @@ public class SDLControllerBackend extends ControllerBackend {
 
 	private boolean onSdlEvent(SdlPointer userdata, SdlEvent event) {
 		int type = event.type();
+		// the upper bound must include the gamepad capsense events, which SDL numbers
+		// after SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED
 		if (type >= SdlEvents.SDL_EVENT_JOYSTICK_AXIS_MOTION
-				&& type <= SdlEvents.SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED) {
+				&& type <= SdlEvents.SDL_EVENT_GAMEPAD_CAPSENSE_RELEASE) {
 			this.controllerEvents.offer(event);
 		}
 		// always succeed: although this is technically SDL_EventFilter
