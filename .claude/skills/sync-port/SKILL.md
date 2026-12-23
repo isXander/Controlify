@@ -75,9 +75,6 @@ markers, even if the build fails. Then write `<report>/stuck.md`: what is broken
 showed, and the decision or information you need, with the options you see. The workflow posts it as a comment and keeps the
 PR a draft. Say the same in a line at the top of the description.
 
-The workflow also ends a run at a spending and time limit. It then saves the work as it stands and says that the run was cut
-off, without your explanation.
-
 ## Porting notes
 
 The notes save the next sync from a mistake or from real lost time. They are not a history, and most syncs add nothing.
