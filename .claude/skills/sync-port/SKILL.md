@@ -48,7 +48,7 @@ workflow, a later step checks and pushes your work, so don't push.
 5. Review all of `git diff <last-synced> <main>`, not only the conflicts, because a clean merge can still be wrong here. What
    gets missed: mixin targets, code that this branch replaced and where main's fix has to be repeated, ids and predicates
    in JSON, new settings and actions, Java 22+ syntax, and build script changes.
-6. Run `./gradlew build` and start both clients, see "Verifying" in the notes. Compiling proves nothing about mixins. Then, for
+6. Run `./gradlew build` and start the clients, see "Verifying" in the notes. Compiling proves nothing about mixins. Then, for
    each commit from main, confirm that what it was meant to do happens on 1.21.1, including commits that merged cleanly.
    Where no test would show it, extend the unit tests, or list it in the PR as not verified.
 7. Bring the notes up to date.

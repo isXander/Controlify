@@ -22,13 +22,15 @@ Later changes to these on main have nothing to merge into:
 ## Verifying
 
 - `./gradlew build` builds both jars and runs the unit tests. `MixinApplyTest` only covers Fabric.
-- Start both clients to the title screen, on Linux as `timeout 300 xvfb-run -a ./gradlew <task>`, and look for mixin and
+- Start these clients to the title screen, on Linux as `timeout 300 xvfb-run -a ./gradlew <task>`, and look for mixin and
   Controlify errors in the log. Nothing tests NeoForge's mixins otherwise.
   - `:1.21.1:runClient`
+  - `:1.21.1:runProductionClient`, the released Fabric jar in intermediary names. It finds names that only work in development.
+    Loom starts xvfb for it by itself when `CI` is set.
   - `:1.21.1:runNeoforgeClient --no-configuration-cache`. Without a monitor, NeoForge's early window waits on a dialog. Set
     `earlyWindowControl = false` in `versions/1.21.1/run/config/fml.toml`.
 - A mixin only applies when its class loads, so the title screen doesn't cover those for the world and most screens. Say in
-  the PR which changed mixins nothing has applied. The released Fabric jar isn't started either, see "Names" under Traps.
+  the PR which changed mixins nothing has applied.
 - `src/gametest` holds main's client gametests, which are neither compiled nor run, because Fabric's API for them doesn't exist
   for 1.21.1 yet. Merge main's changes to them unported. A backport of the API, also to NeoForge, is planned.
 - Don't edit sources while a build runs.

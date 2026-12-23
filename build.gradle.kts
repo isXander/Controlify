@@ -1,5 +1,7 @@
 @file:Suppress("UnstableApiUsage")
 
+import net.fabricmc.loom.task.prod.ClientProductionRunTask
+
 plugins {
     id("controlify-common")
 
@@ -392,6 +394,15 @@ loom.runConfigs {
 		client()
 		sourceSet = example.name
 	}
+}
+
+// Fabric, with the released jar in intermediary names, which development runs don't cover
+dependencies {
+	productionRuntimeMods("net.fabricmc.fabric-api:fabric-api:${property("dep.fapi")}")
+	productionRuntimeMods("dev.isxander:yet-another-config-lib:${property("dep.yacl")}")
+}
+tasks.register<ClientProductionRunTask>("runProductionClient") {
+	mods.setFrom(tasks.named("remapFabricJar"), configurations.productionRuntimeMods)
 }
 
 // NeoForge
