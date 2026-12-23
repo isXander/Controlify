@@ -1,0 +1,22 @@
+{
+  "schema_version": 17,
+  "global": {
+    "virtual_mouse_screens": [
+      "net.minecraft.client.gui.screens.inventory.AbstractContainerScreen"
+    ],
+    "mixed_input": false,
+    "out_of_focus_input": false,
+    "reach_around": "off",
+    "allow_server_rumble": true,
+    "extra_ui_sounds": true,
+    "notify_low_battery": true,
+    "keyboard_movement": false,
+    "analogue_movement_whitelist": [],
+    "seen_servers": [],
+    "show_splitscreen_ad": true,
+    "steam_api_spacewar": "ask",
+    "bypass_steam_input": true,
+    "seen_bypass_steam_input_notice": false
+  },
+  "devices": {}
+}

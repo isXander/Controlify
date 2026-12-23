@@ -42,7 +42,7 @@ public abstract class ScreenContextMixin implements ScreenContextHolder {
 		return controlify$context;
 	}
 
-	@Inject(method = "init(II)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;init()V", shift = At.Shift.AFTER))
+	@Inject(method = "init(Lnet/minecraft/client/Minecraft;II)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;init()V", shift = At.Shift.AFTER))
 	private void controlify$initializedWidgets(CallbackInfo ci) {
 		if (controlify$context != null) {
 			controlify$context.onWidgetRebuild();

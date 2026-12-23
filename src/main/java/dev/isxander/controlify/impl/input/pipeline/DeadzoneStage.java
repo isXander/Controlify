@@ -29,7 +29,7 @@ public class DeadzoneStage implements UnaryEventStage<PhysicalSignal> {
 
 	public DeadzoneStage(Set<DeadzoneGroup> deadzoneGroups) {
 		this.setDeadzoneGroups(deadzoneGroups);
-		this.deadzoneByGroupName = unused -> 0f;
+		this.deadzoneByGroupName = group -> 0f;
 	}
 
 	public DeadzoneStage() {
@@ -64,7 +64,7 @@ public class DeadzoneStage implements UnaryEventStage<PhysicalSignal> {
 				.collect(Collectors.toMap(
 						Map.Entry::getKey,
 						Map.Entry::getValue,
-						(unused2, unused3) -> {
+						(first, second) -> {
 							throw new IllegalArgumentException("Axis belongs to multiple deadzone groups");
 						},
 						Object2ObjectOpenHashMap::new

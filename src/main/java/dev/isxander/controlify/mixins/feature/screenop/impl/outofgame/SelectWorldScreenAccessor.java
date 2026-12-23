@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(SelectWorldScreen.class)
 public interface SelectWorldScreenAccessor {
-	@Accessor("playWorldButton")
+	@Accessor("selectButton")
 	Button controlify$getPlayWorldButton();
 
 	@Accessor("list")

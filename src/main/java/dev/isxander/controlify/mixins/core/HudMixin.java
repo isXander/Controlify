@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 		//? if >=26.4 {
 		//net.minecraft.client.gui.components.PlayerTabOverlay.class
 		//?} else if >=26.2 {
-		//net.minecraft.client.gui.Gui.class
+		//net.minecraft.client.gui.Hud.class
 		//?} else {
 		net.minecraft.client.gui.Gui.class
 		//?}
@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public class HudMixin {
 	// 26.4 moved the player list key check from the HUD into the tab overlay itself
 	@ModifyExpressionValue(
-			method = /*? if >=26.4 {*//*"extractRenderState"*//*?} else {*/"extractTabList"/*?}*/,
+			method = /*? if >=26.4 {*//*"extractRenderState"*//*?} else {*/"renderTabList"/*?}*/,
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;isDown()Z")
 	)
 	private boolean shouldShowPlayerList(boolean keyDown) {

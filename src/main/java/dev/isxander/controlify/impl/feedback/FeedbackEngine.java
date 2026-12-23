@@ -153,7 +153,7 @@ public final class FeedbackEngine {
 	/// while the others carry on, and one that becomes selected starts from its beginning.
 	public <P> void hold(FeedbackEventImpl<P> event, @Nullable P params, @Nullable Vec3 pos) {
 		List<ResourceLocation> selected = this.services.select(event);
-		Map<ResourceLocation, PlaybackImpl> held = this.holds.computeIfAbsent(event.id(), unused -> new HashMap<>());
+		Map<ResourceLocation, PlaybackImpl> held = this.holds.computeIfAbsent(event.id(), id -> new HashMap<>());
 
 		held.entrySet().removeIf(entry -> {
 			if (selected.contains(entry.getKey())) {

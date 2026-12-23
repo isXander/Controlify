@@ -63,11 +63,10 @@ public record RadialIcon(Content content, @Nullable Component overlay) {
 	}
 
 	public record Model(ResourceLocation id, boolean enchantGlint) implements Content {
-		public static final Codec<Model> CODEC = RecordCodecBuilder.<Model>create(instance -> instance.group(
+		public static final Codec<Model> CODEC = Codec.withAlternative(RecordCodecBuilder.<Model>create(instance -> instance.group(
 				ResourceLocation.CODEC.fieldOf("id").forGetter(Model::id),
 				Codec.BOOL.optionalFieldOf("enchant_glint", false).forGetter(Model::enchantGlint)
-		).apply(instance, Model::new))
-				.withAlternative(ResourceLocation.CODEC.xmap(id -> new Model(id, false), Model::id));
+		).apply(instance, Model::new)), ResourceLocation.CODEC.xmap(id -> new Model(id, false), Model::id));
 	}
 
 	public record Texture(ResourceLocation id) implements Content {

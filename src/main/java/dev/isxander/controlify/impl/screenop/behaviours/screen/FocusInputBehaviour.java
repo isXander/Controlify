@@ -16,7 +16,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenDirection;
-import net.minecraft.client.input.KeyEvent;
 
 import java.util.List;
 
@@ -61,7 +60,7 @@ public final class FocusInputBehaviour implements ScreenBehaviour {
 			boolean unavailable = focused.stream().anyMatch(element ->
 					element instanceof AbstractWidget widget && (!widget.active || !widget./*? if >=26.4 {*//*isVisible()*//*?} else {*/visible/*?}*/));
 			if (!unavailable && !context.tryOpenKeyboard(controller, focused.isEmpty() ? null : focused.getFirst())) {
-				context.screen().keyPressed(dev.isxander.controlify.impl.utils.KeyEvents.of(InputConstants.KEY_RETURN, 0, 0));
+				context.screen().keyPressed(InputConstants.KEY_RETURN, 0, 0);
 			}
 		}
 		next.run();

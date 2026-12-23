@@ -29,7 +29,7 @@ public class SensorAccumulatorStage implements EventStage<PhysicalSignal, Logica
 			@NonNull EventSink<? super LogicalSignal.SensorInterval> downstream
 	) {
 		switch (event) {
-			case PhysicalSignal.Frame(long timeNanos, var unused) -> {
+			case PhysicalSignal.Frame(long timeNanos, long deltaTimeNanos) -> {
 				this.accSensorValues.values().removeIf(acc ->
 						acc.lastSampleNanos != -1 && timeNanos - acc.lastSampleNanos > MAX_SAMPLE_AGE_NANOS);
 				this.accSensorValues.forEach((sensorType, acc) -> {
@@ -66,8 +66,8 @@ public class SensorAccumulatorStage implements EventStage<PhysicalSignal, Logica
 				});
 			}
 
-			case PhysicalSensorSignal(long timeNanos, var unused2, SensorType sensorType, float x, float y, float z) -> {
-				Acc acc = this.accSensorValues.computeIfAbsent(sensorType, unused3 -> new Acc());
+			case PhysicalSensorSignal(long timeNanos, long sensorTimeNanos, SensorType sensorType, float x, float y, float z) -> {
+				Acc acc = this.accSensorValues.computeIfAbsent(sensorType, key -> new Acc());
 
 
 				acc.integrateUntil(timeNanos);

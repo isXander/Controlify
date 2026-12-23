@@ -7,6 +7,7 @@
 package dev.isxander.controlify.impl.contextual;
 
 import com.mojang.serialization.Codec;
+import dev.isxander.controlify.impl.utils.codec.CExtraCodecs;
 import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 
@@ -20,7 +21,7 @@ public record FactDefinition(
 		ResourceLocation id,
 		ContextualPredicate predicate
 ) {
-	public static final Codec<List<FactDefinition>> LIST_CODEC = Codec.unboundedMap(ResourceLocation.CODEC, ContextualPredicate.CODEC)
+	public static final Codec<List<FactDefinition>> LIST_CODEC = Codec.unboundedMap(ResourceLocation.CODEC, CExtraCodecs.withoutPartial(ContextualPredicate.CODEC))
 			.xmap(
 					map -> map.entrySet().stream()
 							.map(entry -> new FactDefinition(entry.getKey(), entry.getValue()))

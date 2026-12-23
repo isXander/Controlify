@@ -6,7 +6,9 @@
  */
 package dev.isxander.controlify.impl.gui.screen;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import dev.isxander.controlify.impl.gui.MenuTextures;
+import dev.isxander.controlify.impl.gui.components.ScrollableLayout;
 import dev.isxander.controlify.api.controller.Controller;
 import dev.isxander.controlify.api.gui.ButtonGuidePredicate;
 import dev.isxander.controlify.api.screenop.ScreenBehaviour;
@@ -23,7 +25,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.ScrollableLayout;
 //? if >=26.4
 //import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.Tooltip;
@@ -35,9 +36,6 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.input.MouseButtonEvent;
-import dev.isxander.controlify.impl.utils.render.GuiPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -194,8 +192,8 @@ public class ProfileSelectionScreen extends Screen {
 		super.render(graphics/*? if <26.4 {*/, mouseX, mouseY, partialTick/*?}*/);
 
 		ResourceLocation headerTexture = this.minecraft.level == null ? Screen.HEADER_SEPARATOR : MenuTextures.INWORLD_HEADER_SEPARATOR;
+		RenderSystem.enableBlend();
 		graphics.blit(
-				GuiPipelines.GUI_TEXTURED,
 				headerTexture,
 				0, this.layout.getHeaderHeight(),
 				0.0F, 0.0F,
@@ -204,7 +202,6 @@ public class ProfileSelectionScreen extends Screen {
 		);
 		ResourceLocation footerTexture = this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : MenuTextures.INWORLD_FOOTER_SEPARATOR;
 		graphics.blit(
-				GuiPipelines.GUI_TEXTURED,
 				footerTexture,
 				0, this.height - this.layout.getFooterHeight(),
 				0.0F, 0.0F,
@@ -405,12 +402,12 @@ public class ProfileSelectionScreen extends Screen {
 		}
 
 		@Override
-		public void onPress(InputWithModifiers input) {
+		public void onPress() {
 			switchProfile(this.profileIndex, true);
 		}
 
 		@Override
-		public void onClick(MouseButtonEvent event, boolean doubleClick) {
+		public void onClick(double mouseX, double mouseY) {
 			selectProfile(this.profileIndex);
 		}
 
@@ -423,13 +420,14 @@ public class ProfileSelectionScreen extends Screen {
 		}
 
 		@Override
-		protected void extractContents(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
+		protected void renderWidget(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
 			boolean activeProfile = Controlify.instance().config().getActiveProfileIndex() == this.profileIndex;
 			extractCardBackground(graphics, this, activeProfile);
 			int centerX = this.getX() + this.getWidth() / 2;
 			int iconX = centerX - ICON_SIZE / 2;
 			int iconY = this.getY() + 7;
-			graphics.blitSprite(GuiPipelines.GUI_TEXTURED, this.controller.icon(), iconX, iconY, ICON_SIZE, ICON_SIZE);
+			RenderSystem.enableBlend();
+			graphics.blitSprite(this.controller.icon(), iconX, iconY, ICON_SIZE, ICON_SIZE);
 			graphics.drawCenteredString(font, trim(this.profileName, this.getWidth() - 10), centerX, this.getY() + 56, 0xFFFFFFFF);
 			graphics.drawCenteredString(font, trim(this.controller.name(), this.getWidth() - 10), centerX, this.getY() + 70, 0xFFA0A0A0);
 
@@ -460,7 +458,7 @@ public class ProfileSelectionScreen extends Screen {
 		}
 
 		@Override
-		public void onPress(InputWithModifiers input) {
+		public void onPress() {
 			createProfile();
 		}
 
@@ -473,7 +471,7 @@ public class ProfileSelectionScreen extends Screen {
 		}
 
 		@Override
-		protected void extractContents(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
+		protected void renderWidget(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
 			extractCardBackground(graphics, this, false);
 			int centerX = this.getX() + this.getWidth() / 2;
 			int plusY = this.getY() + 31;

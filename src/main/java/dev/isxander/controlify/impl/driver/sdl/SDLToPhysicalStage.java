@@ -67,10 +67,10 @@ public class SDLToPhysicalStage implements EventStage<SDLControllerEvent, Physic
 						positive -> JoystickInputs.axis(index, positive), downstream);
 			}
 
-			case SDLControllerEvent.JoyButton(var unused, long timeNanos, byte button, boolean down) ->
+			case SDLControllerEvent.JoyButton(SdlJoystickId which, long timeNanos, byte button, boolean down) ->
 				downstream.accept(new PhysicalInputSignal.ButtonChanged(timeNanos, JoystickInputs.button(Byte.toUnsignedInt(button)), down));
 
-			case SDLControllerEvent.JoyHat(var unused2, long timeNanos, byte hat, byte value) -> {
+			case SDLControllerEvent.JoyHat(SdlJoystickId which, long timeNanos, byte hat, byte value) -> {
 				int index = Byte.toUnsignedInt(hat);
 				byte previous = this.prevHatValues[index];
 				this.prevHatValues[index] = value;
@@ -94,29 +94,29 @@ public class SDLToPhysicalStage implements EventStage<SDLControllerEvent, Physic
 				}
 			}
 
-			case SDLControllerEvent.GamepadAxis(var unused3, long timeNanos, byte axis, short value) -> {
+			case SDLControllerEvent.GamepadAxis(SdlJoystickId which, long timeNanos, byte axis, short value) -> {
 				int index = Byte.toUnsignedInt(axis);
 				emitSplitAxis(timeNanos, this.prevGamepadAxisValues, index, normaliseAxis(value),
 						positive -> SDLInputConversions.getGamepadAxis(index, positive), downstream);
 			}
 
-			case SDLControllerEvent.GamepadButton(var unused4, long timeNanos, byte button, boolean down) -> {
+			case SDLControllerEvent.GamepadButton(SdlJoystickId which, long timeNanos, byte button, boolean down) -> {
 				ResourceLocation input = SDLInputConversions.getGamepadButton(button);
 				if (input != null) {
 					downstream.accept(new PhysicalInputSignal.ButtonChanged(timeNanos, input, down));
 				}
 			}
 
-			case SDLControllerEvent.GamepadCapSense(var unused5, long timeNanos, byte capsense, boolean down) -> {
+			case SDLControllerEvent.GamepadCapSense(SdlJoystickId which, long timeNanos, byte capsense, boolean down) -> {
 				ResourceLocation input = SDLInputConversions.getGamepadCapSense(Byte.toUnsignedInt(capsense));
 				if (input != null) {
 					downstream.accept(new PhysicalInputSignal.CapSenseChanged(timeNanos, input, down));
 				}
 			}
 
-			case SDLControllerEvent.GamepadTouchpad(var unused6, long timeNanos, var action, int touchpad, int finger, var unused7, var unused8, var unused9) -> {
+			case SDLControllerEvent.GamepadTouchpad(SdlJoystickId which, long timeNanos, var action, int touchpad, int finger, float x, float y, float pressure) -> {
 				// Touchpad touch is a capsense sensor: touched while at least one finger is down.
-				Set<Integer> fingers = this.touchpadFingers.computeIfAbsent(touchpad, unused10 -> new HashSet<>());
+				Set<Integer> fingers = this.touchpadFingers.computeIfAbsent(touchpad, key -> new HashSet<>());
 				switch (action) {
 					case DOWN -> {
 						boolean wasEmpty = fingers.isEmpty();
@@ -135,7 +135,7 @@ public class SDLToPhysicalStage implements EventStage<SDLControllerEvent, Physic
 				}
 			}
 
-			case SDLControllerEvent.GamepadSensor(var unused11, long timeNanos, int sensor, float x, float y, float z, long sensorTimestamp) -> {
+			case SDLControllerEvent.GamepadSensor(SdlJoystickId which, long timeNanos, int sensor, float x, float y, float z, long sensorTimestamp) -> {
 				SensorType sensorType = SDLInputConversions.getSensorType(sensor);
 				if (sensorType != null) {
 					downstream.accept(new PhysicalSensorSignal(timeNanos, sensorTimestamp, sensorType, x, y, z));

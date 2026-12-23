@@ -35,6 +35,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.apache.commons.io.function.IOSupplier;
 
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Optional;
@@ -76,12 +77,12 @@ public class NeoforgePlatformMainImpl implements PlatformMainUtilImpl {
 
 	@Override
 	public boolean isDevEnv() {
-		return !FMLEnvironment.isProduction();
+		return !FMLEnvironment.production;
 	}
 
 	@Override
 	public Environment getEnv() {
-		return switch (FMLEnvironment.getDist()) {
+		return switch (FMLEnvironment.dist) {
 			case CLIENT -> Environment.CLIENT;
 			case DEDICATED_SERVER -> Environment.SERVER;
 		};
@@ -130,8 +131,8 @@ public class NeoforgePlatformMainImpl implements PlatformMainUtilImpl {
 	@Override
 	public Optional<IOSupplier<InputStream>> getModFileInputStream(String modId, String path) {
 		return Optional.ofNullable(ModList.get().getModFileById(modId))
-			.map(modInfo -> modInfo.getFile().getContents())
-			.flatMap(contents -> Optional.ofNullable(contents.get(path)))
-			.map(resource -> resource::open);
+			.map(modInfo -> modInfo.getFile().findResource(path))
+			.filter(Files::exists)
+			.map(virtPath -> () -> Files.newInputStream(virtPath));
 	}
 }

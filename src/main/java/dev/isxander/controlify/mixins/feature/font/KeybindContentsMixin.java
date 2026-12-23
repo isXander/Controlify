@@ -11,7 +11,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.isxander.controlify.impl.Controlify;
 import dev.isxander.controlify.impl.gui.font.ActionGlyphsImpl;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.KeybindContents;
@@ -46,8 +45,7 @@ public class KeybindContentsMixin {
 	@WrapMethod(method = "visit(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;")
 	//?}
 	private <T> Optional<T> replaceWrapperFont(FormattedText.StyledContentConsumer<T> output, Style currentStyle, Operation<Optional<T>> original) {
-		boolean wrapperFont = currentStyle.getFont() instanceof FontDescription.Resource(ResourceLocation font)
-							&& ActionGlyphsImpl.WRAPPER_FONT.equals(font);
+		boolean wrapperFont = ActionGlyphsImpl.WRAPPER_FONT.equals(currentStyle.getFont());
 
 		if (wrapperFont) {
 			Style styleWithoutWrapper = currentStyle.withFont(null);

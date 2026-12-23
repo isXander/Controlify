@@ -1,0 +1,898 @@
+{
+  "schema_version": 17,
+  "name": "Profile é 2",
+  "controller_uid": "uid-mapped",
+  "generic": {
+    "auto_jump": false,
+    "disable_fly_drifting": true,
+    "guide": {
+      "verbosity": "minimal",
+      "show_ingame_guide": true,
+      "ingame_guide_bottom": true,
+      "show_screen_guides": true,
+      "ingame_gui_scale": 3,
+      "screen_gui_scale": 3
+    },
+    "keyboard": {
+      "show_on_screen_keyboard": false,
+      "hint_cursor": false,
+      "hint_command_suggester": false,
+      "hint_sign_line": true
+    }
+  },
+  "input": {
+    "bindings": {
+      "controlify:attack": [
+        "controlify:button/south"
+      ],
+      "controlify:change_perspective": [
+        "controlify:button/south"
+      ],
+      "controlify:debug_clear_chat": [],
+      "controlify:debug_radial": [],
+      "controlify:debug_reload_chunks": [],
+      "controlify:debug_reload_resource_packs": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "long_press"
+        }
+      ],
+      "controlify:debug_start_stop_profiling": [
+        "controlify:button/south"
+      ],
+      "controlify:debug_toggle_advanced_tooltips": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "release"
+        }
+      ],
+      "controlify:debug_toggle_chunk_borders": [
+        "controlify:button/south"
+      ],
+      "controlify:debug_toggle_entity_hitboxes": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "tap"
+        }
+      ],
+      "controlify:drop": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "gui_press"
+        }
+      ],
+      "controlify:drop_inventory": [
+        "controlify:button/south"
+      ],
+      "controlify:drop_stack": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "hold"
+        }
+      ],
+      "controlify:game_mode_switcher": [],
+      "controlify:gui_abstract_action_1": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "gui_press"
+        }
+      ],
+      "controlify:gui_abstract_action_2": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "hold"
+        }
+      ],
+      "controlify:gui_abstract_action_3": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "long_hold"
+        }
+      ],
+      "controlify:gui_back": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "press"
+        }
+      ],
+      "controlify:gui_done": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "release"
+        }
+      ],
+      "controlify:gui_navi_down": [
+        "controlify:button/south"
+      ],
+      "controlify:gui_navi_left": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "tap"
+        }
+      ],
+      "controlify:gui_navi_right": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "long_press"
+        }
+      ],
+      "controlify:gui_navi_up": [],
+      "controlify:gui_next_tab": [],
+      "controlify:gui_press": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "long_hold"
+        }
+      ],
+      "controlify:gui_prev_tab": [
+        "controlify:button/south"
+      ],
+      "controlify:gui_secondary_navi_down": [],
+      "controlify:gui_secondary_navi_left": [
+        "controlify:button/south"
+      ],
+      "controlify:gui_secondary_navi_right": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "press"
+        }
+      ],
+      "controlify:gui_secondary_navi_up": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "gui_press"
+        }
+      ],
+      "controlify:gyro_button": [],
+      "controlify:hotbar_item_select_radial": [],
+      "controlify:hotbar_load_radial": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "tap"
+        }
+      ],
+      "controlify:hotbar_save_radial": [],
+      "controlify:hotbar_slot_1": [
+        "controlify:button/south"
+      ],
+      "controlify:hotbar_slot_2": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "long_hold"
+        }
+      ],
+      "controlify:hotbar_slot_3": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "press"
+        }
+      ],
+      "controlify:hotbar_slot_4": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "release"
+        }
+      ],
+      "controlify:hotbar_slot_5": [],
+      "controlify:hotbar_slot_6": [
+        "controlify:button/south"
+      ],
+      "controlify:hotbar_slot_7": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "gui_press"
+        }
+      ],
+      "controlify:hotbar_slot_8": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "hold"
+        }
+      ],
+      "controlify:hotbar_slot_9": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "long_hold"
+        }
+      ],
+      "controlify:inv_quick_move": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "long_press"
+        }
+      ],
+      "controlify:inv_select": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "tap"
+        }
+      ],
+      "controlify:inv_swap_offhand": [],
+      "controlify:inv_take_half": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "gui_press"
+        }
+      ],
+      "controlify:inventory": [
+        "controlify:button/south"
+      ],
+      "controlify:jump": [
+        "controlify:button/south"
+      ],
+      "controlify:look_down": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "press"
+        }
+      ],
+      "controlify:look_left": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "release"
+        }
+      ],
+      "controlify:look_right": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "tap"
+        }
+      ],
+      "controlify:look_up": [
+        "controlify:button/south"
+      ],
+      "controlify:next_slot": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "tap"
+        }
+      ],
+      "controlify:open_chat": [
+        "controlify:button/south"
+      ],
+      "controlify:pause": [],
+      "controlify:pick_block": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "press"
+        }
+      ],
+      "controlify:pick_block_nbt": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "release"
+        }
+      ],
+      "controlify:prev_slot": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "long_press"
+        }
+      ],
+      "controlify:radial_axis_down": [],
+      "controlify:radial_axis_left": [
+        "controlify:button/south"
+      ],
+      "controlify:radial_axis_right": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "hold"
+        }
+      ],
+      "controlify:radial_axis_up": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "tap"
+        }
+      ],
+      "controlify:radial_menu": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "release"
+        }
+      ],
+      "controlify:show_player_list": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "long_hold"
+        }
+      ],
+      "controlify:sneak": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "press"
+        }
+      ],
+      "controlify:sprint": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "hold"
+        }
+      ],
+      "controlify:strafe_left": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "gui_press"
+        }
+      ],
+      "controlify:strafe_right": [],
+      "controlify:swap_hands": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "release"
+        }
+      ],
+      "controlify:take_screenshot": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "press"
+        }
+      ],
+      "controlify:toggle_debug_menu": [
+        "controlify:button/south"
+      ],
+      "controlify:toggle_debug_menu_fps": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "long_press"
+        }
+      ],
+      "controlify:toggle_debug_menu_net": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "gui_press"
+        }
+      ],
+      "controlify:toggle_debug_menu_prof": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "hold"
+        }
+      ],
+      "controlify:toggle_hud_visibility": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "hold"
+        }
+      ],
+      "controlify:toggle_sneak": [],
+      "controlify:toggle_sprint": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "long_hold"
+        }
+      ],
+      "controlify:use": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "long_press"
+        }
+      ],
+      "controlify:vmouse_lclick": [
+        "controlify:button/south"
+      ],
+      "controlify:vmouse_move_down": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "press"
+        }
+      ],
+      "controlify:vmouse_move_left": [],
+      "controlify:vmouse_move_right": [
+        "controlify:button/south"
+      ],
+      "controlify:vmouse_move_up": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "long_hold"
+        }
+      ],
+      "controlify:vmouse_page_down": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "release"
+        }
+      ],
+      "controlify:vmouse_page_next": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "long_hold"
+        }
+      ],
+      "controlify:vmouse_page_prev": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "press"
+        }
+      ],
+      "controlify:vmouse_page_up": [],
+      "controlify:vmouse_rclick": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "release"
+        }
+      ],
+      "controlify:vmouse_scroll_down": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "long_press"
+        }
+      ],
+      "controlify:vmouse_scroll_up": [],
+      "controlify:vmouse_shift": [
+        "controlify:button/south"
+      ],
+      "controlify:vmouse_shift_click": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "tap"
+        }
+      ],
+      "controlify:vmouse_snap_down": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "gui_press"
+        }
+      ],
+      "controlify:vmouse_snap_left": [
+        {
+          "input": "controlify:gesture/shake",
+          "gesture": "hold"
+        }
+      ],
+      "controlify:vmouse_snap_right": [],
+      "controlify:vmouse_snap_up": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "long_press"
+        }
+      ],
+      "controlify:vmouse_toggle": [
+        "controlify:button/south"
+      ],
+      "controlify:walk_backward": [
+        {
+          "input": {
+            "modifiers": [
+              "controlify:button/back",
+              "controlify:button/start"
+            ],
+            "trigger": "controlify:hat/0/up"
+          },
+          "gesture": "long_press"
+        }
+      ],
+      "controlify:walk_forward": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "tap"
+        }
+      ],
+      "controlify_modded:key.some.mod": [],
+      "someaddon:unknown_action": [
+        {
+          "modifiers": [
+            "controlify:button/left_shoulder"
+          ],
+          "trigger": "controlify:axis/left_stick_up"
+        },
+        {
+          "input": "controlify:button/south",
+          "gesture": "tap"
+        }
+      ]
+    },
+    "sensitivity": {
+      "horizontal": 0.24000001,
+      "vertical": 0.24000001,
+      "horizontal_invert": false,
+      "vertical_invert": false,
+      "virtual_mouse": 0.24000001,
+      "reduce_aiming": true,
+      "look_curve": "standard",
+      "is_lce": true,
+      "default_deadzone": 0.24000001,
+      "deadzones": {
+        "controlify:left_stick": 0.1,
+        "someaddon:unknown_axis_group": 0.33
+      }
+    },
+    "radial_menu": {
+      "actions": [
+        "controlify:walk_forward",
+        "controlify:walk_backward",
+        "controlify:strafe_left",
+        "controlify:strafe_right",
+        "controlify:look_up",
+        "controlify:look_down",
+        "controlify:look_left",
+        "controlify:look_right",
+        "controlify:gyro_button",
+        "controlify:jump",
+        "controlify:sprint",
+        "controlify:toggle_sprint",
+        "controlify:sneak",
+        "controlify:toggle_sneak",
+        "controlify:attack",
+        "controlify:use",
+        "controlify:drop",
+        "controlify:drop_stack",
+        "controlify:pause",
+        "controlify:change_perspective",
+        "controlify:swap_hands",
+        "controlify:next_slot",
+        "controlify:prev_slot",
+        "controlify:hotbar_item_select_radial",
+        "controlify:hotbar_slot_1",
+        "controlify:hotbar_slot_2",
+        "controlify:hotbar_slot_3",
+        "controlify:hotbar_slot_4",
+        "controlify:hotbar_slot_5",
+        "controlify:hotbar_slot_6",
+        "controlify:hotbar_slot_7",
+        "controlify:hotbar_slot_8",
+        "controlify:hotbar_slot_9",
+        "controlify:game_mode_switcher",
+        "controlify:inventory",
+        "controlify:inv_select",
+        "controlify:inv_quick_move",
+        "controlify:inv_take_half",
+        "controlify:inv_swap_offhand",
+        "controlify:drop_inventory",
+        "controlify:pick_block",
+        "controlify:pick_block_nbt",
+        "controlify:hotbar_load_radial",
+        "controlify:hotbar_save_radial",
+        "controlify:open_chat",
+        "controlify:toggle_hud_visibility",
+        "controlify:show_player_list",
+        "controlify:take_screenshot",
+        "controlify:debug_radial",
+        "controlify:toggle_debug_menu",
+        "controlify:toggle_debug_menu_fps",
+        "controlify:toggle_debug_menu_net",
+        "controlify:toggle_debug_menu_prof",
+        "controlify:debug_reload_chunks",
+        "controlify:debug_toggle_chunk_borders",
+        "controlify:debug_toggle_advanced_tooltips",
+        "controlify:debug_toggle_entity_hitboxes",
+        "controlify:debug_reload_resource_packs",
+        "controlify:debug_clear_chat",
+        "controlify:debug_start_stop_profiling",
+        "controlify:gui_press",
+        "controlify:gui_back",
+        "controlify:gui_done",
+        "controlify:gui_next_tab",
+        "controlify:gui_prev_tab",
+        "controlify:gui_abstract_action_1",
+        "controlify:gui_abstract_action_2",
+        "controlify:gui_abstract_action_3",
+        "controlify:gui_navi_up",
+        "controlify:gui_navi_down",
+        "controlify:gui_navi_left",
+        "controlify:gui_navi_right",
+        "controlify:gui_secondary_navi_up",
+        "controlify:gui_secondary_navi_down",
+        "controlify:gui_secondary_navi_left",
+        "controlify:gui_secondary_navi_right",
+        "controlify:radial_menu",
+        "controlify:radial_axis_up",
+        "controlify:radial_axis_down",
+        "controlify:radial_axis_left",
+        "controlify:radial_axis_right",
+        "controlify:vmouse_move_up",
+        "controlify:vmouse_move_down",
+        "controlify:vmouse_move_left",
+        "controlify:vmouse_move_right",
+        "controlify:vmouse_snap_up",
+        "controlify:vmouse_snap_down",
+        "controlify:vmouse_snap_left",
+        "controlify:vmouse_snap_right",
+        "controlify:vmouse_lclick",
+        "controlify:vmouse_rclick",
+        "controlify:vmouse_shift_click",
+        "controlify:vmouse_scroll_down",
+        "controlify:vmouse_scroll_up",
+        "controlify:vmouse_shift",
+        "controlify:vmouse_page_next",
+        "controlify:vmouse_page_prev",
+        "controlify:vmouse_page_down",
+        "controlify:vmouse_page_up",
+        "controlify:vmouse_toggle",
+        "someaddon:unknown_action"
+      ],
+      "button_focus_timeout_ticks": 3
+    },
+    "gestures": {
+      "tap_max_ms": 102,
+      "long_press_ms": 602
+    },
+    "button_activation_threshold": 0.24000001,
+    "keep_default_bindings": true
+  },
+  "rumble": {
+    "enabled": false,
+    "strengths": {
+      "controlify:gui": 0.2,
+      "controlify:interaction": 0.2,
+      "controlify:master": 0.2,
+      "controlify:player": 0.2,
+      "controlify:world": 0.2,
+      "someaddon:unknown_group": 0.2
+    }
+  },
+  "hd_haptic": {
+    "enabled": false
+  },
+  "light": {
+    "enabled": false
+  },
+  "gyro": {
+    "enabled": false,
+    "space": "local_both",
+    "sensitivity": 0.24000001,
+    "vertical_ratio": 0.24000001,
+    "fast_sensitivity": 0.24000001,
+    "accel_slow_threshold": 0.24000001,
+    "accel_fast_threshold": 0.24000001,
+    "smooth_threshold": 0.24000001,
+    "smooth_time": 0.24000001,
+    "tighten_threshold": 0.24000001,
+    "activation": "hold_off",
+    "active_while_aiming": true,
+    "aim_multiplier": 0.24000001,
+    "touch_activators": [
+      "controlify:capsense/left_stick",
+      "someaddon:capsense/unknown"
+    ],
+    "invert_pitch": true,
+    "invert_yaw": false
+  },
+  "flick_stick": {
+    "enabled": false,
+    "flick_time": 0.24000001,
+    "forward_deadzone": 0.24000001,
+    "snap": "eight",
+    "rotate": false
+  },
+  "bluetooth_device": {
+    "dont_show_warning": true
+  },
+  "dualsense": {
+    "trigger_effects": true
+  }
+}

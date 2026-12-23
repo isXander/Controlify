@@ -22,7 +22,6 @@ import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -289,18 +288,18 @@ public class KeyboardWidget extends AbstractWidget implements ContainerEventHand
 	}
 
 	@Override
-	public boolean mouseClicked(@NonNull MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
-		return ContainerEventHandler.super.mouseClicked(mouseButtonEvent, doubleClick);
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		return ContainerEventHandler.super.mouseClicked(mouseX, mouseY, button);
 	}
 
 	@Override
-	public boolean mouseReleased(@NonNull MouseButtonEvent mouseButtonEvent) {
-		return ContainerEventHandler.super.mouseReleased(mouseButtonEvent);
+	public boolean mouseReleased(double mouseX, double mouseY, int button) {
+		return ContainerEventHandler.super.mouseReleased(mouseX, mouseY, button);
 	}
 
 	@Override
-	public boolean mouseDragged(@NonNull MouseButtonEvent mouseButtonEvent, double dx, double dy) {
-		return ContainerEventHandler.super.mouseDragged(mouseButtonEvent, dx, dy);
+	public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
+		return ContainerEventHandler.super.mouseDragged(mouseX, mouseY, button, dx, dy);
 	}
 
 	@Override

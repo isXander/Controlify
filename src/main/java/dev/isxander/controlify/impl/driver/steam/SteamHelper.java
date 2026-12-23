@@ -8,7 +8,7 @@ package dev.isxander.controlify.impl.driver.steam;
 
 import dev.isxander.controlify.impl.utils.CUtil;
 import dev.isxander.steam.SteamApi;
-import dev.isxander.steam.ffm.SteamApiFfm;
+import dev.isxander.steam.jna.SteamApiJna;
 import org.jspecify.annotations.Nullable;
 
 /// Steam API initialization is required when the game is launched
@@ -69,7 +69,7 @@ public final class SteamHelper {
 	public static synchronized boolean isSteamRunning() {
 		if (steamRunning == null) {
 			try {
-				steamRunning = new SteamApiFfm().SteamAPI_IsSteamRunning();
+				steamRunning = new SteamApiJna().SteamAPI_IsSteamRunning();
 			} catch (Throwable e) {
 				// unsupported platform or missing natives
 				CUtil.LOGGER.error("Failed to check whether Steam is running", e);
@@ -107,8 +107,8 @@ public final class SteamHelper {
 
 		// the app id must be set (via the environment) before the natives are first used
 		SteamApi steam = context == LaunchContext.OUTSIDE_STEAM
-				? new SteamApiFfm(SPACEWAR_APP_ID)
-				: new SteamApiFfm();
+				? new SteamApiJna(SPACEWAR_APP_ID)
+				: new SteamApiJna();
 
 		var errorMessage = new String[1];
 		int res = steam.SteamAPI_InitFlat(errorMessage);

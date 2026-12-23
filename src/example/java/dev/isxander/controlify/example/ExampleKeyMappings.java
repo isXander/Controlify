@@ -19,12 +19,12 @@ public final class ExampleKeyMappings {
 	public static KeyMapping SETTINGS;
 
 	public static void register() {
-		SETTINGS = KeyBindingHelper.registerKeyMapping(new KeyMapping(
-				"key.examplemod.settings", InputConstants.KEY_B, KeyMapping.Category.MISC));
-		HORN = KeyBindingHelper.registerKeyMapping(new KeyMapping(
-				"key.examplemod.horn", InputConstants.KEY_H, KeyMapping.Category.MISC));
-		ZOOM = KeyBindingHelper.registerKeyMapping(new KeyMapping(
-				"key.examplemod.zoom", InputConstants.KEY_C, KeyMapping.Category.MISC));
+		SETTINGS = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+				"key.examplemod.settings", InputConstants.KEY_B, KeyMapping.CATEGORY_MISC));
+		HORN = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+				"key.examplemod.horn", InputConstants.KEY_H, KeyMapping.CATEGORY_MISC));
+		ZOOM = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+				"key.examplemod.zoom", InputConstants.KEY_C, KeyMapping.CATEGORY_MISC));
 	}
 
 	private ExampleKeyMappings() {

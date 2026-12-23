@@ -77,7 +77,7 @@ public interface ScreenBehaviour {
 	/// @param tickDelta the partial tick supplied by screen rendering
 	/// @param controller the controller used for the current screen rendering
 	/// @param next continues render state extraction synchronously, at most once
-	default void render(GuiGraphics graphics, float tickDelta, Controller controller, Runnable next) {
+	default void extractRenderState(GuiGraphics graphics, float tickDelta, Controller controller, Runnable next) {
 		next.run();
 	}
 

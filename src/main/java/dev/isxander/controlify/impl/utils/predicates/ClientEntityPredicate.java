@@ -27,7 +27,7 @@ import java.util.Optional;
 /*import net.minecraft.advancements.predicates.*;
 import net.minecraft.advancements.predicates.entity.*;
 *///?} else {
-import net.minecraft.advancements.criterion.*;
+import net.minecraft.advancements.critereon.*;
 //?}
 
 /// A subset of vanilla's entity predicate that works
@@ -50,13 +50,13 @@ public record ClientEntityPredicate(
 		Optional<DistancePredicate> distanceToPlayer,
 		Optional<MovementPredicate> movement,
 		Optional<MobEffectsPredicate> effects,
-		Optional<EntityFlagsPredicate> flags,
+		Optional<ClientEntityFlagsPredicate> flags,
 		Optional<EntityEquipmentPredicate> equipment,
 		Optional<Integer> periodicTick,
 		Optional<ClientEntityPredicate> vehicle,
 		Optional<ClientEntityPredicate> passenger,
 		Optional<String> team,
-		Optional<SlotsPredicate> slots,
+		Optional<ClientSlotsPredicate> slots,
 		Optional<GameTypePredicate> gameMode,
 		Optional<HolderSet<Biome>> biome
 ) {
@@ -66,17 +66,17 @@ public record ClientEntityPredicate(
 					EntityTypePredicate.CODEC.optionalFieldOf("type").forGetter(ClientEntityPredicate::entityType),
 					DistancePredicate.CODEC.optionalFieldOf("distance").forGetter(ClientEntityPredicate::distanceToPlayer),
 					MovementPredicate.CODEC.optionalFieldOf("movement").forGetter(ClientEntityPredicate::movement),
-					MobEffectsPredicate.CODEC.optionalFieldOf("effects").forGetter(ClientEntityPredicate::effects),
-					EntityFlagsPredicate.CODEC.optionalFieldOf("flags").forGetter(ClientEntityPredicate::flags),
+					ClientPredicateUtils.MOB_EFFECTS_CODEC.optionalFieldOf("effects").forGetter(ClientEntityPredicate::effects),
+					ClientEntityFlagsPredicate.CODEC.optionalFieldOf("flags").forGetter(ClientEntityPredicate::flags),
 					EntityEquipmentPredicate.CODEC.optionalFieldOf("equipment").forGetter(ClientEntityPredicate::equipment),
 					ExtraCodecs.POSITIVE_INT.optionalFieldOf("periodic_tick").forGetter(ClientEntityPredicate::periodicTick),
 					subCodec.optionalFieldOf("vehicle").forGetter(ClientEntityPredicate::vehicle),
 					subCodec.optionalFieldOf("passenger").forGetter(ClientEntityPredicate::passenger),
 					Codec.STRING.optionalFieldOf("team").forGetter(ClientEntityPredicate::team),
-					SlotsPredicate.CODEC.optionalFieldOf("slots").forGetter(ClientEntityPredicate::slots),
+					ClientSlotsPredicate.CODEC.optionalFieldOf("slots").forGetter(ClientEntityPredicate::slots),
 					GameTypePredicate.CODEC.optionalFieldOf("game_mode").forGetter(ClientEntityPredicate::gameMode),
 					//? if >=26.3 {
-					/*net.minecraft.core.RegistryCodecs.holderSet(Registries.BIOME)
+					/*net.minecraft.core.registries.codec.RegistryCodecs.holderSet(Registries.BIOME)
 							.optionalFieldOf("biome")
 							.forGetter(ClientEntityPredicate::biome)
 					*///?} else {
@@ -156,7 +156,7 @@ public record ClientEntityPredicate(
 			if (!(entity instanceof Player player)) {
 				return false;
 			}
-			var gameType = player.gameMode();
+			var gameType = ClientPredicateUtils.gameMode(player);
 			if (gameType == null) {
 				return false;
 			}

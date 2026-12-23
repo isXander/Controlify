@@ -23,6 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.StonecutterMenu;
 import org.jspecify.annotations.NonNull;
+import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -47,7 +48,7 @@ public abstract class StonecutterScreenMixin extends AbstractContainerScreen<Sto
 	public void controlify$collectSnapPoints(@NonNull Consumer<SnapPoint> consumer) {
 		int startIndex = this.startIndex;
 		int endIndex = this.startIndex + SLOTS;
-		int visibleRecipes = this.menu.getNumberOfVisibleRecipes();
+		int visibleRecipes = this.menu.getNumRecipes();
 
 		int gridLeft = this.leftPos + 52;
 		int gridTop = this.topPos + 14;

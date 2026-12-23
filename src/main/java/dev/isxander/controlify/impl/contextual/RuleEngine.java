@@ -110,6 +110,6 @@ public final class RuleEngine<K, R extends Rule<K>> {
 	}
 
 	public List<R> evaluate(ContextualState state) {
-		return this.evaluate(state, unused -> true);
+		return this.evaluate(state, rule -> true);
 	}
 }

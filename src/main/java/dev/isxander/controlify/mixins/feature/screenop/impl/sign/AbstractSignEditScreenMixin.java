@@ -272,9 +272,30 @@ public abstract class AbstractSignEditScreenMixin extends Screen implements Sign
 import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.isxander.controlify.api.gui.keyboard.KeyboardLayouts;
+import dev.isxander.controlify.impl.Controlify;
+import dev.isxander.controlify.impl.gui.keyboard.KeyboardWidget;
 import dev.isxander.controlify.impl.gui.keyboard.MixinInputTarget;
+import dev.isxander.controlify.impl.screenop.behaviours.vanilla.SignEditingBehaviour;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.font.TextFieldHelper;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(AbstractSignEditScreen.class)
 public abstract class AbstractSignEditScreenMixin extends Screen implements SignEditingBehaviour.Access, MixinInputTarget {
@@ -292,7 +313,7 @@ public abstract class AbstractSignEditScreenMixin extends Screen implements Sign
 
 	@Shadow
 	@Final
-	protected SignBlockEntity sign;
+	private SignBlockEntity sign;
 
 	@Unique protected KeyboardWidget keyboard;
 
@@ -330,10 +351,10 @@ public abstract class AbstractSignEditScreenMixin extends Screen implements Sign
 		}
 	}
 
-	@Definition(id = "centeredText", method = "Lnet/minecraft/client/gui/GuiGraphics;centeredText(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V")
+	@Definition(id = "drawCenteredString", method = "Lnet/minecraft/client/gui/GuiGraphics;drawCenteredString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V")
 	@Definition(id = "title", field = "Lnet/minecraft/client/gui/screens/inventory/AbstractSignEditScreen;title:Lnet/minecraft/network/chat/Component;")
-	@Expression("?.centeredText(?, this.title, ?, ?, ?)")
-	@WrapWithCondition(method = "extractRenderState", at = @At("MIXINEXTRAS:EXPRESSION"))
+	@Expression("?.drawCenteredString(?, this.title, ?, ?, ?)")
+	@WrapWithCondition(method = "render", at = @At("MIXINEXTRAS:EXPRESSION"))
 	private boolean preventDrawingTitle(GuiGraphics instance, Font font, Component text, int x, int y, int color) {
 		return this.keyboard == null;
 	}
@@ -347,7 +368,7 @@ public abstract class AbstractSignEditScreenMixin extends Screen implements Sign
 	public boolean controlify$acceptChar(char ch, int modifiers) {
 		if (this.signField == null) return false;
 
-		return this.signField.charTyped(new CharacterEvent(ch));
+		return this.signField.charTyped(ch);
 	}
 
 	@Override
@@ -363,7 +384,7 @@ public abstract class AbstractSignEditScreenMixin extends Screen implements Sign
 		}
 		if (this.signField == null) return false;
 
-		return this.signField.keyPressed(dev.isxander.controlify.impl.utils.KeyEvents.of(keycode, scancode, modifiers));
+		return this.signField.keyPressed(keycode);
 	}
 
 	@Override

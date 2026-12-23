@@ -72,8 +72,8 @@ public final class CompositeScreenBehaviour implements ScreenBehaviour {
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, float tickDelta, Controller controller, Runnable next) {
-		run((behaviour, continuation) -> behaviour.render(graphics, tickDelta, controller, continuation), next);
+	public void extractRenderState(GuiGraphics graphics, float tickDelta, Controller controller, Runnable next) {
+		run((behaviour, continuation) -> behaviour.extractRenderState(graphics, tickDelta, controller, continuation), next);
 	}
 
 	@Override

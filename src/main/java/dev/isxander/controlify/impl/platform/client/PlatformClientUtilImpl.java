@@ -9,17 +9,14 @@ package dev.isxander.controlify.impl.platform.client;
 import dev.isxander.controlify.impl.platform.client.events.*;
 import dev.isxander.controlify.impl.platform.client.resource.ControlifyReloadListener;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.core.Holder;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.Collection;
 import java.util.function.Function;
@@ -54,9 +51,9 @@ public interface PlatformClientUtilImpl {
 
 	CreativeTabHelper createCreativeTabHelper(CreativeModeInventoryScreen creativeScreen);
 
-	@Nullable ScreenRectangle peekScissorStack(GuiGraphics graphics);
-
-	void submitGuiElement(GuiGraphics graphics, GuiElementRenderState guiElement);
-
 	<T> boolean isInWithLocalFallback(TagKey<T> tagKey, Holder<T> holder);
+
+	/// Whether the player wears something to glide with. Main asks vanilla, but on 1.21.1 vanilla only knows
+	/// its own elytra item, and each loader has its own hook for modded ones.
+	boolean canUseElytra(Player player);
 }

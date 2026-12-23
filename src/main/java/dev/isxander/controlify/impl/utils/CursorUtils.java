@@ -29,7 +29,7 @@ public final class CursorUtils {
 		}
 		*///?} else {
 		GLFW.glfwSetInputMode(
-			window.handle(),
+			window.getWindow(),
 			GLFW.GLFW_CURSOR,
 			visible
 				? GLFW.GLFW_CURSOR_NORMAL
@@ -42,7 +42,7 @@ public final class CursorUtils {
 		//? if >=26.3 {
 		//SDLMouse.SDL_WarpMouseInWindow(window.handle(), x, y);
 		//?} else {
-		GLFW.glfwSetCursorPos(window.handle(), x, y);
+		GLFW.glfwSetCursorPos(window.getWindow(), x, y);
 		//?}
 	}
 }

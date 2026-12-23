@@ -18,10 +18,10 @@ import dev.isxander.controlify.impl.gui.screen.RadialMenuScreen;
 import dev.isxander.controlify.impl.server.ServerPolicies;
 import dev.isxander.controlify.impl.utils.DebugOverlayHelper;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
+import dev.isxander.controlify.mixins.feature.input.MinecraftAccessor;
 import dev.isxander.controlify.mixins.feature.steamdeck.ScreenshotAccessor;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.Input;
@@ -30,7 +30,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
-import net.minecraft.server.commands.GameModeCommand;
+import net.minecraft.commands.Commands;
 //? if <26.3
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
@@ -82,10 +82,10 @@ public class InGameInputHandler {
 			Inventory inventory = minecraft.player.getInventory();
 
 			while (ControlifyActions.NEXT_SLOT.on(controller).pulse().consumePulse()) {
-				inventory.setSelectedSlot((inventory.getSelectedSlot() + 1) % Inventory.getSelectionSize());
+				inventory.selected = (inventory.selected + 1) % Inventory.getSelectionSize();
 			}
 			while (ControlifyActions.PREV_SLOT.on(controller).pulse().consumePulse()) {
-				inventory.setSelectedSlot((inventory.getSelectedSlot() - 1 + Inventory.getSelectionSize()) % Inventory.getSelectionSize());
+				inventory.selected = (inventory.selected - 1 + Inventory.getSelectionSize()) % Inventory.getSelectionSize();
 			}
 
 			var hotbarSlots = List.of(
@@ -101,7 +101,7 @@ public class InGameInputHandler {
 			);
 			for (int i = 0; i < hotbarSlots.size(); i++) {
 				if (hotbarSlots.get(i).on(controller).pulse().consumeAllPulses()) {
-					inventory.setSelectedSlot(i);
+					inventory.selected = i;
 				}
 			}
 
@@ -156,7 +156,7 @@ public class InGameInputHandler {
 			//? if >=26.2 {
 			//minecraft.gui.openChatScreen(ChatComponent.ChatMethod.MESSAGE);
 			//?} else {
-			minecraft.openChatScreen(ChatComponent.ChatMethod.MESSAGE);
+			((MinecraftAccessor) minecraft).controlify$invokeOpenChatScreen("");
 			//?}
 		}
 
@@ -222,7 +222,7 @@ public class InGameInputHandler {
 						//?} else {
 						this.minecraft.gui.getChat()
 						//?}
-								.addClientSystemMessage(component);
+								.addMessage(component);
 					})
 			);
 		}
@@ -293,9 +293,9 @@ public class InGameInputHandler {
 	}
 
 	private boolean canSwitchGameMode() {
-		return minecraft.canSwitchGameMode()
+		return minecraft.gameMode != null
 				&& minecraft.player != null
-				&& GameModeCommand.PERMISSION_CHECK.check(minecraft.player.permissions());
+				&& minecraft.player.hasPermissions(Commands.LEVEL_GAMEMASTERS);
 	}
 
 	public void processPlayerLook(float deltaTime) {
@@ -329,8 +329,8 @@ public class InGameInputHandler {
 			double y = motion.y;
 			double z = motion.z;
 
-			boolean jumping = player.input.keyPresses.jump();
-			boolean shiftKeyDown = player.input.keyPresses.shift();
+			boolean jumping = player.input.jumping;
+			boolean shiftKeyDown = player.input.shiftKeyDown;
 
 			if (!jumping) {
 				y = Math.min(y, 0);

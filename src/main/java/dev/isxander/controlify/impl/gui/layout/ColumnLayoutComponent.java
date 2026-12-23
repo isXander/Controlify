@@ -41,7 +41,7 @@ public class ColumnLayoutComponent<T extends RenderComponent> extends AbstractLa
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, int x, int y, float a) {
+	public void extractRenderState(GuiGraphics graphics, int x, int y, float a) {
 		int width = getMaxChildWidth();
 
 		if (width == -1)
@@ -52,7 +52,7 @@ public class ColumnLayoutComponent<T extends RenderComponent> extends AbstractLa
 			if (!element.isVisible())
 				continue;
 
-			element.render(
+			element.extractRenderState(
 					graphics,
 					x + colPaddingLeft + elementPosition.positionFunction.apply(width, element.size().x()),
 					y + colPaddingTop + yOffset,

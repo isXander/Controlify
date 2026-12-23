@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
-	@Shadow public abstract DeltaTracker getDeltaTracker();
+	@Shadow public abstract DeltaTracker getTimer();
 
 	@Shadow
 	public abstract void emergencySaveAndCrash(CrashReport partialReport);
@@ -65,10 +65,10 @@ public abstract class MinecraftMixin {
 	}
 
 	@Inject(
-			method = "renderFrame",
+			method = "runTick",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/client/renderer/GameRenderer;extract(Lnet/minecraft/client/DeltaTracker;Z)V"
+					target = "Lnet/minecraft/client/renderer/GameRenderer;render(Lnet/minecraft/client/DeltaTracker;Z)V"
 			)
 	)
 	private void tickAnimator(CallbackInfo ci) {
@@ -76,6 +76,6 @@ public abstract class MinecraftMixin {
 	}
 
 	@Unique private float getTickDelta() {
-		return getDeltaTracker().getGameTimeDeltaTicks();
+		return getTimer().getGameTimeDeltaTicks();
 	}
 }

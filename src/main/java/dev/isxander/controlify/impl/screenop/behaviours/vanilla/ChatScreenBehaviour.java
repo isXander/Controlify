@@ -69,7 +69,7 @@ public final class ChatScreenBehaviour implements ScreenBehaviour {
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, float tickDelta, Controller input, Runnable next) {
+	public void extractRenderState(GuiGraphics graphics, float tickDelta, Controller input, Runnable next) {
 		var controller = (ControllerImpl) input;
 		var settings = controller.settings().generic;
 

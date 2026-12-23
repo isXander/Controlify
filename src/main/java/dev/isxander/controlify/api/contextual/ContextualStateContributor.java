@@ -14,7 +14,7 @@ public interface ContextualStateContributor<C extends Context> {
 	}
 
 	static <C extends Context> ContextualStateContributor<C> noop() {
-		return (unused, unused2) -> {};
+		return (context, sink) -> {};
 	}
 
 	@SafeVarargs

@@ -8,7 +8,6 @@ package dev.isxander.controlify.api.contextual;
 
 import dev.isxander.controlify.api.controller.Controller;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
-import dev.isxander.controlify.mixins.feature.guide.ingame.MinecraftAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -32,7 +31,7 @@ public record InGameContext(
 	public static InGameContext create(Minecraft minecraft, Controller controller) {
 		var hitResult = minecraft.hitResult;
 		if (hitResult == null) {
-			((MinecraftAccessor) minecraft).controlify$invokePick(1f);
+			minecraft.gameRenderer.pick(1f);
 			hitResult = minecraft.hitResult;
 		}
 

@@ -20,40 +20,19 @@ permissions:
   artifact-metadata: write
 
 jobs:
-  generate-build-matrix:
-    runs-on: ubuntu-latest
-    name: Generate build matrix
-
-    outputs:
-      matrix: ${{ steps.generate-matrix.outputs.matrix }}
-
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: Get potential versions
-        id: generate-matrix
-        run: |
-          MATRIX=$(jq -c '{include: (.branches[""] | map({target: ., experimental: (test("exp"))}))}' ./versions/versions.json)
-          echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
-
   build:
-    needs: generate-build-matrix
     runs-on: ubuntu-latest
     name: Build with gradle
-
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJson(needs.generate-build-matrix.outputs.matrix) }}
-
-    continue-on-error: ${{ matrix.experimental == 'true' }}
 
     steps:
       - uses: actions/checkout@v6
       - name: Set up JDK
         uses: actions/setup-java@v5
         with:
-          java-version: 25
+          # the mod is built with 21, the last one is the default and runs gradle
+          java-version: |
+            21
+            25
           distribution: microsoft
 
       - name: Set up Gradle
@@ -64,23 +43,12 @@ jobs:
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
-      - name: Overwrite current version
-        run: printf "%s" "${{ matrix.target }}" | cut -d':' -f1 | tr -d '\n' > ./versions/current
-
-      - name: Setup stonecutter
-        run: ./gradlew "Refresh active project"
-        env:
-          CI_SINGLE_BUILD: ${{ matrix.target }}
 
       - name: Check build
         run: ./gradlew check
-        env:
-          CI_SINGLE_BUILD: ${{ matrix.target }}
 
-      - name: Build ${{ matrix.target }}
+      - name: Build
         run: ./gradlew build --stacktrace
-        env:
-          CI_SINGLE_BUILD: ${{ matrix.target }}
 
       - name: Attest build artifacts
         if: github.event_name == 'push'
@@ -91,29 +59,30 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           path: versions/**/build/libs/*
-          name: ${{ matrix.target }}
+          name: Controlify
 
-  client_game_test:
-    needs: generate-build-matrix
+  launch_test:
     runs-on: ubuntu-latest
-    name: Client test with gradle
+    name: Launch test (${{ matrix.task }})
+    timeout-minutes: 30
 
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJson(needs.generate-build-matrix.outputs.matrix).include.*.target }}
-        graphics_backend:
-          - opengl
-          - vulkan
-
-    continue-on-error: ${{ contains(matrix.target, 'exp') }}
+        task:
+          - runFabricLaunchTest
+          - prodFabricLaunchTest
+          - runNeoforgeLaunchTest
 
     steps:
       - uses: actions/checkout@v6
       - name: Set up JDK
         uses: actions/setup-java@v5
         with:
-          java-version: 25
+          # the mod is built with 21, the last one is the default and runs gradle
+          java-version: |
+            21
+            25
           distribution: microsoft
 
       - name: Set up Gradle
@@ -124,30 +93,23 @@ jobs:
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
-      - name: Overwrite current version
-        run: printf "%s" "${{ matrix.target }}" | cut -d':' -f1 | tr -d '\n' > ./versions/current
       - name: Install drivers
         run: |
           sudo apt-get update
-          sudo apt-get install -y mesa-vulkan-drivers xvfb libopenal1
+          sudo apt-get install -y libgl1-mesa-dri xvfb libopenal1
 
-      - name: Setup stonecutter
-        run: ./gradlew "Refresh active project"
+      # NeoGradle's run tasks do not support the configuration cache
+      - name: Run launch test
+        run: xvfb-run --auto-servernum ./gradlew :1.21.1:${{ matrix.task }} --stacktrace --no-configuration-cache
         env:
-          CI_SINGLE_BUILD: ${{ matrix.target }}
-
-      - name: Run client tests
-        run: ./gradlew runClientGameTest --stacktrace --args="--graphicsBackend ${{ matrix.graphics_backend }}"
-        env:
-          CI_SINGLE_BUILD: ${{ matrix.target }}
           ALSOFT_DRIVERS: 'null'
 
-      - name: Upload client test diagnostics
+      - name: Upload launch test diagnostics
         uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: Test Screenshots (${{ matrix.target }}) (${{ matrix.graphics_backend }})
+          name: Launch test (${{ matrix.task }})
           path: |
-            **/run/clientGameTest/screenshots/**
-            **/run/clientGameTest/logs/**
-            **/run/clientGameTest/crash-reports/**
+            versions/**/build/launchtest/*/screenshots/**
+            versions/**/build/launchtest/*/logs/**
+            versions/**/build/launchtest/*/crash-reports/**

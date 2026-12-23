@@ -11,7 +11,6 @@ import dev.isxander.controlify.impl.platform.client.PlatformClientUtil;
 import dev.isxander.controlify.impl.utils.log.ControlifyLogger;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.TypedInstance;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -106,12 +105,6 @@ public class CUtil {
 
 		float scale = 32767.5f - 0.5f * Math.signum(value);
 		return (short) Math.round(value * scale);
-	}
-
-	public static <T> boolean isInWithLocalFallback(TypedInstance<T> instance, HolderSet<T> items) {
-		return items.unwrapKey()
-			.map(tag -> PlatformClientUtil.isInWithLocalFallback(tag, instance.typeHolder()))
-			.orElseGet(() -> instance.is(items));
 	}
 
 	public static <T> boolean isInWithLocalFallback(Holder<T> holder, HolderSet<T> items) {

@@ -6,7 +6,6 @@
  */
 package dev.isxander.controlify.compat.yacl.screenop;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.isxander.controlify.api.action.BuiltinActions;
 import dev.isxander.controlify.api.controller.Controller;
 import dev.isxander.controlify.api.screenop.*;
@@ -14,7 +13,6 @@ import dev.isxander.controlify.compat.yacl.mixins.YACLScreenCategoryTabAccessor;
 import dev.isxander.yacl3.gui.OptionListWidget;
 import dev.isxander.yacl3.gui.WidgetAndType;
 import dev.isxander.yacl3.gui.YACLScreen;
-import net.minecraft.client.input.KeyEvent;
 
 public final class YACLScreenBehaviour implements ScreenBehaviour {
 	private final ScreenContext<? extends YACLScreen> context;
@@ -29,7 +27,7 @@ public final class YACLScreenBehaviour implements ScreenBehaviour {
 	public void handleInteraction(Controller controller, Runnable next) {
 		if (BuiltinActions.GUI_ABSTRACT_ACTION_1.on(controller).pulse().consumeAllPulses()) {
 			if (screen.tabManager.getCurrentTab() instanceof YACLScreen.CategoryTab categoryTab) {
-				((YACLScreenCategoryTabAccessor) categoryTab).getSaveFinishedButton().onPress(dev.isxander.controlify.impl.utils.KeyEvents.of(InputConstants.KEY_RETURN, 0, 0));
+				((YACLScreenCategoryTabAccessor) categoryTab).getSaveFinishedButton().onPress();
 			}
 			context.playClickSound();
 		}

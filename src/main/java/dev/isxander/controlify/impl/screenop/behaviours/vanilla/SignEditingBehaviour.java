@@ -81,7 +81,7 @@ public final class SignEditingBehaviour implements ScreenBehaviour {
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, float tickDelta, Controller input, Runnable next) {
+	public void extractRenderState(GuiGraphics graphics, float tickDelta, Controller input, Runnable next) {
 		var controller = (ControllerImpl) input;
 		var config = controller.settings().generic;
 		KeyboardWidget keyboardWidget = access.controlify$getKeyboard();

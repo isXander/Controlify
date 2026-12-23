@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
 @Mixin(targets = "net.minecraft.client.gui.screens.options.LanguageSelectScreen$LanguageSelectionList$Entry")
-public class LanguageSelectionListEntryMixin implements LanguageSelectionBehaviour.Access {
+public abstract class LanguageSelectionListEntryMixin implements LanguageSelectionBehaviour.Access {
 	@Shadow
 	@Final
 	String code;

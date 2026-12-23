@@ -6,7 +6,6 @@
  */
 package dev.isxander.controlify.mixins.feature.guide.screen;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.isxander.controlify.api.action.Action;
 import dev.isxander.controlify.impl.gui.ButtonGuideRenderer;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
@@ -14,7 +13,6 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Map;
@@ -25,7 +23,7 @@ public abstract class AbstractButtonMixin extends AbstractWidgetMixin implements
 	@Unique private RenderData<AbstractButton> renderData = null;
 	@Unique private final Map<Action, Component> controllerMessages = new Object2ObjectArrayMap<>(2);
 
-	@ModifyExpressionValue(method = "extractDefaultLabel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/AbstractButton;getMessage()Lnet/minecraft/network/chat/Component;"))
+	@Override
 	protected Component modifyRenderedLabel(Component originalMessage) {
 		return getControllerMessage(originalMessage);
 	}

@@ -6,6 +6,7 @@
  */
 package dev.isxander.controlify.impl.screenop.behaviours.virtualmouse;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import dev.isxander.controlify.api.controller.Controller;
 import dev.isxander.controlify.api.screenop.*;
 import dev.isxander.controlify.impl.debug.DebugProperties;
@@ -14,7 +15,7 @@ import dev.isxander.controlify.impl.screenop.VirtualMouseState;
 import dev.isxander.controlify.impl.utils.CUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import dev.isxander.controlify.impl.utils.render.GuiPipelines;
+import dev.isxander.controlify.impl.utils.render.RenderUtils;
 import net.minecraft.resources.ResourceLocation;
 
 public final class CursorRenderBehaviour implements ScreenBehaviour {
@@ -29,7 +30,7 @@ public final class CursorRenderBehaviour implements ScreenBehaviour {
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, float tickDelta, Controller controller, Runnable next) {
+	public void extractRenderState(GuiGraphics graphics, float tickDelta, Controller controller, Runnable next) {
 		next.run();
 		if (!context.isCurrentScreen() || !mouse.isEnabled()) {
 			return;
@@ -44,13 +45,14 @@ public final class CursorRenderBehaviour implements ScreenBehaviour {
 		var scaledX = mouse.x() * (double) Minecraft.getInstance().getWindow().getGuiScaledWidth() / (double) Minecraft.getInstance().getWindow().getScreenWidth();
 		var scaledY = mouse.y() * (double) Minecraft.getInstance().getWindow().getGuiScaledHeight() / (double) Minecraft.getInstance().getWindow().getScreenHeight();
 
-		var pose = graphics.pose().pushMatrix();
-		pose.translate((float) scaledX, (float) scaledY);
-		graphics.nextStratum();
-		pose.scale(0.5f, 0.5f);
+		var pose = graphics.pose();
+		pose.pushPose();
+		pose.translate((float) scaledX, (float) scaledY, 0);
+		RenderUtils.nextStratum(graphics);
+		pose.scale(0.5f, 0.5f, 1);
 
+		RenderSystem.enableBlend();
 		graphics.blit(
-				GuiPipelines.GUI_TEXTURED,
 				CURSOR_TEXTURE,
 				-16, -16,
 				0, 0,
@@ -58,6 +60,6 @@ public final class CursorRenderBehaviour implements ScreenBehaviour {
 				32, 32
 		);
 
-		pose.popMatrix();
+		pose.popPose();
 	}
 }

@@ -21,8 +21,8 @@ import dev.isxander.controlify.impl.controllermanager.ControllerType;
 import dev.isxander.controlify.impl.platform.client.resource.SimpleControlifyReloadListener;
 import dev.isxander.controlify.impl.utils.CUtil;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
@@ -47,6 +47,9 @@ public class InputFontMapper implements SimpleControlifyReloadListener<InputFont
 	private static final Codec<String> GLYPHS_CODEC = ExtraCodecs.NON_EMPTY_STRING;
 
 	private static final Codec<Map<ResourceLocation, String>> FONT_MAP_CODEC = Codec.unboundedMap(ResourceLocation.CODEC, GLYPHS_CODEC);
+
+	/// Fonts under this path hold input glyphs.
+	public static final String GLYPH_FONT_PREFIX = "controller/";
 
 	private static final FileToIdConverter fileToIdConverter = FileToIdConverter.json("controller/font_mapping");
 
@@ -162,14 +165,14 @@ public class InputFontMapper implements SimpleControlifyReloadListener<InputFont
 	}
 
 	private static MutableComponent plus() {
-		return Component.literal("+").withStyle(style -> style.withFont(FontDescription.DEFAULT));
+		return Component.literal("+").withStyle(style -> style.withFont(Style.DEFAULT_FONT));
 	}
 
 	/// The input's glyph, or a short text label for inputs no font mapping covers.
 	private MutableComponent inputComponent(FontMap fontMap, ResourceLocation input) {
 		return findGlyphs(fontMap, input)
 				.map(mapped -> createComponent(mapped.glyphs(), mapped.fontMap()))
-				.orElseGet(() -> Component.literal(fallbackLabel(input)).withStyle(style -> style.withFont(FontDescription.DEFAULT)));
+				.orElseGet(() -> Component.literal(fallbackLabel(input)).withStyle(style -> style.withFont(Style.DEFAULT_FONT)));
 	}
 
 	/// `button/3` is `B3`, `axis/1/positive` is `A1+`, `axis/1/negative` is `A1-`, `hat/0/up` is `H0` plus an arrow.
@@ -199,8 +202,8 @@ public class InputFontMapper implements SimpleControlifyReloadListener<InputFont
 
 	private MutableComponent createComponent(String literal, FontMap fontMap) {
 		return Component.literal(literal).withStyle(style -> style
-				.withFont(new FontDescription.Resource(fontMap.namespace().withPrefix("controller/")))
-				.withShadowColor(0x00000000) // remove shadow
+				// 1.21.1: styles have no shadow colour, FontStringRenderOutputMixin removes the shadow by this font prefix
+				.withFont(fontMap.namespace().withPrefix(GLYPH_FONT_PREFIX))
 				.withColor(0xFFFFFFFF)); // override color of font renderer so the glyph always renders properly
 	}
 

@@ -23,7 +23,7 @@ public final class C2SNetworkApiFabric implements C2SNetworkApi {
 
 	@Override
 	public <T> void registerPacket(ResourceLocation channel, StreamCodec<FriendlyByteBuf, T> codec) {
-		packets.put(channel, new FabricPacketWrapper<>(channel, codec, PayloadTypeRegistry.serverboundPlay()));
+		packets.put(channel, new FabricPacketWrapper<>(channel, codec, PayloadTypeRegistry.playC2S()));
 	}
 
 	@Override

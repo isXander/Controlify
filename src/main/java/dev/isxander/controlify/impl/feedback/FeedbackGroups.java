@@ -191,8 +191,8 @@ public final class FeedbackGroups {
 
 		Map<ResourceLocation, Set<FeedbackGroup>> membership = new HashMap<>();
 		byGroup.forEach((group, effects) -> effects.forEach(effect ->
-				membership.computeIfAbsent(effect, unused -> new HashSet<>()).add(group)));
-		membership.replaceAll((unused2, groups) -> Set.copyOf(groups));
+				membership.computeIfAbsent(effect, id -> new HashSet<>()).add(group)));
+		membership.replaceAll((effect, groups) -> Set.copyOf(groups));
 
 		Set<FeedbackGroup> orderable = new LinkedHashSet<>(defined);
 		orderable.add(FeedbackGroup.UNGROUPED);
@@ -218,20 +218,20 @@ public final class FeedbackGroups {
 		Map<FeedbackGroup, Set<ResourceLocation>> removedHere = new HashMap<>();
 		for (Entry<List<ResourceLocation>> entry : entries) {
 			if (entry.op() == Op.REMOVE) {
-				Set<ResourceLocation> effects = byGroup.computeIfAbsent(entry.group(), unused3 -> new HashSet<>());
+				Set<ResourceLocation> effects = byGroup.computeIfAbsent(entry.group(), group -> new HashSet<>());
 				for (ResourceLocation effect : entry.value()) {
 					if (!effects.remove(effect)) {
 						reporter.debug("Pack '" + pack + "' removes '" + effect + "' from feedback group '"
 								+ entry.group().id() + "', which no lower pack put it in");
 					}
 				}
-				removedHere.computeIfAbsent(entry.group(), unused4 -> new HashSet<>()).addAll(entry.value());
+				removedHere.computeIfAbsent(entry.group(), group -> new HashSet<>()).addAll(entry.value());
 				removedFrom.add(entry.group());
 			}
 		}
 		for (Entry<List<ResourceLocation>> entry : entries) {
 			if (entry.op() == Op.ADD) {
-				Set<ResourceLocation> effects = byGroup.computeIfAbsent(entry.group(), unused5 -> new HashSet<>());
+				Set<ResourceLocation> effects = byGroup.computeIfAbsent(entry.group(), group -> new HashSet<>());
 				Set<ResourceLocation> removed = removedHere.getOrDefault(entry.group(), Set.of());
 				for (ResourceLocation effect : entry.value()) {
 					if (removed.contains(effect)) {
@@ -320,12 +320,12 @@ public final class FeedbackGroups {
 						+ "': it contradicts " + path + " from " + String.join(", ", packs));
 				continue;
 			}
-			up.computeIfAbsent(edge.lower(), unused6 -> new LinkedHashMap<>()).put(edge.upper(), entry.getValue());
+			up.computeIfAbsent(edge.lower(), group -> new LinkedHashMap<>()).put(edge.upper(), entry.getValue());
 		}
 
 		Map<FeedbackGroup, List<FeedbackGroup>> down = new HashMap<>();
 		up.forEach((lower, uppers) -> uppers.keySet().forEach(upper ->
-				down.computeIfAbsent(upper, unused7 -> new ArrayList<>()).add(lower)));
+				down.computeIfAbsent(upper, group -> new ArrayList<>()).add(lower)));
 
 		Map<FeedbackGroup, Integer> ranks = new HashMap<>();
 		for (FeedbackGroup group : defined) {

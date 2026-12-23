@@ -16,10 +16,12 @@ import dev.isxander.controlify.impl.controller.dualsense.TriggerEffectInstance;
 import dev.isxander.controlify.impl.gui.guide.GuideInstanceImpl;
 import dev.isxander.controlify.impl.platform.client.resource.SimpleControlifyReloadListener;
 import dev.isxander.controlify.impl.utils.CUtil;
+import dev.isxander.controlify.impl.utils.CacheSlot;
+import dev.isxander.controlify.impl.utils.PlaceholderLookupProvider;
+import dev.isxander.controlify.impl.utils.RegistryContextSwapper;
 import dev.isxander.controlify.impl.utils.log.ControlifyLogger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.multiplayer.CacheSlot;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientRegistryLayer;
 import net.minecraft.core.HolderLookup;
@@ -28,8 +30,6 @@ import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.PlaceholderLookupProvider;
-import net.minecraft.util.RegistryContextSwapper;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
@@ -104,7 +104,14 @@ public final class ContextualDomainImpl<C extends Context> implements Contextual
 				try (BufferedReader reader = resource.openAsReader()) {
 					JsonElement json = JsonParser.parseReader(reader);
 					DataResult<List<FactDefinition>> result = FactDefinition.LIST_CODEC.parse(ops, json);
-					var facts = result.getOrThrow(error -> new IllegalArgumentException("Failed to parse contextual facts: " + error));
+					// 1.21.1: only the invalid facts are skipped, since a pack made for main may use something unreadable here
+					var facts = result.getPartialOrThrow(error -> new IllegalArgumentException("Failed to parse contextual facts: " + error));
+					result.error().ifPresent(error -> CUtil.LOGGER.error(
+							"Skipping invalid contextual facts for domain '{}' from pack '{}': {}",
+							this.id,
+							resource.sourcePackId(),
+							error.message()
+					));
 
 					// layers are read from the lowest priority pack up, so the map holds the layers below this one
 					var layer = new HashMap<ResourceLocation, FactDefinition>();

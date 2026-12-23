@@ -19,20 +19,18 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientLoginNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.entity.event.v1.EntityElytraEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
 import net.fabricmc.fabric.api.tag.client.v1.ClientTags;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.core.Holder;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -40,7 +38,11 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.tags.TagKey;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ElytraItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
@@ -80,12 +82,12 @@ public class FabricPlatformClientImpl implements PlatformClientUtilImpl {
 
 	@Override
 	public void registerAssetReloadListener(ControlifyReloadListener reloadListener) {
-		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(reloadListener.getReloadId(), reloadListener);
+		ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new FabricReloadListener(reloadListener));
 	}
 
 	@Override
 	public void registerBuiltinResourcePack(ResourceLocation id, Component displayName) {
-		ResourceLoader.registerBuiltinPack(
+		ResourceManagerHelper.registerBuiltinResourcePack(
 				id,
 				FabricLoader.getInstance().getModContainer("controlify").orElseThrow(),
 				displayName,
@@ -101,7 +103,7 @@ public class FabricPlatformClientImpl implements PlatformClientUtilImpl {
 				event.onRender(screen, graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
 			});
 			*///?} else {
-			ScreenEvents.afterExtract(screen).register((unused, graphics, mouseX, mouseY, tickDelta) -> {
+			ScreenEvents.afterRender(screen).register((renderedScreen, graphics, mouseX, mouseY, tickDelta) -> {
 				event.onRender(screen, graphics, mouseX, mouseY, tickDelta);
 			});
 			//?}
@@ -113,7 +115,7 @@ public class FabricPlatformClientImpl implements PlatformClientUtilImpl {
 		//? if >=26.4 {
 		//HudElementRegistry.addLast(id, graphics -> renderLayer.render(graphics, graphics.deltaTracker()));
 		//?} else {
-		HudElementRegistry.addLast(id, renderLayer::render);
+		HudRenderCallback.EVENT.register(renderLayer::render);
 		//?}
 	}
 
@@ -141,17 +143,18 @@ public class FabricPlatformClientImpl implements PlatformClientUtilImpl {
 	}
 
 	@Override
-	public @Nullable ScreenRectangle peekScissorStack(GuiGraphics graphics) {
-		return graphics.scissorStack.peek();
-	}
-
-	@Override
-	public void submitGuiElement(GuiGraphics graphics, GuiElementRenderState guiElement) {
-		graphics.guiRenderState.addGuiElement(guiElement);
-	}
-
-	@Override
 	public <T> boolean isInWithLocalFallback(TagKey<T> tagKey, Holder<T> holder) {
 		return ClientTags.isInWithLocalFallback(tagKey, holder);
+	}
+
+	@Override
+	public boolean canUseElytra(Player player) {
+		if (!EntityElytraEvents.ALLOW.invoker().allowElytraFlight(player)) {
+			return false;
+		}
+
+		ItemStack chestStack = player.getItemBySlot(EquipmentSlot.CHEST);
+		return EntityElytraEvents.CUSTOM.invoker().useCustomElytra(player, false)
+				|| chestStack.is(Items.ELYTRA) && ElytraItem.isFlyEnabled(chestStack);
 	}
 }

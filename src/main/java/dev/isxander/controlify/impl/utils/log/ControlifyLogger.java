@@ -60,7 +60,7 @@ public interface ControlifyLogger {
 
 	void crashReport(CrashReport report);
 
-	@Contract("false, unused -> fail")
+	@Contract("false, _ -> fail")
 	void validateIsTrue(boolean condition, String message);
 
 	String export();

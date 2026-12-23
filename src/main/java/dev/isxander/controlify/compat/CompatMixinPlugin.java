@@ -39,7 +39,8 @@ public abstract class CompatMixinPlugin implements IMixinConfigPlugin {
 							"dev.isxander.controlify.fabric.compat.FabricCompatMixinPlatform"
 					)
 			);
-			case "FML" -> new Platform(
+			// 1.21.1: NeoForge still runs on ModLauncher, with Mixin's own service for it
+			case "ModLauncher" -> new Platform(
 					Loader.NEOFORGE,
 					loadPlatformImpl(
 							mixinService,

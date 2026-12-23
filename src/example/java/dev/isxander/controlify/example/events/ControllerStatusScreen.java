@@ -44,7 +44,8 @@ public class ControllerStatusScreen extends Screen {
 
 	@Override
 	protected void init() {
-		this.statusWidget = this.addRenderableWidget(new StringWidget(20, 20, this.status, this.font));
+		this.statusWidget = this.addRenderableWidget(
+				new StringWidget(20, 20, this.width - 40, 9, this.status, this.font).alignLeft());
 	}
 
 	private void setStatus(Component status) {

@@ -15,13 +15,12 @@ import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.gui.controllers.BindController;
 import dev.isxander.controlify.impl.input.signal.LogicalSignal;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
+import dev.isxander.controlify.impl.utils.render.RenderUtils;
 import dev.isxander.controlify.impl.screenop.ScreenRuntime;
 import dev.isxander.yacl3.api.utils.Dimension;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
@@ -125,10 +124,10 @@ public class BindConsumerScreen extends Screen {
 		// as if hovered over the awaiting slot; keep the real cursor from highlighting it instead
 		graphics.extractWithoutMouse(() -> backgroundScreen.extractRenderStateWithTooltipAndSubtitles(graphics));
 		*///?} else {
-		backgroundScreen.extractRenderStateWithTooltipAndSubtitles(graphics, dim.centerX(), dim.centerY(), a);
+		backgroundScreen.renderWithTooltip(graphics, dim.centerX(), dim.centerY(), a);
 		//?}
 
-		graphics.nextStratum();
+		RenderUtils.nextStratum(graphics);
 
 		// darken everything except the widget
 		graphics.fill(0, 0, width, dim.y(), 0x80000000);
@@ -182,14 +181,14 @@ public class BindConsumerScreen extends Screen {
 	}
 
 	@Override
-	public boolean keyPressed(@NonNull KeyEvent keyEvent) {
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
 		if (ticksTillInput == 0 && ticksTillClose == 0
-				&& (keyEvent.key() == InputConstants.KEY_BACKSPACE || keyEvent.key() == InputConstants.KEY_DELETE)) {
+				&& (keyCode == InputConstants.KEY_BACKSPACE || keyCode == InputConstants.KEY_DELETE)) {
 			onResult.accept(Optional.empty());
 			returnToBackground();
 			return true;
 		}
-		boolean consumed = super.keyPressed(keyEvent);
+		boolean consumed = super.keyPressed(keyCode, scanCode, modifiers);
 		if (consumed) {
 			return true;
 		}
@@ -204,8 +203,8 @@ public class BindConsumerScreen extends Screen {
 	}
 
 	@Override
-	public boolean mouseClicked(@NonNull MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
-		boolean consumed = super.mouseClicked(mouseButtonEvent, doubleClick);
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		boolean consumed = super.mouseClicked(mouseX, mouseY, button);
 		if (consumed) {
 			return true;
 		}
@@ -220,8 +219,8 @@ public class BindConsumerScreen extends Screen {
 	}
 
 	@Override
-	public boolean mouseDragged(@NonNull MouseButtonEvent mouseButtonEvent, double dx, double dy) {
-		boolean consumed = super.mouseDragged(mouseButtonEvent, dx, dy);
+	public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
+		boolean consumed = super.mouseDragged(mouseX, mouseY, button, dx, dy);
 		if (consumed) {
 			return true;
 		}

@@ -225,9 +225,9 @@ public final class ScreenContextImpl<T extends Screen> implements ScreenContext<
 		synchronizeFocus();
 	}
 
-	public void render(GuiGraphics graphics, float tickDelta, Controller controller) {
+	public void extractRenderState(GuiGraphics graphics, float tickDelta, Controller controller) {
 		observeWidgets();
-		behaviour.render(graphics, tickDelta, controller, () -> {
+		behaviour.extractRenderState(graphics, tickDelta, controller, () -> {
 		});
 		synchronizeFocus();
 	}

@@ -40,7 +40,7 @@ public class CapSenseComponent extends ControllerComponent {
 		super.attach(controller);
 
 		this.subscription = this.inputPipeline.sourceProcessedPhysicalSignals().subscribe(signal -> {
-			if (signal instanceof PhysicalInputSignal.CapSenseChanged(var unused, ResourceLocation input, boolean isTouched)) {
+			if (signal instanceof PhysicalInputSignal.CapSenseChanged(long timeNanos, ResourceLocation input, boolean isTouched)) {
 				if (isTouched) {
 					this.touched.add(input);
 				} else {

@@ -56,6 +56,24 @@ public final class CExtraCodecs {
 		return new StrictEitherMapCodec<>(typedKeyName, typed, fuzzy, typedEncode);
 	}
 
+	/// Discards the partial result of a failed decode and adds the input to the error, so a list or map of
+	/// these elements has a partial result with only the valid ones.
+	public static <T> Codec<T> withoutPartial(Codec<T> codec) {
+		return codec.mapResult(new Codec.ResultFunction<>() {
+			@Override
+			public <I> DataResult<Pair<T, I>> apply(DynamicOps<I> ops, I input, DataResult<Pair<T, I>> result) {
+				return result.error()
+						.map(error -> DataResult.<Pair<T, I>>error(() -> error.message() + " in " + input))
+						.orElse(result);
+			}
+
+			@Override
+			public <I> DataResult<I> coApply(DynamicOps<I> ops, T input, DataResult<I> result) {
+				return result;
+			}
+		});
+	}
+
 	public static <T> MapCodec<@Nullable T> nullableField(Codec<T> codec, String fieldName) {
 		return codec.optionalFieldOf(fieldName).xmap(
 				opt -> opt.orElse(null),

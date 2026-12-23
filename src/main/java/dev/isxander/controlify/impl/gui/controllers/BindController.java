@@ -7,6 +7,7 @@
 package dev.isxander.controlify.impl.gui.controllers;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.systems.RenderSystem;
 import dev.isxander.controlify.api.action.ActionBinding;
 import dev.isxander.controlify.api.action.Gesture;
 import dev.isxander.controlify.api.screenop.*;
@@ -27,11 +28,10 @@ import dev.isxander.yacl3.gui.controllers.ControllerWidget;
 import dev.isxander.yacl3.gui.utils.GuiUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
-import dev.isxander.controlify.impl.utils.render.GuiPipelines;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -137,6 +137,11 @@ public class BindController implements Controller<List<ActionBinding>> {
 
 	public static class BindControllerElement extends ControllerWidget<BindController> implements ElementBehaviour {
 		private static final int SLOT_GAP = 2;
+		private static final WidgetSprites BUTTON_SPRITES = new WidgetSprites(
+				ResourceLocation.withDefaultNamespace("widget/button"),
+				ResourceLocation.withDefaultNamespace("widget/button_disabled"),
+				ResourceLocation.withDefaultNamespace("widget/button_highlighted")
+		);
 
 		public boolean awaitingControllerInput = false;
 		private final Component awaitingText = Component.translatable("controlify.gui.bind_input_awaiting").withStyle(ChatFormatting.ITALIC);
@@ -168,13 +173,15 @@ public class BindController implements Controller<List<ActionBinding>> {
 				boolean highlighted = isOverSlot(slot, mouseX, mouseY) || focused && slot == selectedSlot;
 				// The button sprite is greyscale, so tinting it marks conflicts without touching the glyphs,
 				// which always render in their own colours.
+				int tint = slotTint(slot);
+				RenderSystem.enableBlend();
+				graphics.setColor(FastColor.ARGB32.red(tint) / 255f, FastColor.ARGB32.green(tint) / 255f, FastColor.ARGB32.blue(tint) / 255f, 1f);
 				graphics.blitSprite(
-						GuiPipelines.GUI_TEXTURED,
-						GuiUtils.BUTTON_SPRITES.get(isAvailable(), highlighted && isAvailable()),
+						BUTTON_SPRITES.get(isAvailable(), highlighted && isAvailable()),
 						x1, getDimension().y(),
-						x2 - x1, getDimension().height(),
-						slotTint(slot)
+						x2 - x1, getDimension().height()
 				);
+				graphics.setColor(1f, 1f, 1f, 1f);
 
 				Component text = awaitingControllerInput && slot == selectedSlot ? awaitingText : control.slotText(slot);
 				Component shortened = textRenderer.width(text) > slotWidth() - 4
@@ -218,11 +225,11 @@ public class BindController implements Controller<List<ActionBinding>> {
 		}
 
 		@Override
-		public boolean keyPressed(KeyEvent keyEvent) {
+		public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
 			if (!isFocused()) {
 				return false;
 			}
-			switch (keyEvent.key()) {
+			switch (keyCode) {
 				case InputConstants.KEY_RETURN -> openConsumerScreen(selectedSlot);
 				case InputConstants.KEY_BACKSPACE, InputConstants.KEY_DELETE -> {
 					return unbindSelectedSlot();
@@ -242,11 +249,11 @@ public class BindController implements Controller<List<ActionBinding>> {
 		}
 
 		@Override
-		public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
+		public boolean mouseClicked(double mouseX, double mouseY, int button) {
 			for (int slot = 0; slot < SLOTS; slot++) {
-				if (isOverSlot(slot, mouseButtonEvent.x(), mouseButtonEvent.y())) {
+				if (isOverSlot(slot, mouseX, mouseY)) {
 					selectedSlot = slot;
-					if (mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+					if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
 						control.cycleGesture(slot);
 					} else {
 						openConsumerScreen(slot);

@@ -8,6 +8,7 @@ package dev.isxander.controlify.impl.gui.screen;
 
 import dev.isxander.controlify.impl.gui.MenuTextures;
 import com.google.common.collect.ImmutableList;
+import com.mojang.blaze3d.systems.RenderSystem;
 import dev.isxander.controlify.api.controller.Controller;
 import dev.isxander.controlify.api.gui.ButtonGuidePredicate;
 import dev.isxander.controlify.api.screenop.ScreenBehaviour;
@@ -19,6 +20,7 @@ import dev.isxander.controlify.impl.config.settings.profile.ProfileSettings;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.controllermanager.ControllerType;
 import dev.isxander.controlify.impl.gui.components.PlainTextWidget;
+import dev.isxander.controlify.impl.gui.components.SpriteWidget;
 import dev.isxander.controlify.impl.screenop.ScreenContextImpl;
 import dev.isxander.controlify.impl.utils.CUtil;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
@@ -36,7 +38,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 //import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
-import dev.isxander.controlify.impl.utils.render.GuiPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -144,8 +145,8 @@ public class ControlifySettingsScreen extends Screen {
 		super.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 
 		ResourceLocation texture = minecraft.level == null ? Screen.FOOTER_SEPARATOR : MenuTextures.INWORLD_FOOTER_SEPARATOR;
+		RenderSystem.enableBlend();
 		graphics.blit(
-				GuiPipelines.GUI_TEXTURED,
 				texture,
 				0, footerY,
 				0.0F, 0.0F,
@@ -162,8 +163,8 @@ public class ControlifySettingsScreen extends Screen {
 				? MenuTextures.MENU_LIST_BACKGROUND
 				: MenuTextures.INWORLD_MENU_LIST_BACKGROUND;
 
+		RenderSystem.enableBlend();
 		graphics.blit(
-				GuiPipelines.GUI_TEXTURED,
 				texture,
 				0, 0,
 				0f, 0f,
@@ -224,7 +225,7 @@ public class ControlifySettingsScreen extends Screen {
 		private final Button settingsButton, swapProfileButton;
 		private final PlainTextWidget profileNameText;
 		private final PlainTextWidget controllerNameText;
-		private final ImageWidget controllerIcon;
+		private final SpriteWidget controllerIcon;
 		private final GridLayout gridLayout;
 
 		private final ImmutableList<? extends GuiEventListener> children;
@@ -246,7 +247,7 @@ public class ControlifySettingsScreen extends Screen {
 			}).build();
 			this.profileNameText = new PlainTextWidget(Component.empty());
 			this.controllerNameText = new PlainTextWidget(Component.empty());
-			this.controllerIcon = ImageWidget.sprite(64, 64, KEYBOARD_MOUSE_SPRITE);
+			this.controllerIcon = new SpriteWidget(64, 64, KEYBOARD_MOUSE_SPRITE);
 			this.children = ImmutableList.of(
 					this.settingsButton,
 					this.swapProfileButton,
@@ -466,7 +467,7 @@ public class ControlifySettingsScreen extends Screen {
 		@Override
 		public void handleInteraction(@NonNull Controller controller, @NonNull Runnable next) {
 			if (ControlifyActions.GUI_ABSTRACT_ACTION_1.on(controller).pulse().consumeAllPulses()) {
-				this.screen.globalSettingsButton.onPress(dev.isxander.controlify.impl.utils.KeyEvents.of(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0));
+				this.screen.globalSettingsButton.onPress();
 			}
 
 			next.run();

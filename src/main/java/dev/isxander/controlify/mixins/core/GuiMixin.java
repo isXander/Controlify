@@ -56,11 +56,10 @@ public class GuiMixin implements InitialScreenRegistryDuck {
 	}
 
 	@WrapMethod(method = "addInitialScreens")
-	private boolean injectCustomInitialScreens(List<Function<Runnable, Screen>> screens, Operation<Boolean> original) {
-		boolean result = original.call(screens);
+	private void injectCustomInitialScreens(List<Function<Runnable, Screen>> screens, Operation<Void> original) {
+		original.call(screens);
 		screens.addAll(initialScreenCallbacks);
 		initialScreensHappened = true;
-		return result;
 	}
 
 	@Override

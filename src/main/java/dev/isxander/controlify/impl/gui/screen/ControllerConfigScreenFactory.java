@@ -1302,7 +1302,7 @@ public class ControllerConfigScreenFactory {
 		}
 
 		private StateManager<List<ActionBinding>> state(ActionImpl action) {
-			return this.states.computeIfAbsent(action.spec().id(), unused -> StateManager.createSimple(
+			return this.states.computeIfAbsent(action.spec().id(), id -> StateManager.createSimple(
 					action.defaultBindings(),
 					action::bindings,
 					bindings -> {
@@ -1332,9 +1332,9 @@ public class ControllerConfigScreenFactory {
 			Map<ResourceLocation, BindingConflicts.Kind[]> worst = new HashMap<>();
 			Map<ResourceLocation, List<BindingConflicts.Conflict>> byId = new HashMap<>();
 			for (BindingConflicts.Conflict conflict : BindingConflicts.find(entries, ActionLayerRegistryImpl.INSTANCE.getOrderedContexts())) {
-				byId.computeIfAbsent(conflict.action(), unused2 -> new ArrayList<>()).add(conflict);
+				byId.computeIfAbsent(conflict.action(), id -> new ArrayList<>()).add(conflict);
 				if (conflict.bindingIndex() < BindController.SLOTS) {
-					var kinds = worst.computeIfAbsent(conflict.action(), unused3 -> new BindingConflicts.Kind[BindController.SLOTS]);
+					var kinds = worst.computeIfAbsent(conflict.action(), id -> new BindingConflicts.Kind[BindController.SLOTS]);
 					BindingConflicts.Kind current = kinds[conflict.bindingIndex()];
 					// Kinds are declared most severe first.
 					if (current == null || conflict.kind().ordinal() < current.ordinal()) {

@@ -23,7 +23,7 @@ public final class S2CNetworkApiFabric implements S2CNetworkApi {
 
 	@Override
 	public <T> void registerPacket(ResourceLocation channel, StreamCodec<FriendlyByteBuf, T> codec) {
-		packets.put(channel, new FabricPacketWrapper<>(channel, codec, PayloadTypeRegistry.clientboundPlay()));
+		packets.put(channel, new FabricPacketWrapper<>(channel, codec, PayloadTypeRegistry.playS2C()));
 	}
 
 	@Override

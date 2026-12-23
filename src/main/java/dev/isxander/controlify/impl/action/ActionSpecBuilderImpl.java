@@ -25,7 +25,7 @@ public class ActionSpecBuilderImpl implements ActionSpecBuilder {
 	private @Nullable Component description;
 	private @Nullable Component category;
 	private final Set<ResourceLocation> layers = new TreeSet<>();
-	private Predicate<Controller> shouldExpose = unused -> true;
+	private Predicate<Controller> shouldExpose = controller -> true;
 
 	@Override
 	public @NonNull ActionSpecBuilder id(@NonNull ResourceLocation id) {

@@ -22,7 +22,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //? if <26.3 {
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.mojang.blaze3d.platform.Window;
 import dev.isxander.controlify.api.InputMode;
 import org.lwjgl.glfw.GLFWCursorPosCallbackI;
 import org.lwjgl.glfw.GLFWDropCallbackI;
@@ -41,11 +40,11 @@ public class MouseHandlerMixin implements MouseMinecraftCallNotifier {
 			method = "setup",
 			at = @At(
 					value = "INVOKE",
-					target = "Lcom/mojang/blaze3d/platform/InputConstants;setupMouseCallbacks(Lcom/mojang/blaze3d/platform/Window;Lorg/lwjgl/glfw/GLFWCursorPosCallbackI;Lorg/lwjgl/glfw/GLFWMouseButtonCallbackI;Lorg/lwjgl/glfw/GLFWScrollCallbackI;Lorg/lwjgl/glfw/GLFWDropCallbackI;)V"
+					target = "Lcom/mojang/blaze3d/platform/InputConstants;setupMouseCallbacks(JLorg/lwjgl/glfw/GLFWCursorPosCallbackI;Lorg/lwjgl/glfw/GLFWMouseButtonCallbackI;Lorg/lwjgl/glfw/GLFWScrollCallbackI;Lorg/lwjgl/glfw/GLFWDropCallbackI;)V"
 			)
 	)
 	private void wrapMouseEvents(
-			Window window,
+			long window,
 			GLFWCursorPosCallbackI onMoveCallback,
 			GLFWMouseButtonCallbackI onPressCallback,
 			GLFWScrollCallbackI onScrollCallback,
@@ -71,7 +70,7 @@ public class MouseHandlerMixin implements MouseMinecraftCallNotifier {
 	}
 
 	@Unique private void onMouse(long window) {
-		if (window == minecraft.getWindow().handle()) {
+		if (window == minecraft.getWindow().getWindow()) {
 			minecraft.execute(() -> {
 				if (Controlify.instance().currentInputMode() != InputMode.MIXED) {
 					Controlify.instance().setInputMode(InputMode.KEYBOARD_MOUSE);
@@ -91,7 +90,7 @@ public class MouseHandlerMixin implements MouseMinecraftCallNotifier {
 					//? if >=26.3 {
 					//target = "Lcom/mojang/blaze3d/platform/InputConstants;releaseMouse(Lcom/mojang/blaze3d/platform/Window;DD)V"
 					//?} else {
-					target = "Lcom/mojang/blaze3d/platform/InputConstants;grabOrReleaseMouse(Lcom/mojang/blaze3d/platform/Window;IDD)V"
+					target = "Lcom/mojang/blaze3d/platform/InputConstants;grabOrReleaseMouse(JIDD)V"
 					//?}
 			)
 	)

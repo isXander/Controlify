@@ -28,11 +28,11 @@ public final class ControlifyActions {
 	public static final String MODDED_ACTION_NAMESPACE = "controlify_modded";
 
 
-	public static final Component MOVEMENT_CATEGORY = KeyMapping.Category.MOVEMENT.label();
-	public static final Component GAMEPLAY_CATEGORY = KeyMapping.Category.GAMEPLAY.label();
-	public static final Component INVENTORY_CATEGORY = KeyMapping.Category.INVENTORY.label();
-	public static final Component CREATIVE_CATEGORY = KeyMapping.Category.CREATIVE.label();
-	public static final Component MISC_CATEGORY = KeyMapping.Category.MISC.label();
+	public static final Component MOVEMENT_CATEGORY = Component.translatable(KeyMapping.CATEGORY_MOVEMENT);
+	public static final Component GAMEPLAY_CATEGORY = Component.translatable(KeyMapping.CATEGORY_GAMEPLAY);
+	public static final Component INVENTORY_CATEGORY = Component.translatable(KeyMapping.CATEGORY_INVENTORY);
+	public static final Component CREATIVE_CATEGORY = Component.translatable(KeyMapping.CATEGORY_CREATIVE);
+	public static final Component MISC_CATEGORY = Component.translatable(KeyMapping.CATEGORY_MISC);
 	public static final Component DEBUG_CATEGORY = Component.translatable("controlify.binding_category.debug");
 	public static final Component GUI_CATEGORY = Component.translatable("controlify.binding_category.gui");
 	public static final Component RADIAL_CATEGORY = Component.translatable("controlify.gui.radial_menu");
@@ -468,7 +468,7 @@ public final class ControlifyActions {
 						.id(id)
 						.name(Component.translatable(keyMapping.getName()))
 						.description(Component.translatable("controlify.custom_binding.vanilla_description").withStyle(ChatFormatting.GRAY))
-						.category(keyMapping.getCategory().label())
+						.category(Component.translatable(keyMapping.getCategory()))
 						.layer(BuiltinActionLayers.IN_GAME));
 				ActionProxyManagerImpl.INSTANCE.proxyKeyMapping(action, keyMapping);
 			} catch (Exception e) {

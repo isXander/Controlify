@@ -8,6 +8,7 @@ package dev.isxander.controlify.impl.contextual;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.isxander.controlify.impl.utils.codec.CExtraCodecs;
 
 import java.util.List;
 
@@ -18,7 +19,7 @@ public record RuleSet<K, R extends Rule<K>>(
 	public static <K, R extends Rule<K>> Codec<RuleSet<K, R>> createCodec(Codec<R> ruleCodec) {
 		return RecordCodecBuilder.create(instance -> instance.group(
 				Codec.BOOL.optionalFieldOf("replace", false).forGetter(RuleSet::replace),
-				ruleCodec.listOf().fieldOf("rules").forGetter(RuleSet::rules)
+				CExtraCodecs.withoutPartial(ruleCodec).listOf().fieldOf("rules").forGetter(RuleSet::rules)
 		).apply(instance, RuleSet::new));
 	}
 }

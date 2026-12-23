@@ -6,11 +6,8 @@
  */
 package dev.isxander.controlify.mixins.feature.patches.sprintfix;
 
-import com.llamalad7.mixinextras.expression.Definition;
-import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import dev.isxander.controlify.impl.Controlify;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
@@ -32,27 +29,16 @@ public class LocalPlayerMixin {
 	 * <p>
 	 * This mixin retains parity with <1.21.5, where sprinting was only allowed at >=0.8f, 1.21.5 removed this,
 	 * since it does nto affect vanilla keyboard players.
+	 * <p>
+	 * 1.21.1: vanilla already requires >=0.8f, except underwater, so that is the only case reaching this call.
+	 * Both holding sprint and double-tapping go through it.
 	 *
 	 * @param instance the receiver
 	 * @param original the original call to {@link Input#hasForwardImpulse()}
 	 * @return if the client input state satisfies sprinting
 	 */
-	@WrapOperation(method = "canStartSprinting", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/Input;hasForwardImpulse()Z"))
+	@WrapOperation(method = "hasEnoughImpulseToStartSprinting", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/Input;hasForwardImpulse()Z"))
 	private boolean requireSignificantImpulseToSprint(Input instance, Operation<Boolean> original) {
-		if (Controlify.instance().currentInputMode().isController()
-				&& !Controlify.instance().config().getSettings().globalSettings().shouldUseKeyboardMovement()) {
-			return hasSignificantForwardImpulse(instance);
-		}
-
-		return original.call(instance);
-	}
-
-	@Definition(id = "hasForwardImpulseLocal", local = @Local(type = boolean.class, name = "hasForwardImpulse"))
-	@Definition(id = "input", field = "Lnet/minecraft/client/player/LocalPlayer;input:Lnet/minecraft/client/player/Input;")
-	@Definition(id = "hasForwardImpulse", method = "Lnet/minecraft/client/player/Input;hasForwardImpulse()Z")
-	@Expression("hasForwardImpulseLocal = @(this.input.hasForwardImpulse())")
-	@WrapOperation(method = "aiStep", at = @At("MIXINEXTRAS:EXPRESSION"))
-	private boolean requireSignificantImpulseToDoubleTapSprint(Input instance, Operation<Boolean> original) {
 		if (Controlify.instance().currentInputMode().isController()
 				&& !Controlify.instance().config().getSettings().globalSettings().shouldUseKeyboardMovement()) {
 			return hasSignificantForwardImpulse(instance);

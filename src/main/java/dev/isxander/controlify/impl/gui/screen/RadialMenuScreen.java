@@ -24,9 +24,10 @@ import dev.isxander.controlify.impl.utils.CUtil;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import dev.isxander.controlify.impl.utils.animation.api.Animation;
 import dev.isxander.controlify.impl.utils.animation.api.EasingFunction;
+import dev.isxander.controlify.impl.utils.render.RenderUtils;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -37,7 +38,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 //import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
-import dev.isxander.controlify.impl.utils.render.GuiPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -166,7 +166,7 @@ public class RadialMenuScreen extends Screen {
 			if (selectedButton >= 0 && selectedButton < buttons.length) {
 				// force the invocation to happen next tick after the
 				// radial screen has closed, so the in-game action layers are in effect
-				minecraft.schedule(() -> {
+				minecraft.tell(() -> {
 					if (buttons[selectedButton].invoke()) {
 						playClickSound();
 					}
@@ -318,23 +318,28 @@ public class RadialMenuScreen extends Screen {
 
 		@Override
 		public void render(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
-			var pose = graphics.pose().pushMatrix();
-			pose.translate(x + translateX, y + translateY);
-			pose.pushMatrix();
-			pose.scale(2, 2);
-			graphics.blit(GuiPipelines.GUI_TEXTURED, TEXTURE, 0, 0, focused ? 16 : 0, 0, 16, 16, 32, 16);
-			pose.popMatrix();
+			// 1.21.1: items are drawn at a raised z, and would cover the buttons after them while they open out
+			RenderUtils.nextStratum(graphics);
 
-			pose.pushMatrix();
-			pose.translate(4, 4);
-			pose.scale(1.5f, 1.5f);
+			var pose = graphics.pose();
+			pose.pushPose();
+			pose.translate(x + translateX, y + translateY, 0);
+			pose.pushPose();
+			pose.scale(2, 2, 1);
+			RenderSystem.enableBlend();
+			graphics.blit(TEXTURE, 0, 0, focused ? 16 : 0, 0, 16, 16, 32, 16);
+			pose.popPose();
+
+			pose.pushPose();
+			pose.translate(4, 4, 0);
+			pose.scale(1.5f, 1.5f, 1.5f); // 1.21.1: uniform, as z scale affects item lighting
 			RadialIconExtractor.extract(graphics, item.icon(), 0, 0);
-			pose.popMatrix();
-			pose.popMatrix();
+			pose.popPose();
+			pose.popPose();
 
 			if (focused) {
 				int topY = height / 2 - font.lineHeight / 2 - ((name.getLineCount() - 1) * font.lineHeight);
-				name.visitLines(TextAlignment.CENTER, width / 2, topY, font.lineHeight, graphics.textRenderer());
+				name.renderCentered(graphics, width / 2, topY, font.lineHeight, -1);
 			}
 		}
 

@@ -6,7 +6,7 @@
  */
 package dev.isxander.controlify.mixins.feature.virtualmouse.snapping;
 
-import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.components.StateSwitchingButton;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookPage;
 import net.minecraft.client.gui.screens.recipebook.RecipeButton;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,8 +20,8 @@ public interface RecipeBookPageAccessor {
 	List<RecipeButton> controlify$getButtons();
 
 	@Accessor("forwardButton")
-	ImageButton controlify$getForwardButton();
+	StateSwitchingButton controlify$getForwardButton();
 
 	@Accessor("backButton")
-	ImageButton controlify$getBackButton();
+	StateSwitchingButton controlify$getBackButton();
 }

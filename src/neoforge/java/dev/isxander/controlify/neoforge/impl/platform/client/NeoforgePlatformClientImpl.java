@@ -18,10 +18,7 @@ import dev.isxander.controlify.impl.platform.client.resource.ControlifyReloadLis
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.core.Holder;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -31,6 +28,8 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.neoforge.client.event.*;
@@ -78,15 +77,18 @@ public class NeoforgePlatformClientImpl implements PlatformClientUtilImpl {
 
 	@Override
 	public void registerClientTagsUpdated(LifecycleEvent event) {
-		NeoForge.EVENT_BUS.<TagsUpdatedEvent.ClientPacketReceived>addListener(e -> {
-			event.onLifecycle(Minecraft.getInstance());
+		NeoForge.EVENT_BUS.<TagsUpdatedEvent>addListener(e -> {
+			// 1.21.1: there is no client-only event, and this one also fires for the integrated server
+			if (e.getUpdateCause() == TagsUpdatedEvent.UpdateCause.CLIENT_PACKET_RECEIVED) {
+				event.onLifecycle(Minecraft.getInstance());
+			}
 		});
 	}
 
 	@Override
 	public void registerAssetReloadListener(ControlifyReloadListener reloadListener) {
-		getModEventBus().<AddClientReloadListenersEvent>addListener(e -> {
-			e.addListener(reloadListener.getReloadId(), reloadListener);
+		getModEventBus().<RegisterClientReloadListenersEvent>addListener(e -> {
+			e.registerReloadListener(reloadListener);
 		});
 	}
 
@@ -159,19 +161,14 @@ public class NeoforgePlatformClientImpl implements PlatformClientUtilImpl {
 	}
 
 	@Override
-	public @Nullable ScreenRectangle peekScissorStack(GuiGraphics graphics) {
-		return graphics.peekScissorStack();
-	}
-
-	@Override
-	public void submitGuiElement(GuiGraphics graphics, GuiElementRenderState guiElement) {
-		graphics.submitGuiElementRenderState(guiElement);
-	}
-
-	@Override
 	public <T> boolean isInWithLocalFallback(TagKey<T> tagKey, Holder<T> holder) {
 		// NeoForge has no ClientTags api
 		return holder.is(tagKey);
+	}
+
+	@Override
+	public boolean canUseElytra(Player player) {
+		return player.getItemBySlot(EquipmentSlot.CHEST).canElytraFly(player);
 	}
 
 	private IEventBus getModEventBus() {

@@ -8,12 +8,13 @@ package dev.isxander.controlify.impl.contextual;
 
 import dev.isxander.controlify.api.contextual.*;
 import dev.isxander.controlify.mixins.feature.guide.ingame.EntityAccessor;
-import dev.isxander.controlify.mixins.feature.guide.ingame.PlayerAccessor;
+import dev.isxander.controlify.impl.platform.client.PlatformClientUtil;
 import dev.isxander.controlify.impl.utils.CUtil;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
@@ -41,7 +42,6 @@ public final class ContextualStateContributors {
 
 	private static final ResourceLocation SLOT_HOVERING_SLOT = CUtil.rl("hovering_slot");
 	private static final ResourceLocation SLOT_HOLDING_ITEM = CUtil.rl("holding_item");
-	private static final ResourceLocation SLOT_BUNDLE_SELECTED = CUtil.rl("bundle_selected");
 
 	public static final ContextualStateContributor<Context> COMMON = (context, sink) -> {
 		sink.contributeFact(
@@ -84,8 +84,9 @@ public final class ContextualStateContributors {
 
 		sink.contributeItem(SLOT_MAIN_HAND, context.player().getMainHandItem());
 		sink.contributeItem(SLOT_OFF_HAND, context.player().getOffhandItem());
-		sink.contributeItem(SLOT_ACTIVE_ITEM, context.player().getActiveItem());
-		contributeUseAnimation(sink, context.player().getActiveItem());
+		ItemStack activeItem = getActiveItem(context.player());
+		sink.contributeItem(SLOT_ACTIVE_ITEM, activeItem);
+		contributeUseAnimation(sink, activeItem);
 		sink.contributeFact(
 				FACT_MAIN_HAND_IS_BLOCK_ITEM,
 				context.player().getMainHandItem().getItem() instanceof BlockItem
@@ -100,7 +101,11 @@ public final class ContextualStateContributors {
 
 		sink.contributeFact(
 				CUtil.rl("can_elytra_fly"),
-				((PlayerAccessor) context.player()).controlify$callCanGlide()
+				// 1.21.1: no canGlide, and tryToStartFallFlying would start gliding
+				PlatformClientUtil.canUseElytra(context.player())
+						&& !context.player().getAbilities().flying
+						&& !context.player().isPassenger()
+						&& !context.player().hasEffect(MobEffects.LEVITATION)
 						&& !context.player().onClimbable()
 						&& !context.player().onGround()
 						&& !context.player().isInLiquid()
@@ -146,11 +151,6 @@ public final class ContextualStateContributors {
 					CUtil.rl("can_pickup_slot"),
 					hoveredSlot.mayPickup(context.player())
 			);
-
-			sink.contributeItem(
-					SLOT_BUNDLE_SELECTED,
-					BundleItem.getSelectedItem(hoveredSlot.getItem())
-			);
 		}
 
 		sink.contributeItem(
@@ -172,11 +172,21 @@ public final class ContextualStateContributors {
 
 	public static void contributeUseAnimation(ContextualStateSink sink, UseAnim current) {
 		for (UseAnim animation : UseAnim.values()) {
+			// 1.21.1: SPEAR is the trident's animation, while main's spear animation doesn't exist
+			String name = animation == UseAnim.SPEAR ? "trident" : animation.name().toLowerCase(Locale.ROOT);
 			sink.contributeFact(
-					CUtil.rl("use_animation/" + animation.name().toLowerCase(Locale.ROOT)),
+					CUtil.rl("use_animation/" + name),
 					animation == current
 			);
 		}
+	}
+
+	/// The item being used, or else the one in the main hand.
+	private static ItemStack getActiveItem(Player player) {
+		if (player.isSpectator()) {
+			return ItemStack.EMPTY;
+		}
+		return player.isUsingItem() ? player.getUseItem() : player.getMainHandItem();
 	}
 
 	private ContextualStateContributors() {

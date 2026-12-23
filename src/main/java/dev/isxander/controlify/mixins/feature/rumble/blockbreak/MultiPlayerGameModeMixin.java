@@ -30,25 +30,28 @@ public class MultiPlayerGameModeMixin {
 	@Unique private Block controlify$rumbleBlock;
 
 	@Inject(
-			method = "lambda$startDestroyBlock$1",
-			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;destroyBlockProgress(ILnet/minecraft/core/BlockPos;I)V")
+			// 1.21.1: Fabric keeps the intermediary name even in dev, NeoForge has javac's; exactly one must match
+			method = {"method_41930", "lambda$startDestroyBlock$1"},
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;destroyBlockProgress(ILnet/minecraft/core/BlockPos;I)V"),
+			require = 1, allow = 1
 	)
 	private void onStartBreakingBlock(
 		CallbackInfoReturnable<Packet<?>> cir,
-		@Local(argsOnly = true, name = "state") BlockState state,
-		@Local(argsOnly = true, name = "pos") BlockPos pos
+		@Local(argsOnly = true) BlockState state,
+		@Local(argsOnly = true) BlockPos pos
 	) {
 		startRumble(state, pos);
 	}
 
 	@Inject(
-			method = "lambda$startDestroyBlock$1",
-			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;destroyBlock(Lnet/minecraft/core/BlockPos;)Z")
+			method = {"method_41930", "lambda$startDestroyBlock$1"},
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;destroyBlock(Lnet/minecraft/core/BlockPos;)Z"),
+			require = 1, allow = 1
 	)
 	private void onInstabreakBlockSurvival(
 		CallbackInfoReturnable<Packet<?>> cir,
-		@Local(argsOnly = true, name = "state") BlockState state,
-		@Local(argsOnly = true, name = "pos") BlockPos pos
+		@Local(argsOnly = true) BlockState state,
+		@Local(argsOnly = true) BlockPos pos
 	) {
 		startRumble(state, pos);
 		// won't stop until 1 tick
@@ -84,7 +87,7 @@ public class MultiPlayerGameModeMixin {
 	}
 
 	@ModifyExpressionValue(method = "continueDestroyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;isAir()Z"))
-	private boolean onContinueBreakingBlock(boolean isAir, @Local(argsOnly = true, name = "pos") BlockPos pos, @Local(name = "state") BlockState state) {
+	private boolean onContinueBreakingBlock(boolean isAir, @Local(argsOnly = true) BlockPos pos, @Local BlockState state) {
 		if (isAir) {
 			stopRumble();
 		} else {

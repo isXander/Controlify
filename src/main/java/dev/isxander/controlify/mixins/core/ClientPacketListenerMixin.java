@@ -34,11 +34,11 @@ public class ClientPacketListenerMixin {
 		ControllerPlayerMovement.updatePlayerInput(Minecraft.getInstance().player);
 	}
 
-	@Definition(id = "newPlayer", local = @Local(type = LocalPlayer.class, name = "newPlayer"))
+	@Definition(id = "newPlayer", local = @Local(type = LocalPlayer.class, ordinal = 1))
 	@Definition(id = "input", field = "Lnet/minecraft/client/player/LocalPlayer;input:Lnet/minecraft/client/player/Input;")
 	@Expression("newPlayer.input = ?")
 	@Inject(method = "handleRespawn", at = @At(value = "MIXINEXTRAS:EXPRESSION", shift = At.Shift.AFTER))
-	private void overrideRespawnInput(ClientboundRespawnPacket packet, CallbackInfo ci, @Local(name = "newPlayer") LocalPlayer newPlayer) {
+	private void overrideRespawnInput(ClientboundRespawnPacket packet, CallbackInfo ci, @Local(ordinal = 1) LocalPlayer newPlayer) {
 		ControllerPlayerMovement.updatePlayerInput(newPlayer);
 	}
 }

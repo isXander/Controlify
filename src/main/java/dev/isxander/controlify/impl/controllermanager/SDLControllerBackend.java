@@ -157,12 +157,12 @@ public class SDLControllerBackend extends ControllerBackend {
 		this.controllerEventBus.emit(event);
 
 		switch (event) {
-			case SDLControllerEvent.JoyDevice(SdlJoystickId which, var unused, SDLControllerEvent.DeviceEvent.Type eventType)
+			case SDLControllerEvent.JoyDevice(SdlJoystickId which, long timeNanos, SDLControllerEvent.DeviceEvent.Type eventType)
 					when eventType == SDLControllerEvent.DeviceEvent.Type.ADDED -> {
 				this.tryCreateAndAddController(which, true);
 			}
 
-			case SDLControllerEvent.JoyDevice(SdlJoystickId which, var unused2, SDLControllerEvent.DeviceEvent.Type type)
+			case SDLControllerEvent.JoyDevice(SdlJoystickId which, long timeNanos, SDLControllerEvent.DeviceEvent.Type type)
 					when type == SDLControllerEvent.DeviceEvent.Type.REMOVED -> {
 				this.controllerManager.getControllerByUcid(new SDLUniqueControllerID(which))
 						.ifPresent(controller -> this.controllerManager.removeController(controller.info().ucid()));

@@ -1,5 +1,9 @@
 @file:Suppress("UnstableApiUsage")
 
+import net.fabricmc.loom.task.RemapJarTask
+import net.fabricmc.loom.task.prod.ClientProductionRunTask
+import java.time.Duration
+
 plugins {
     id("controlify-common")
 
@@ -27,6 +31,11 @@ val neoforgeModDependency = configurations.dependencyScope("neoforgeModDependenc
 configurations.neoforgeCompileOnly { extendsFrom(neoforgeModDependency) }
 configurations.neoforgeLocalRuntime { extendsFrom(neoforgeModDependency) }
 
+// 1.21.1: common mixins must compile against NeoForge's older Mixin, whose annotations differ from Fabric Loader's
+configurations.compileClasspath {
+	resolutionStrategy.force("net.fabricmc:sponge-mixin:0.16.4+mixin.0.8.7")
+}
+
 val fabricApiBom = dependencies.platform("net.fabricmc.fabric-api:fabric-api-bom:${property("dep.fapi")}")
 
 dependencies {
@@ -44,6 +53,7 @@ dependencies {
 	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-networking-api-v1")
 	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-command-api-v2")
 	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-lifecycle-events-v1")
+	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-entity-events-v1")
 	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-screen-api-v1")
 	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-rendering-v1")
 	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-item-group-api-v1")
@@ -86,7 +96,10 @@ dependencies {
 			exclude(group = "net.fabricmc.fabric-api")
 		}
         fabricModDependency("net.caffeinemc:sodium-fabric:$it")
-        neoforgeModDependency("net.caffeinemc:sodium-neoforge:$it")
+        // 1.21.1: its POM lists Forgified Fabric API modules, which the jar already embeds
+        neoforgeModDependency("net.caffeinemc:sodium-neoforge:$it") {
+			exclude(group = "org.sinytra.forgified-fabric-api")
+		}
 		neoforgeModDependency("net.caffeinemc:sodium-neoforge-mod:$it")
     }
 
@@ -215,7 +228,6 @@ tasks.withType<Jar>().configureEach {
 // incremental compilation and anonymous class constructor parameter LVT
 tasks.withType<JavaCompile>().configureEach {
 	options.compilerArgs.add("-parameters")
-	options.compilerArgs.addAll(listOf("-Xmaxerrs", "5000"))
 }
 
 /// Natives in the jar
@@ -282,6 +294,28 @@ if (includeNatives) {
     }
 }
 
+/// Screen names
+
+// `<intermediary>=<mojang>` for every vanilla screen, so ScreenClassNames can save names that main can read
+val generateScreenNames = tasks.register<Sync>("generateScreenNames") {
+	group = "controlify/internal"
+
+	// tiny v2: `c <official> <intermediary> <named>`, separated by tabs
+	from(provider { loom.mappingsFile })
+	into(layout.buildDirectory.dir("generated-resources/screen-names"))
+	rename { "controlify-screen-names.properties" }
+	val screenClass = Regex("""c\t[^\t]+\t([^\t]+)\t([^\t]+Screen(?:\$[^\t]+)?)""")
+	filter { line ->
+		screenClass.matchEntire(line)?.destructured?.let { (intermediary, mojang) ->
+			"$intermediary=$mojang".replace('/', '.')
+		}
+	}
+}
+
+sourceSets.main {
+	resources.srcDir(generateScreenNames.map { it.destinationDir })
+}
+
 /// Testing
 
 // Fabric's client gametest API does not exist for 1.21.1, so there is no gametest source set.
@@ -298,6 +332,52 @@ configurations.named("testRuntimeClasspath") {
 
 dependencies {
 	testImplementation(libs.fabric.loader.junit)
+}
+
+/// Launch test
+///
+/// A mod that plays through the real game and exits with 0 if nothing failed, in place of main's client gametests,
+/// as Fabric's API for those doesn't exist for 1.21.1.
+/// It is never part of the released jars. It uses no loader API, so one source set serves both loaders.
+
+val launchtest = sourceSets.create("launchtest") {
+	compileClasspath += sourceSets.main.get().output
+	runtimeClasspath += sourceSets.fabric.get().output
+}
+configurations.named(launchtest.compileClasspathConfigurationName) {
+	extendsFrom(configurations.compileClasspath.get())
+}
+configurations.named(launchtest.runtimeClasspathConfigurationName) {
+	extendsFrom(configurations.named("fabricRuntimeClasspath").get())
+}
+tasks.check { dependsOn(launchtest.classesTaskName) }
+
+// also fails for an optional injector that matches nothing
+val strictMixins = "mixin.debug.countInjections"
+
+val launchtestJar = tasks.register<Jar>("launchtestJar") {
+	from(launchtest.output)
+	archiveClassifier = "launchtest-neoforge"
+	destinationDirectory = layout.buildDirectory.dir("devlibs")
+}
+val remapLaunchtestJar = tasks.register<RemapJarTask>("remapLaunchtestJar") {
+	inputFile = launchtestJar.flatMap { it.archiveFile }
+	classpath.setFrom(launchtest.compileClasspath)
+	archiveClassifier = "launchtest-fabric"
+	destinationDirectory = layout.buildDirectory.dir("devlibs")
+}
+
+dependencies {
+	productionRuntimeMods("net.fabricmc.fabric-api:fabric-api:${property("dep.fapi")}")
+	productionRuntimeMods("dev.isxander:yet-another-config-lib:${property("dep.yacl")}")
+}
+
+// runs the released jar, in intermediary
+val prodFabricLaunchTest = tasks.register<ClientProductionRunTask>("prodFabricLaunchTest") {
+	group = "verification"
+	mods.setFrom(tasks.named("remapFabricJar"), remapLaunchtestJar, configurations.productionRuntimeMods)
+	runDir = layout.buildDirectory.dir("launchtest/prodFabric")
+	jvmArgs.add("-D$strictMixins=true")
 }
 
 /// Example addon
@@ -341,19 +421,77 @@ loom.runConfigs {
 		client()
 		sourceSet = example.name
 	}
+
+	register("fabricLaunchTest") {
+		client()
+		sourceSet = launchtest.name
+		property(strictMixins, "true")
+		runDirectory = layout.buildDirectory.dir("launchtest/fabric")
+	}
 }
 
 // NeoForge
 runs {
 	configureEach {
 		workingDirectory = layout.projectDirectory.dir("run")
+
+		// 1.21.1: FML ignores libraries on the classpath unless the run lists them
+		dependencies {
+			runtime(libs.sdl.java.api)
+			runtime(libs.sdl.java.backend.jna)
+			runtime(libs.steamworks.api)
+			runtime(libs.steamworks.jna)
+		}
 	}
 
 	ifPresent("dep.neoforge") {
 		register("neoforgeClient") {
 			runType("client")
 		}
+		register("neoforgeLaunchTest") {
+			runType("client")
+			systemProperty(strictMixins, "true")
+			workingDirectory = layout.buildDirectory.dir("launchtest/neoforge")
+		}
 	}
+}
+
+// NeoGradle adds main's classpath, which is Loom's. FML warns about its Fabric jars on a screen that needs a click.
+tasks.withType<JavaExec>().named { it.startsWith("runNeoforge") }.configureEach {
+	val neoforgeClasspath = sourceSets.neoforge.get().runtimeClasspath + sourceSets.main.get().output
+	// NeoGradle would replace it if set any earlier
+	doFirst { (this as JavaExec).classpath = neoforgeClasspath }
+}
+
+// every launch test starts with a fresh game directory
+listOf(
+	"runFabricLaunchTest" to "fabric",
+	"prodFabricLaunchTest" to "prodFabric",
+).forEach { (taskName, directory) ->
+	val gameDirectory = layout.buildDirectory.dir("launchtest/$directory")
+	tasks.named { it == taskName }.configureEach {
+		doFirst {
+			gameDirectory.get().asFile.deleteRecursively()
+			gameDirectory.get().asFile.mkdirs()
+		}
+		// the test has its own timeout, but only from when mixins load
+		timeout = Duration.ofMinutes(10)
+	}
+}
+
+val prepareNeoforgeLaunchTest = tasks.register<Sync>("prepareNeoforgeLaunchTest") {
+	into(layout.buildDirectory.dir("launchtest/neoforge"))
+	// a jar, because as a source set of the run it would bring its Fabric classpath with it
+	from(launchtestJar) { into("mods") }
+	// NeoForge's early window opens a dialog and waits for it if there is no monitor
+	from(resources.text.fromString("earlyWindowControl = false\n")) {
+		into("config")
+		rename { "fml.toml" }
+	}
+}
+tasks.named { it == "runNeoforgeLaunchTest" }.configureEach {
+	dependsOn(prepareNeoforgeLaunchTest)
+	timeout = Duration.ofMinutes(10)
 }
 
 /// Publishing
@@ -370,7 +508,8 @@ publishMods {
         modrinth("modrinth$loaderName") {
             file = jar
             modLoaders.add(loader)
-            displayName = "Controlify $version for $loaderName"
+            version = "$modVersion+mc$minecraftVersion-$loader"
+            displayName = "Controlify $modVersion+mc$minecraftVersion for $loaderName"
 
             accessToken = providers.environmentVariable("MODRINTH_TOKEN")
             projectId = providers.gradleProperty("modrinth.id")
@@ -388,7 +527,8 @@ publishMods {
         curseforge("curseforge$loaderName") {
             file = jar
             modLoaders.add(loader)
-            displayName = "Controlify $version for $loaderName"
+            version = "$modVersion+mc$minecraftVersion-$loader"
+            displayName = "Controlify $modVersion+mc$minecraftVersion for $loaderName"
 
             accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
             projectId = providers.gradleProperty("curseforge.id")

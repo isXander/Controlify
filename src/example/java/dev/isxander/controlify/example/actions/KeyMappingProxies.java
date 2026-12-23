@@ -12,6 +12,7 @@ import dev.isxander.controlify.api.action.ActionSpec;
 import dev.isxander.controlify.api.action.BuiltinActionLayers;
 import dev.isxander.controlify.example.ExampleKeyMappings;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.network.chat.Component;
 
 import static dev.isxander.controlify.example.ExampleMod.id;
 
@@ -23,7 +24,7 @@ public final class KeyMappingProxies {
 		ActionEvents.REGISTER_ACTIONS.subscribeForever(registry -> {
 			ZOOM = registry.register(ActionSpec.builder()
 					.id(id("zoom"))
-					.category(KeyMapping.Category.MISC.label())
+					.category(Component.translatable(KeyMapping.CATEGORY_MISC))
 					.layer(BuiltinActionLayers.IN_GAME)
 					.build());
 		});

@@ -14,7 +14,9 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import dev.isxander.controlify.impl.platform.client.resource.SimpleControlifyReloadListener;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.client.multiplayer.CacheSlot;
+import dev.isxander.controlify.impl.utils.CacheSlot;
+import dev.isxander.controlify.impl.utils.PlaceholderLookupProvider;
+import dev.isxander.controlify.impl.utils.RegistryContextSwapper;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientRegistryLayer;
 import net.minecraft.core.HolderLookup;
@@ -23,8 +25,6 @@ import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.PlaceholderLookupProvider;
-import net.minecraft.util.RegistryContextSwapper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -103,7 +103,15 @@ public class RuleSetManager<K, R extends Rule<K>> implements SimpleControlifyRel
 			try (var reader = ruleSetResource.openAsReader()) {
 				JsonElement json = JsonParser.parseReader(reader);
 				DataResult<RuleSet<K, R>> ruleSetResult = this.ruleSetCodec.parse(ops, json);
-				RuleSet<K, R> ruleSet = ruleSetResult.getOrThrow();
+				// 1.21.1: only the invalid rules are skipped, since a pack made for main may use something unreadable here
+				RuleSet<K, R> ruleSet = ruleSetResult.getPartialOrThrow();
+				ruleSetResult.error().ifPresent(error -> CUtil.LOGGER.error(
+						"Skipping invalid contextual {} rules for domain '{}' from pack '{}': {}",
+						this.directory,
+						domainId,
+						ruleSetResource.sourcePackId(),
+						error.message()
+				));
 
 				rules.addAll(ruleSet.rules());
 

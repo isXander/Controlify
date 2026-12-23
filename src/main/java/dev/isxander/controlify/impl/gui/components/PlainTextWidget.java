@@ -33,8 +33,7 @@ public class PlainTextWidget extends AbstractWidget {
 
 	@Override
 	protected void renderWidget(GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
-		graphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.TOOLTIP_AND_CURSOR)
-				.accept(getX(), getY() + 1, getMessage());
+		graphics.drawString(Minecraft.getInstance().font, getMessage(), getX(), getY() + 1, -1);
 	}
 
 	@Override

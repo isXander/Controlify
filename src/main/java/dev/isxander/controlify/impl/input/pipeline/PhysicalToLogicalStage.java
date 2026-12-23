@@ -117,7 +117,7 @@ public class PhysicalToLogicalStage implements EventStage<PhysicalSignal, Logica
 			case PhysicalInputSignal.AxisMoved(long timeNanos, ResourceLocation input, float value) ->
 					this.onAxis(timeNanos, input, value, downstream);
 			// touch sensors are device state, not bindable inputs
-			case PhysicalInputSignal.CapSenseChanged unused -> {}
+			case PhysicalInputSignal.CapSenseChanged capSense -> {}
 		}
 	}
 

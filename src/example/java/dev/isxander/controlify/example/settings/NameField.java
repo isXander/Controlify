@@ -12,9 +12,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.StringUtil;
 
 /// A custom text field, not a vanilla `EditBox`, so Controlify can't open its on-screen keyboard for it by itself.
 public class NameField extends AbstractWidget {
@@ -37,17 +36,17 @@ public class NameField extends AbstractWidget {
 	}
 
 	@Override
-	public boolean charTyped(CharacterEvent event) {
-		if (!event.isAllowedChatCharacter()) {
+	public boolean charTyped(char codePoint, int modifiers) {
+		if (!StringUtil.isAllowedChatCharacter(codePoint)) {
 			return false;
 		}
-		this.insert(event.codepointAsString());
+		this.insert(String.valueOf(codePoint));
 		return true;
 	}
 
 	@Override
-	public boolean keyPressed(KeyEvent event) {
-		if (event.key() == InputConstants.KEY_BACKSPACE) {
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		if (keyCode == InputConstants.KEY_BACKSPACE) {
 			this.deleteLast();
 			return true;
 		}

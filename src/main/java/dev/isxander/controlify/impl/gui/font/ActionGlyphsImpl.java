@@ -7,7 +7,6 @@
 package dev.isxander.controlify.impl.gui.font;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.ResourceLocation;
 
 /// Common-side component encoding shared by the API factories and client mixins.
@@ -20,7 +19,7 @@ public final class ActionGlyphsImpl {
 	}
 
 	public static Component action(ResourceLocation action) {
-		return Component.keybind(action.toString()).withStyle(style -> style.withFont(new FontDescription.Resource(WRAPPER_FONT)));
+		return Component.keybind(action.toString()).withStyle(style -> style.withFont(WRAPPER_FONT));
 	}
 
 	public static Component actionWithFallback(ResourceLocation action, Component fallback) {

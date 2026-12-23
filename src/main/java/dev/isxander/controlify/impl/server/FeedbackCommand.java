@@ -136,7 +136,7 @@ public final class FeedbackCommand {
 				//? if >=26.4 {
 				//.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				//?} else {
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				//?}
 				.then(Commands.literal("play").then(effect));
 	}

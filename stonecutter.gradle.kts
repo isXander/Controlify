@@ -10,7 +10,9 @@ plugins {
 
 stonecutter active file("versions/current")
 
-version = providers.gradleProperty("mod.version").get()
+val modVersion = providers.gradleProperty("mod.version")
+	.zip(providers.gradleProperty("mod.version-suffix"), String::plus)
+version = modVersion.get()
 
 repositories {
 	mavenCentral()
@@ -51,7 +53,6 @@ val printVersion = tasks.register("printVersion") {
 	}
 }
 
-val modVersion = providers.gradleProperty("mod.version")
 val publishTargets = stonecutter.versions.joinToString(separator = "\n") { "- ${it.project}" }
 val changelogContents = providers.fileContents(layout.projectDirectory.file("CHANGELOG.md"))
 	.asText

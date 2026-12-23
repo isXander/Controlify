@@ -7,20 +7,19 @@
 package dev.isxander.controlify.impl.utils.render.elements;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.isxander.controlify.impl.utils.render.BaseRenderState;
-import dev.isxander.controlify.impl.utils.render.CGuiElementRenderState;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
 import org.jspecify.annotations.NonNull;
 
 public record CircleElementRenderState(
-		BaseRenderState baseState,
+		Matrix4f pose,
 		float originX, float originY,
 		float radius, float thickness,
 		int color,
 		int segments
-) implements CGuiElementRenderState {
-	@Override
+) {
 	public void buildVertices(@NonNull VertexConsumer vertexConsumer) {
 		float innerRadius = radius - thickness;
 		for (int i = 0; i < segments; i++) {
@@ -38,11 +37,17 @@ public record CircleElementRenderState(
 			float xo2 = originX + Mth.sin(nextAngle) * radius;
 			float yo2 = originY + Mth.cos(nextAngle) * radius;
 
-			vertexConsumer.addVertexWith2DPose(baseState().pose(), xi1, yi1).setColor(color);
-			vertexConsumer.addVertexWith2DPose(baseState().pose(), xo1, yo1).setColor(color);
-			vertexConsumer.addVertexWith2DPose(baseState().pose(), xo2, yo2).setColor(color);
-			vertexConsumer.addVertexWith2DPose(baseState().pose(), xi2, yi2).setColor(color);
+			vertexConsumer.addVertex(pose, xi1, yi1, 0).setColor(color);
+			vertexConsumer.addVertex(pose, xo1, yo1, 0).setColor(color);
+			vertexConsumer.addVertex(pose, xo2, yo2, 0).setColor(color);
+			vertexConsumer.addVertex(pose, xi2, yi2, 0).setColor(color);
 		}
+	}
+
+	public void submit(GuiGraphics graphics) {
+		this.buildVertices(graphics.bufferSource().getBuffer(RenderType.gui()));
+		// 1.21.1: scissor applies at flush time, so flush before the caller can change it
+		graphics.flush();
 	}
 
 	public static CircleElementRenderState outline(
@@ -51,13 +56,8 @@ public record CircleElementRenderState(
 			float radius, float thickness,
 			int color
 	) {
-		int minX = Mth.floor(originX - radius);
-		int minY = Mth.floor(originY - radius);
-		int maxX = Mth.ceil(originX + radius);
-		int maxY = Mth.ceil(originY + radius);
-
 		return new CircleElementRenderState(
-				BaseRenderState.create(graphics, null, minX, minY, maxX, maxY),
+				new Matrix4f(graphics.pose().last().pose()),
 				originX, originY,
 				radius, thickness,
 				color, segmentsForRadius(radius)

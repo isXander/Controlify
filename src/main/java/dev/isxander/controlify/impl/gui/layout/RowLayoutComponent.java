@@ -38,7 +38,7 @@ public class RowLayoutComponent<T extends RenderComponent> extends AbstractLayou
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, int x, int y, float deltaTime) {
+	public void extractRenderState(GuiGraphics graphics, int x, int y, float deltaTime) {
 		int height = getMaxChildHeight();
 
 		if (height == -1)
@@ -49,7 +49,7 @@ public class RowLayoutComponent<T extends RenderComponent> extends AbstractLayou
 			if (!element.isVisible())
 				continue;
 
-			element.render(
+			element.extractRenderState(
 					graphics,
 					x + rowPaddingLeft + xOffset,
 					y + rowPaddingTop + elementPosition.positionFunction.apply(height, element.size().y()),

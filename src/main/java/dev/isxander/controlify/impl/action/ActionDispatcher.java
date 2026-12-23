@@ -57,9 +57,9 @@ public class ActionDispatcher implements EventSink<LogicalSignal> {
 			throw new IllegalArgumentException("This action has already been added");
 		}
 		for (var contextId : action.spec().layers()) {
-			var byInputMap = this.bindings.computeIfAbsent(contextId, unused -> new HashMap<>());
+			var byInputMap = this.bindings.computeIfAbsent(contextId, id -> new HashMap<>());
 			for (LogicalInput input : action.boundInputs()) {
-				byInputMap.computeIfAbsent(input, unused2 -> new TreeSet<>()).add(action);
+				byInputMap.computeIfAbsent(input, key -> new TreeSet<>()).add(action);
 			}
 		}
 		this.dispatchDirty = true;
@@ -135,8 +135,8 @@ public class ActionDispatcher implements EventSink<LogicalSignal> {
 			case LogicalSignal.AxisMoved axis -> this.processAxis(axis);
 			case LogicalSignal.ButtonPress press -> this.processPress(press);
 			case LogicalSignal.InputSignal gesture -> this.processGesture(gesture);
-			case LogicalSignal.SensorInterval unused3 -> {} // ignore sensor data
-			case LogicalSignal.MotionInterval unused4 -> {} // ignore motion data
+			case LogicalSignal.SensorInterval sensor -> {} // ignore sensor data
+			case LogicalSignal.MotionInterval motion -> {} // ignore motion data
 		}
 	}
 
@@ -306,7 +306,7 @@ public class ActionDispatcher implements EventSink<LogicalSignal> {
 			Map<LogicalInput, Set<ActionImpl>> byInput = bindings.getOrDefault(context.id(), Map.of());
 			byInput.forEach((input, actions) -> {
 				if (!actions.isEmpty() && !consumed.contains(input)) {
-					dispatch.computeIfAbsent(input, unused5 -> new TreeSet<>()).addAll(actions);
+					dispatch.computeIfAbsent(input, key -> new TreeSet<>()).addAll(actions);
 				}
 			});
 

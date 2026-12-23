@@ -37,16 +37,16 @@ public class FAPIApiCreativeTabHelper implements CreativeTabHelper {
 
 	@Override
 	public List<CreativeModeTab> getTabsForPage(int page) {
-		return screen.getTabsOnPage(page);
+		return screen.getItemGroupsOnPage(page);
 	}
 
 	@Override
 	public CreativeModeTab getSelectedTab() {
-		return screen.getSelectedTab();
+		return screen.getSelectedItemGroup();
 	}
 
 	@Override
 	public void setSelectedTab(CreativeModeTab tab) {
-		screen.setSelectedTab(tab);
+		screen.setSelectedItemGroup(tab);
 	}
 }

@@ -7,14 +7,12 @@
 package dev.isxander.controlify.impl.driver.dualsense;
 
 import dev.isxander.controlify.api.controller.dualsense.MicLightMode;
+import dev.isxander.controlify.impl.driver.MemoryLayout;
+import dev.isxander.controlify.impl.driver.MemoryLayout.ValueLayout;
 import org.intellij.lang.annotations.MagicConstant;
 
-import java.lang.foreign.MemoryLayout;
-import java.lang.foreign.MemorySegment;
-import java.lang.foreign.ValueLayout;
+import java.nio.ByteBuffer;
 import java.util.Objects;
-
-import static java.lang.foreign.MemoryLayout.PathElement.groupElement;
 
 public final class DualsenseEffectsState {
 	public static final MemoryLayout LAYOUT = MemoryLayout.structLayout(
@@ -54,67 +52,67 @@ public final class DualsenseEffectsState {
 
 	public static final int SIZE = Math.toIntExact(LAYOUT.byteSize());
 
-	private static final long ENABLE_BITS_1_OFFSET =
+	private static final int ENABLE_BITS_1_OFFSET =
 		offsetOf("ucEnableBits1");
 
-	private static final long ENABLE_BITS_2_OFFSET =
+	private static final int ENABLE_BITS_2_OFFSET =
 		offsetOf("ucEnableBits2");
 
-	private static final long RUMBLE_RIGHT_OFFSET =
+	private static final int RUMBLE_RIGHT_OFFSET =
 		offsetOf("ucRumbleRight");
 
-	private static final long RUMBLE_LEFT_OFFSET =
+	private static final int RUMBLE_LEFT_OFFSET =
 		offsetOf("ucRumbleLeft");
 
-	private static final long HEADPHONE_VOLUME_OFFSET =
+	private static final int HEADPHONE_VOLUME_OFFSET =
 		offsetOf("ucHeadphoneVolume");
 
-	private static final long SPEAKER_VOLUME_OFFSET =
+	private static final int SPEAKER_VOLUME_OFFSET =
 		offsetOf("ucSpeakerVolume");
 
-	private static final long MICROPHONE_VOLUME_OFFSET =
+	private static final int MICROPHONE_VOLUME_OFFSET =
 		offsetOf("ucMicrophoneVolume");
 
-	private static final long AUDIO_ENABLE_BITS_OFFSET =
+	private static final int AUDIO_ENABLE_BITS_OFFSET =
 		offsetOf("ucAudioEnableBits");
 
-	private static final long MIC_LIGHT_MODE_OFFSET =
+	private static final int MIC_LIGHT_MODE_OFFSET =
 		offsetOf("ucMicLightMode");
 
-	private static final long AUDIO_MUTE_BITS_OFFSET =
+	private static final int AUDIO_MUTE_BITS_OFFSET =
 		offsetOf("ucAudioMuteBits");
 
-	private static final long RIGHT_TRIGGER_EFFECT_OFFSET =
+	private static final int RIGHT_TRIGGER_EFFECT_OFFSET =
 		offsetOf("rgucRightTriggerEffect");
 
-	private static final long LEFT_TRIGGER_EFFECT_OFFSET =
+	private static final int LEFT_TRIGGER_EFFECT_OFFSET =
 		offsetOf("rgucLeftTriggerEffect");
 
-	private static final long UNKNOWN_1_OFFSET =
+	private static final int UNKNOWN_1_OFFSET =
 		offsetOf("unknown1");
 
-	private static final long ENABLE_BITS_3_OFFSET =
+	private static final int ENABLE_BITS_3_OFFSET =
 		offsetOf("ucEnableBits3");
 
-	private static final long UNKNOWN_2_OFFSET =
+	private static final int UNKNOWN_2_OFFSET =
 		offsetOf("unknown2");
 
-	private static final long LED_ANIM_OFFSET =
+	private static final int LED_ANIM_OFFSET =
 		offsetOf("ucLedAnim");
 
-	private static final long LED_BRIGHTNESS_OFFSET =
+	private static final int LED_BRIGHTNESS_OFFSET =
 		offsetOf("ucLedBrightness");
 
-	private static final long PAD_LIGHTS_OFFSET =
+	private static final int PAD_LIGHTS_OFFSET =
 		offsetOf("ucPadLights");
 
-	private static final long LED_RED_OFFSET =
+	private static final int LED_RED_OFFSET =
 		offsetOf("ucLedRed");
 
-	private static final long LED_GREEN_OFFSET =
+	private static final int LED_GREEN_OFFSET =
 		offsetOf("ucLedGreen");
 
-	private static final long LED_BLUE_OFFSET =
+	private static final int LED_BLUE_OFFSET =
 		offsetOf("ucLedBlue");
 
 	static {
@@ -169,106 +167,101 @@ public final class DualsenseEffectsState {
 	public byte ucLedGreen;
 	public byte ucLedBlue;
 
-	public void writeTo(MemorySegment destination) {
+	/// Writes the packet at the position of `destination`, which is not advanced.
+	public void writeTo(ByteBuffer destination) {
 		Objects.requireNonNull(destination, "destination");
 
-		if (destination.byteSize() < SIZE) {
+		if (destination.remaining() < SIZE) {
 			throw new IllegalArgumentException(
-				"Destination segment is "
-				+ destination.byteSize()
+				"Destination buffer has "
+				+ destination.remaining()
 				+ " bytes, but at least "
 				+ SIZE
 				+ " are required"
 			);
 		}
 
-		MemorySegment structureSegment = destination.asSlice(0, SIZE);
+		ByteBuffer structure = destination.slice(destination.position(), SIZE);
 
-		structureSegment.fill((byte) 0);
-
-		structureSegment.set(ValueLayout.JAVA_BYTE, ENABLE_BITS_1_OFFSET, ucEnableBits1);
-		structureSegment.set(ValueLayout.JAVA_BYTE, ENABLE_BITS_2_OFFSET, ucEnableBits2);
-		structureSegment.set(ValueLayout.JAVA_BYTE, RUMBLE_RIGHT_OFFSET, ucRumbleRight);
-		structureSegment.set(ValueLayout.JAVA_BYTE, RUMBLE_LEFT_OFFSET, ucRumbleLeft);
-		structureSegment.set(ValueLayout.JAVA_BYTE, HEADPHONE_VOLUME_OFFSET, ucHeadphoneVolume);
-		structureSegment.set(ValueLayout.JAVA_BYTE, SPEAKER_VOLUME_OFFSET, ucSpeakerVolume);
-		structureSegment.set(ValueLayout.JAVA_BYTE, MICROPHONE_VOLUME_OFFSET, ucMicrophoneVolume);
-		structureSegment.set(ValueLayout.JAVA_BYTE, AUDIO_ENABLE_BITS_OFFSET, ucAudioEnableBits);
-		structureSegment.set(ValueLayout.JAVA_BYTE, MIC_LIGHT_MODE_OFFSET, ucMicLightMode);
-		structureSegment.set(ValueLayout.JAVA_BYTE, AUDIO_MUTE_BITS_OFFSET, ucAudioMuteBits);
+		structure.put(ENABLE_BITS_1_OFFSET, ucEnableBits1);
+		structure.put(ENABLE_BITS_2_OFFSET, ucEnableBits2);
+		structure.put(RUMBLE_RIGHT_OFFSET, ucRumbleRight);
+		structure.put(RUMBLE_LEFT_OFFSET, ucRumbleLeft);
+		structure.put(HEADPHONE_VOLUME_OFFSET, ucHeadphoneVolume);
+		structure.put(SPEAKER_VOLUME_OFFSET, ucSpeakerVolume);
+		structure.put(MICROPHONE_VOLUME_OFFSET, ucMicrophoneVolume);
+		structure.put(AUDIO_ENABLE_BITS_OFFSET, ucAudioEnableBits);
+		structure.put(MIC_LIGHT_MODE_OFFSET, ucMicLightMode);
+		structure.put(AUDIO_MUTE_BITS_OFFSET, ucAudioMuteBits);
 		rgucRightTriggerEffect.writeTo(
-			structureSegment.asSlice(RIGHT_TRIGGER_EFFECT_OFFSET, TriggerEffect.SIZE)
+			structure.slice(RIGHT_TRIGGER_EFFECT_OFFSET, TriggerEffect.SIZE)
 		);
 		rgucLeftTriggerEffect.writeTo(
-			structureSegment.asSlice(LEFT_TRIGGER_EFFECT_OFFSET, TriggerEffect.SIZE)
+			structure.slice(LEFT_TRIGGER_EFFECT_OFFSET, TriggerEffect.SIZE)
 		);
-		structureSegment.asSlice(UNKNOWN_1_OFFSET, unknown1.length)
-			.copyFrom(MemorySegment.ofArray(unknown1));
-		structureSegment.set(ValueLayout.JAVA_BYTE, ENABLE_BITS_3_OFFSET, ucEnableBits3);
-		structureSegment.asSlice(UNKNOWN_2_OFFSET, unknown2.length)
-			.copyFrom(MemorySegment.ofArray(unknown2));
-		structureSegment.set(ValueLayout.JAVA_BYTE, LED_ANIM_OFFSET, ucLedAnim);
-		structureSegment.set(ValueLayout.JAVA_BYTE, LED_BRIGHTNESS_OFFSET, ucLedBrightness);
-		structureSegment.set(ValueLayout.JAVA_BYTE, PAD_LIGHTS_OFFSET, ucPadLights);
-		structureSegment.set(ValueLayout.JAVA_BYTE, LED_RED_OFFSET, ucLedRed);
-		structureSegment.set(ValueLayout.JAVA_BYTE, LED_GREEN_OFFSET, ucLedGreen);
-		structureSegment.set(ValueLayout.JAVA_BYTE, LED_BLUE_OFFSET, ucLedBlue);
+		structure.put(UNKNOWN_1_OFFSET, unknown1);
+		structure.put(ENABLE_BITS_3_OFFSET, ucEnableBits3);
+		structure.put(UNKNOWN_2_OFFSET, unknown2);
+		structure.put(LED_ANIM_OFFSET, ucLedAnim);
+		structure.put(LED_BRIGHTNESS_OFFSET, ucLedBrightness);
+		structure.put(PAD_LIGHTS_OFFSET, ucPadLights);
+		structure.put(LED_RED_OFFSET, ucLedRed);
+		structure.put(LED_GREEN_OFFSET, ucLedGreen);
+		structure.put(LED_BLUE_OFFSET, ucLedBlue);
 	}
 
 	/**
 	 * Decodes a DualSense effect packet into a state object.
 	 *
-	 * @param source a segment containing at least {@link #SIZE} bytes at its start
+	 * @param source a buffer with at least {@link #SIZE} bytes remaining, whose position is not advanced
 	 */
-	public static DualsenseEffectsState readFrom(MemorySegment source) {
+	public static DualsenseEffectsState readFrom(ByteBuffer source) {
 		Objects.requireNonNull(source, "source");
 
-		if (source.byteSize() < SIZE) {
+		if (source.remaining() < SIZE) {
 			throw new IllegalArgumentException(
-				"Source segment is "
-				+ source.byteSize()
+				"Source buffer has "
+				+ source.remaining()
 				+ " bytes, but at least "
 				+ SIZE
 				+ " are required"
 			);
 		}
 
-		MemorySegment structureSegment = source.asSlice(0, SIZE);
+		ByteBuffer structure = source.slice(source.position(), SIZE);
 		DualsenseEffectsState state = new DualsenseEffectsState();
 
-		state.ucEnableBits1 = structureSegment.get(ValueLayout.JAVA_BYTE, ENABLE_BITS_1_OFFSET);
-		state.ucEnableBits2 = structureSegment.get(ValueLayout.JAVA_BYTE, ENABLE_BITS_2_OFFSET);
-		state.ucRumbleRight = structureSegment.get(ValueLayout.JAVA_BYTE, RUMBLE_RIGHT_OFFSET);
-		state.ucRumbleLeft = structureSegment.get(ValueLayout.JAVA_BYTE, RUMBLE_LEFT_OFFSET);
-		state.ucHeadphoneVolume = structureSegment.get(ValueLayout.JAVA_BYTE, HEADPHONE_VOLUME_OFFSET);
-		state.ucSpeakerVolume = structureSegment.get(ValueLayout.JAVA_BYTE, SPEAKER_VOLUME_OFFSET);
-		state.ucMicrophoneVolume = structureSegment.get(ValueLayout.JAVA_BYTE, MICROPHONE_VOLUME_OFFSET);
-		state.ucAudioEnableBits = structureSegment.get(ValueLayout.JAVA_BYTE, AUDIO_ENABLE_BITS_OFFSET);
-		state.ucMicLightMode = structureSegment.get(ValueLayout.JAVA_BYTE, MIC_LIGHT_MODE_OFFSET);
-		state.ucAudioMuteBits = structureSegment.get(ValueLayout.JAVA_BYTE, AUDIO_MUTE_BITS_OFFSET);
+		state.ucEnableBits1 = structure.get(ENABLE_BITS_1_OFFSET);
+		state.ucEnableBits2 = structure.get(ENABLE_BITS_2_OFFSET);
+		state.ucRumbleRight = structure.get(RUMBLE_RIGHT_OFFSET);
+		state.ucRumbleLeft = structure.get(RUMBLE_LEFT_OFFSET);
+		state.ucHeadphoneVolume = structure.get(HEADPHONE_VOLUME_OFFSET);
+		state.ucSpeakerVolume = structure.get(SPEAKER_VOLUME_OFFSET);
+		state.ucMicrophoneVolume = structure.get(MICROPHONE_VOLUME_OFFSET);
+		state.ucAudioEnableBits = structure.get(AUDIO_ENABLE_BITS_OFFSET);
+		state.ucMicLightMode = structure.get(MIC_LIGHT_MODE_OFFSET);
+		state.ucAudioMuteBits = structure.get(AUDIO_MUTE_BITS_OFFSET);
 		state.rgucRightTriggerEffect = TriggerEffect.readFrom(
-			structureSegment.asSlice(RIGHT_TRIGGER_EFFECT_OFFSET, TriggerEffect.SIZE)
+			structure.slice(RIGHT_TRIGGER_EFFECT_OFFSET, TriggerEffect.SIZE)
 		);
 		state.rgucLeftTriggerEffect = TriggerEffect.readFrom(
-			structureSegment.asSlice(LEFT_TRIGGER_EFFECT_OFFSET, TriggerEffect.SIZE)
+			structure.slice(LEFT_TRIGGER_EFFECT_OFFSET, TriggerEffect.SIZE)
 		);
-		MemorySegment.ofArray(state.unknown1)
-			.copyFrom(structureSegment.asSlice(UNKNOWN_1_OFFSET, state.unknown1.length));
-		state.ucEnableBits3 = structureSegment.get(ValueLayout.JAVA_BYTE, ENABLE_BITS_3_OFFSET);
-		MemorySegment.ofArray(state.unknown2)
-			.copyFrom(structureSegment.asSlice(UNKNOWN_2_OFFSET, state.unknown2.length));
-		state.ucLedAnim = structureSegment.get(ValueLayout.JAVA_BYTE, LED_ANIM_OFFSET);
-		state.ucLedBrightness = structureSegment.get(ValueLayout.JAVA_BYTE, LED_BRIGHTNESS_OFFSET);
-		state.ucPadLights = structureSegment.get(ValueLayout.JAVA_BYTE, PAD_LIGHTS_OFFSET);
-		state.ucLedRed = structureSegment.get(ValueLayout.JAVA_BYTE, LED_RED_OFFSET);
-		state.ucLedGreen = structureSegment.get(ValueLayout.JAVA_BYTE, LED_GREEN_OFFSET);
-		state.ucLedBlue = structureSegment.get(ValueLayout.JAVA_BYTE, LED_BLUE_OFFSET);
+		structure.get(UNKNOWN_1_OFFSET, state.unknown1);
+		state.ucEnableBits3 = structure.get(ENABLE_BITS_3_OFFSET);
+		structure.get(UNKNOWN_2_OFFSET, state.unknown2);
+		state.ucLedAnim = structure.get(LED_ANIM_OFFSET);
+		state.ucLedBrightness = structure.get(LED_BRIGHTNESS_OFFSET);
+		state.ucPadLights = structure.get(PAD_LIGHTS_OFFSET);
+		state.ucLedRed = structure.get(LED_RED_OFFSET);
+		state.ucLedGreen = structure.get(LED_GREEN_OFFSET);
+		state.ucLedBlue = structure.get(LED_BLUE_OFFSET);
 
 		return state;
 	}
 
-	private static long offsetOf(String fieldName) {
-		return LAYOUT.byteOffset(groupElement(fieldName));
+	private static int offsetOf(String fieldName) {
+		return LAYOUT.byteOffset(fieldName);
 	}
 
 	public static final class TriggerEffect {
@@ -288,11 +281,11 @@ public final class DualsenseEffectsState {
 		public static final int SIZE =
 			Math.toIntExact(LAYOUT.byteSize());
 
-		private static final long EFFECT_TYPE_OFFSET =
-			LAYOUT.byteOffset(groupElement("effectType"));
+		private static final int EFFECT_TYPE_OFFSET =
+			LAYOUT.byteOffset("effectType");
 
-		private static final long PARAMETERS_OFFSET =
-			LAYOUT.byteOffset(groupElement("parameters"));
+		private static final int PARAMETERS_OFFSET =
+			LAYOUT.byteOffset("parameters");
 
 		public byte effectType;
 		public final byte[] parameters = new byte[PARAMETER_COUNT];
@@ -314,50 +307,43 @@ public final class DualsenseEffectsState {
 			);
 		}
 
-		public void writeTo(MemorySegment destination) {
+		public void writeTo(ByteBuffer destination) {
 			Objects.requireNonNull(destination, "destination");
 
-			if (destination.byteSize() < SIZE) {
+			if (destination.remaining() < SIZE) {
 				throw new IllegalArgumentException(
-					"Trigger effect destination is "
-					+ destination.byteSize()
+					"Trigger effect destination has "
+					+ destination.remaining()
 					+ " bytes, but at least "
 					+ SIZE
 					+ " are required"
 				);
 			}
 
-			MemorySegment triggerSegment = destination.asSlice(0, SIZE);
+			ByteBuffer trigger = destination.slice(destination.position(), SIZE);
 
-			triggerSegment.fill((byte) 0);
-
-			triggerSegment.set(ValueLayout.JAVA_BYTE, EFFECT_TYPE_OFFSET, effectType);
-			triggerSegment.asSlice(PARAMETERS_OFFSET, PARAMETER_COUNT)
-				.copyFrom(MemorySegment.ofArray(parameters));
+			trigger.put(EFFECT_TYPE_OFFSET, effectType);
+			trigger.put(PARAMETERS_OFFSET, parameters);
 		}
 
-		public static TriggerEffect readFrom(MemorySegment source) {
+		public static TriggerEffect readFrom(ByteBuffer source) {
 			Objects.requireNonNull(source, "source");
 
-			if (source.byteSize() < SIZE) {
+			if (source.remaining() < SIZE) {
 				throw new IllegalArgumentException(
-					"Trigger effect source is "
-					+ source.byteSize()
+					"Trigger effect source has "
+					+ source.remaining()
 					+ " bytes, but at least "
 					+ SIZE
 					+ " are required"
 				);
 			}
 
-			MemorySegment triggerSegment = source.asSlice(0, SIZE);
+			ByteBuffer trigger = source.slice(source.position(), SIZE);
 			byte[] parameters = new byte[PARAMETER_COUNT];
-			MemorySegment.ofArray(parameters)
-				.copyFrom(triggerSegment.asSlice(PARAMETERS_OFFSET, PARAMETER_COUNT));
+			trigger.get(PARAMETERS_OFFSET, parameters);
 
-			return new TriggerEffect(
-				triggerSegment.get(ValueLayout.JAVA_BYTE, EFFECT_TYPE_OFFSET),
-				parameters
-			);
+			return new TriggerEffect(trigger.get(EFFECT_TYPE_OFFSET), parameters);
 		}
 	}
 

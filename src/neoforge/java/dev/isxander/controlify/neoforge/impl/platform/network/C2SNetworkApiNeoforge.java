@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModLoadingContext;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
@@ -26,7 +26,7 @@ public class C2SNetworkApiNeoforge implements C2SNetworkApi {
 
 	@Override
 	public <T> void sendPacket(ResourceLocation channel, T packet) {
-		ClientPacketDistributor.sendToServer(this.createPayload(channel, packet));
+		PacketDistributor.sendToServer(this.createPayload(channel, packet));
 	}
 
 	@Override

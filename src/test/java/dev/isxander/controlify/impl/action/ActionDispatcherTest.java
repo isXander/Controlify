@@ -270,7 +270,7 @@ class ActionDispatcherTest {
 	@Test
 	void bindingsMergeIntoOneOutput() {
 		var spec = new ActionSpec(id("nav"), Component.empty(), Component.empty(), Component.empty(),
-				Set.of(BASE.id()), unused -> true);
+				Set.of(BASE.id()), controller -> true);
 		List<ActionBinding> bindings = List.of(ActionBinding.of(SOUTH), ActionBinding.of(EAST));
 		var span = new ActionImpl(spec, bindings, bindings, SpanLeafConfig.DEFAULT, this.dispatcher);
 		span.reset();
@@ -298,7 +298,7 @@ class ActionDispatcherTest {
 
 	private ActionImpl action(String name, ActionLayer context, LogicalInput input, ActivatorConfig<?> activator) {
 		var spec = new ActionSpec(id(name), Component.empty(), Component.empty(), Component.empty(),
-				Set.of(context.id()), unused2 -> true);
+				Set.of(context.id()), controller -> true);
 		var action = new ActionImpl(spec, List.of(ActionBinding.of(input)), List.of(ActionBinding.of(input)), activator, this.dispatcher);
 		action.reset();
 		this.dispatcher.addAction(action);
@@ -318,7 +318,7 @@ class ActionDispatcherTest {
 	}
 
 	private static ActionLayer context(String name, ActionLayerMode mode) {
-		return new ActionLayer(id(name), mode, unused3 -> true);
+		return new ActionLayer(id(name), mode, controller -> true);
 	}
 
 	private static ResourceLocation id(String path) {

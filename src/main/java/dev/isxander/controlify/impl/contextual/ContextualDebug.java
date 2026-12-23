@@ -10,7 +10,7 @@ import dev.isxander.controlify.impl.debug.DebugProperties;
 import dev.isxander.controlify.impl.utils.CUtil;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.ItemInstance;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import org.jetbrains.annotations.Nullable;
 
@@ -150,7 +150,7 @@ final class ContextualDebug {
 			case ContextualPredicate.Entity entity -> "entity slot " + entity.slot() + "=" + describeEntity(state.entities().get(entity.slot()))
 					+ ", predicate=" + entity.entity();
 			case ContextualPredicate.Static staticPredicate -> "static " + staticPredicate.value();
-			case ContextualPredicate.Compound unused -> throw new AssertionError();
+			case ContextualPredicate.Compound ignored -> throw new AssertionError();
 		};
 		trace.append(indent).append(detail).append(" -> ").append(result).append('\n');
 		return result;
@@ -211,7 +211,7 @@ final class ContextualDebug {
 		return result.toString();
 	}
 
-	private static String describeItem(@Nullable ItemInstance item) {
+	private static String describeItem(@Nullable ItemStack item) {
 		return item == null ? "<missing>" : item.toString();
 	}
 

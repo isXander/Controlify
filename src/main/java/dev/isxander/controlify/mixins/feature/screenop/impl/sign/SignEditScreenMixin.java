@@ -6,49 +6,40 @@
  */
 package dev.isxander.controlify.mixins.feature.screenop.impl.sign;
 
+import net.minecraft.client.gui.screens.inventory.HangingSignEditScreen;
 import net.minecraft.client.gui.screens.inventory.SignEditScreen;
 import org.spongepowered.asm.mixin.Mixin;
 
 //? if <26.4 {
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import net.minecraft.client.gui.screens.Screen;
+import dev.isxander.controlify.impl.screenop.behaviours.vanilla.SignEditingBehaviour;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //?}
 
-//? if <26.2 {
-import com.llamalad7.mixinextras.expression.Definition;
-import com.llamalad7.mixinextras.expression.Expression;
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-//?}
-
-@Mixin(SignEditScreen.class)
+@Mixin({SignEditScreen.class, HangingSignEditScreen.class})
 public class SignEditScreenMixin {
 
 	// 26.4 moves the sign above the keyboard in AbstractSignEditScreenMixin, which covers hanging signs too
 	//? if <26.4 {
-	@ModifyReturnValue(method = "getSignYOffset", at = @At("RETURN"))
-	private float modifySignY(float original) {
-		return original - calculateOverlap();
-	}
-	//?}
-
-
-	//? if <26.2 {
-	@Definition(id = "sign", method = "Lnet/minecraft/client/gui/GuiGraphics;sign(Lnet/minecraft/client/model/Model$Simple;FLnet/minecraft/world/level/block/state/properties/WoodType;IIII)V")
-	@Expression("?.sign(?, ?, ?, ?, @(66), ?, @(168))")
-	@ModifyExpressionValue(method = "extractSignBackground", at = @At("MIXINEXTRAS:EXPRESSION"))
-	private int modifySignRenderY(int original) {
-		return (int) (original - calculateOverlap());
+	@Inject(method = "offsetSign", at = @At("TAIL"))
+	private void modifySignY(GuiGraphics graphics, BlockState state, CallbackInfo ci) {
+		graphics.pose().translate(0, -calculateOverlap(), 0);
 	}
 	//?}
 
 
 	//? if <26.4 {
 	@Unique private float calculateOverlap() {
+		var keyboard = ((SignEditingBehaviour.Access) this).controlify$getKeyboard();
+		if (keyboard == null) return 0;
+
 		float original = 90f;
 
-		float keyboardStart = ((Screen) (Object) this).height / 2f;
+		float keyboardStart = keyboard.getY();
 		float signEnd = original + 90;
 		return Math.max(0, signEnd - keyboardStart);
 	}

@@ -10,13 +10,14 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    outputs:
-      docs_commit: ${{ steps.commit_changelog.outputs.commit_hash }}
 
     steps:
       - uses: actions/setup-java@v5
         with:
-          java-version: 25
+          # the mod is built with 21, the last one is the default and runs gradle
+          java-version: |
+            21
+            25
           distribution: microsoft
 
       - uses: actions/checkout@v7
@@ -55,7 +56,7 @@ jobs:
           subject-path: versions/**/build/libs/*.jar
 
       - name: Publish mod
-        run: ./gradlew publishModrinth publishCurseforge announceDiscord publishAllPublicationsToXanderMavenRepository --stacktrace --no-configuration-cache
+        run: ./gradlew publishModrinthFabric publishModrinthNeoForge publishCurseforgeFabric publishCurseforgeNeoForge announceDiscord publishAllPublicationsToXanderMavenRepository --stacktrace --no-configuration-cache
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
@@ -72,24 +73,3 @@ jobs:
 
           git tag --annotate "$VERSION" --message "Release $VERSION"
           git push origin "refs/tags/$VERSION"
-
-      - name: Write changelog to docs
-        run: ./gradlew writeChangelogToDocs
-
-      - name: Commit and push changelog
-        id: commit_changelog
-        uses: stefanzweifel/git-auto-commit-action@v7
-        with:
-          file_pattern: 'docs/content/changelog/*'
-          commit_message: "chore: add changelog"
-
-  publish-docs:
-    needs: release
-    if: needs.release.outputs.docs_commit != ''
-    permissions:
-      contents: read
-      pull-requests: write
-    uses: ./.github/workflows/publish-docs.yml
-    with:
-      ref: ${{ needs.release.outputs.docs_commit }}
-    secrets: inherit

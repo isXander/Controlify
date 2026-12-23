@@ -37,10 +37,8 @@ import net.minecraft.Util;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.lang.foreign.Arena;
-import java.lang.foreign.MemorySegment;
-import java.lang.foreign.ValueLayout;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -63,8 +61,6 @@ public abstract class SDLCommonDriver<SdlController> implements Driver {
 
 	protected final Sdl sdl;
 	protected final ControlifyLogger logger;
-
-	protected final Arena arena;
 
 	protected SdlController ptrController;
 
@@ -99,13 +95,12 @@ public abstract class SDLCommonDriver<SdlController> implements Driver {
 	@Nullable protected SdlAudioSpec dualsenseAudioSpec;
 	/// Stereo float audio that drives the left and right haptic actuators.
 	@Nullable private SdlAudioStreamHandle hapticStream;
-	@Nullable private MemorySegment hapticBuffer;
+	@Nullable private ByteBuffer hapticBuffer;
 
 	private boolean active;
 
 	public SDLCommonDriver(Sdl sdl, SdlController ptrController, SdlJoystickId jid, EventSource<SDLControllerEvent> eventSource, ControllerType type, ControlifyLogger logger) {
 		this.sdl = sdl;
-		this.arena = Arena.ofConfined();
 
 		this.ptrController = ptrController;
 		this.sdlEventSource = eventSource;
@@ -324,11 +319,9 @@ public abstract class SDLCommonDriver<SdlController> implements Driver {
 			effectsState.ucEnableBits2 |= DualsenseEffectsState.EnableBitFlags2.ALLOW_MIC_LIGHT_MODE;
 			effectsState.ucMicLightMode = DualsenseEffectsState.MicLightMode.fromEnum(this.dualSenseComponent.getMicLightMode());
 
-			try (Arena arena = Arena.ofConfined()) {
-				MemorySegment memory = arena.allocate(DualsenseEffectsState.LAYOUT);
-				effectsState.writeTo(memory);
-				SDL_SendControllerEffect(ptrController, memory.asByteBuffer());
-			}
+			ByteBuffer memory = ByteBuffer.allocateDirect(DualsenseEffectsState.SIZE);
+			effectsState.writeTo(memory);
+			SDL_SendControllerEffect(ptrController, memory);
 		}
 	}
 
@@ -380,8 +373,6 @@ public abstract class SDLCommonDriver<SdlController> implements Driver {
 			sdl.audio().SDL_CloseAudioDevice(dualsenseAudioDev);
 			dualsenseAudioDev = null;
 		}
-
-		arena.close();
 	}
 
 	/// Whether this is the 2026 Steam Controller, wired, over Bluetooth or through its dongle.
@@ -403,10 +394,8 @@ public abstract class SDLCommonDriver<SdlController> implements Driver {
 		if (ptrController == null) {
 			return false;
 		}
-		try (Arena arena = Arena.ofConfined()) {
-			MemorySegment memory = arena.allocateFrom(ValueLayout.JAVA_BYTE, report);
-			return SDL_SendControllerEffect(ptrController, memory.asByteBuffer());
-		}
+		ByteBuffer memory = ByteBuffer.allocateDirect(report.length).put(0, report);
+		return SDL_SendControllerEffect(ptrController, memory);
 	}
 
 	/// Opens the stream that haptics are synthesised into. The device has four channels:
@@ -424,7 +413,7 @@ public abstract class SDLCommonDriver<SdlController> implements Driver {
 		}
 
 		this.hapticStream = stream;
-		this.hapticBuffer = this.arena.allocate((long) HAPTIC_BUFFER_FRAMES * 2 * Float.BYTES, Float.BYTES);
+		this.hapticBuffer = ByteBuffer.allocateDirect(HAPTIC_BUFFER_FRAMES * HapticSink.BYTES_PER_FRAME).order(ByteOrder.nativeOrder());
 	}
 
 	private final class HapticSink implements PcmSink {
@@ -448,9 +437,9 @@ public abstract class SDLCommonDriver<SdlController> implements Driver {
 			int written = 0;
 			while (written < frames && hapticStream != null) {
 				int count = Math.min(frames - written, HAPTIC_BUFFER_FRAMES);
-				MemorySegment.copy(samples, written * 2, hapticBuffer, ValueLayout.JAVA_FLOAT, 0, count * 2);
-				ByteBuffer bytes = hapticBuffer.asSlice(0, (long) count * BYTES_PER_FRAME).asByteBuffer();
-				if (!sdl.audio().SDL_PutAudioStreamData(hapticStream, bytes)) {
+				hapticBuffer.clear().asFloatBuffer().put(samples, written * 2, count * 2);
+				hapticBuffer.limit(count * BYTES_PER_FRAME);
+				if (!sdl.audio().SDL_PutAudioStreamData(hapticStream, hapticBuffer)) {
 					return;
 				}
 				written += count;

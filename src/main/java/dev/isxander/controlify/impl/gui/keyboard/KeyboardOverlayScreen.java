@@ -11,11 +11,11 @@ import dev.isxander.controlify.api.gui.keyboard.InputTarget;
 import dev.isxander.controlify.api.gui.keyboard.KeyboardPositioner;
 import dev.isxander.controlify.impl.Controlify;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
+import dev.isxander.controlify.impl.utils.render.RenderUtils;
 import dev.isxander.controlify.mixins.feature.screenop.GuiMixin;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
@@ -77,19 +77,19 @@ public class KeyboardOverlayScreen extends Screen {
 	@Override
 	protected void repositionElements() {
 		super.repositionElements();
-		this.backgroundScreen.init(width, height);
+		this.backgroundScreen.init(minecraft, width, height);
 	}
 
 	@Override
 	public void render(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
 		this.backgroundScreen.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
-		graphics.nextStratum();
+		RenderUtils.nextStratum(graphics);
 		super.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 	}
 
 	@Override
 	public void renderBackground(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
-		this.backgroundScreen.renderBackground(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+		// 1.21.1: Screen#render draws the background itself, so the background screen has already drawn its own
 	}
 
 	@Override
@@ -102,11 +102,11 @@ public class KeyboardOverlayScreen extends Screen {
 	}
 
 	@Override
-	public boolean mouseClicked(@NonNull MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
-		if (super.mouseClicked(mouseButtonEvent, doubleClick)) {
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		if (super.mouseClicked(mouseX, mouseY, button)) {
 			return true;
 		} else {
-			if (this.backgroundScreen.mouseClicked(mouseButtonEvent, doubleClick)) {
+			if (this.backgroundScreen.mouseClicked(mouseX, mouseY, button)) {
 				onClose();
 				return true;
 			}

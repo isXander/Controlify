@@ -54,7 +54,7 @@ class FeedbackEffectPacketTest {
 	@Test
 	void rejectsTooManyGroups() {
 		FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-		buf.writeIdentifier(id("e"));
+		buf.writeResourceLocation(id("e"));
 		buf.writeByte(0);
 		buf.writeVarInt(Integer.MAX_VALUE);
 		assertThrows(IllegalArgumentException.class, () -> FeedbackEffectPacket.CODEC.decode(buf));

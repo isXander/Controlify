@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public class InputConstantsMixin {
 	// must modify isKeyDown here because Screen.hasShiftDown has some instances that ask for this directly.
 	@ModifyReturnValue(method = "isKeyDown", at = @At("RETURN"))
-	private static boolean modifyIsKeyDown(boolean keyDown, @Local(argsOnly = true, name = "key") int key) {
+	private static boolean modifyIsKeyDown(boolean keyDown, @Local(argsOnly = true) int key) {
 		if (key == InputConstants.KEY_LSHIFT) {
 			ControllerImpl controller = Controlify.instance().getCurrentController().orElse(null);
 			if (controller == null) {
@@ -34,6 +34,7 @@ public class InputConstantsMixin {
 			}
 
 			return keyDown
+					|| context.virtualMouse().isSimulatingShift()
 					|| ControlifyActions.VMOUSE_SHIFT_CLICK.on(controller).latch().isLatchActive()
 					|| ControlifyActions.VMOUSE_SHIFT.on(controller).latch().isLatchActive();
 		}

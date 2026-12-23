@@ -16,9 +16,9 @@ import org.jspecify.annotations.NonNull;
 public final class GuideRenderer {
 	private GuideRenderer() {}
 
-	public static void render(GuiGraphics graphics, GuideInstanceImpl<?> guideInstance, Minecraft minecraft, boolean bottomAligned, boolean textContrast, int guiScale) {
+	public static void extractRenderState(GuiGraphics graphics, GuideInstanceImpl<?> guideInstance, Minecraft minecraft, boolean bottomAligned, boolean textContrast, int guiScale) {
 		Window window = minecraft.getWindow();
-		int standardGuiScale = window.getGuiScale();
+		int standardGuiScale = (int) window.getGuiScale();
 		if (guiScale == -1) { // unset
 			guiScale = standardGuiScale;
 		} else if (guiScale == 0) { // automatic
@@ -29,11 +29,11 @@ public final class GuideRenderer {
 			guiScale = window.calculateScale(guiScale, minecraft.isEnforceUnicode());
 		}
 
-		graphics.pose().pushMatrix();
+		graphics.pose().pushPose();
 		int scaledWidth;
 		int scaledHeight;
 		if (guiScale > 0 && guiScale != standardGuiScale) {
-			graphics.pose().scale((float) guiScale / standardGuiScale, (float) guiScale / standardGuiScale);
+			graphics.pose().scale((float) guiScale / standardGuiScale, (float) guiScale / standardGuiScale, 1f);
 			scaledWidth = window.getWidth() / guiScale;
 			scaledHeight = window.getHeight() / guiScale;
 		} else {
@@ -44,7 +44,7 @@ public final class GuideRenderer {
 		extractLines(graphics, guideInstance.leftGuides(), minecraft.font, scaledWidth, scaledHeight, bottomAligned, false, textContrast);
 		extractLines(graphics, guideInstance.rightGuides(), minecraft.font, scaledWidth, scaledHeight, bottomAligned, true, textContrast);
 
-		graphics.pose().popMatrix();
+		graphics.pose().popPose();
 	}
 
 	private static void extractLines(GuiGraphics graphics, PrecomputedLines lines, Font font, int width, int height, boolean bottomAligned, boolean rightAligned, boolean textContrast) {
@@ -93,7 +93,7 @@ public final class GuideRenderer {
 
 		@Override
 		public void render(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
-			GuideRenderer.render(graphics, instance, minecraft, bottomAligned, textContrast, guiScale);
+			GuideRenderer.extractRenderState(graphics, instance, minecraft, bottomAligned, textContrast, guiScale);
 		}
 
 		public void setBottomAligned(boolean bottomAligned) {

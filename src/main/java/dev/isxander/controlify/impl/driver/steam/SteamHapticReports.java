@@ -6,13 +6,11 @@
  */
 package dev.isxander.controlify.impl.driver.steam;
 
-import java.lang.foreign.MemoryLayout;
-import java.lang.foreign.MemorySegment;
-import java.lang.foreign.StructLayout;
-import java.lang.foreign.ValueLayout;
-import java.nio.ByteOrder;
+import dev.isxander.controlify.impl.driver.MemoryLayout;
+import dev.isxander.controlify.impl.driver.MemoryLayout.ValueLayout;
 
-import static java.lang.foreign.MemoryLayout.PathElement.groupElement;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 
 /// The haptic reports of Valve controllers, as laid out by the `pack(1)` structs in SDL's
 /// `controller_structs.h`. Everything is little-endian with no padding.
@@ -27,8 +25,8 @@ import static java.lang.foreign.MemoryLayout.PathElement.groupElement;
 ///
 /// Each method builds one complete report, ready to send.
 public final class SteamHapticReports {
-	private static final ValueLayout.OfByte U8 = ValueLayout.JAVA_BYTE;
-	private static final ValueLayout.OfShort U16 = ValueLayout.JAVA_SHORT_UNALIGNED.withOrder(ByteOrder.LITTLE_ENDIAN);
+	private static final MemoryLayout U8 = ValueLayout.JAVA_BYTE;
+	private static final MemoryLayout U16 = ValueLayout.JAVA_SHORT_UNALIGNED;
 
 	/// `haptic_type_t`: what a haptic command plays.
 	public static final byte TYPE_OFF = 0;
@@ -66,7 +64,7 @@ public final class SteamHapticReports {
 		public static final byte ID_HAPTIC_SCRIPT = (byte) 0x85;
 
 		/// `MsgHapticRumble`. The controller stops rumbling about 50 ms after the last report.
-		public static final StructLayout RUMBLE = MemoryLayout.structLayout(
+		public static final MemoryLayout RUMBLE = MemoryLayout.structLayout(
 				U8.withName("report_id"),
 				U8.withName("type"),
 				U16.withName("intensity"),
@@ -77,7 +75,7 @@ public final class SteamHapticReports {
 		);
 
 		/// `MsgHapticPulse`: a train of pulses.
-		public static final StructLayout PULSE = MemoryLayout.structLayout(
+		public static final MemoryLayout PULSE = MemoryLayout.structLayout(
 				U8.withName("report_id"),
 				U8.withName("side"),
 				U16.withName("on_us"),
@@ -86,7 +84,7 @@ public final class SteamHapticReports {
 		);
 
 		/// `MsgHapticCommand`: a canned effect such as a tick or a click.
-		public static final StructLayout COMMAND = MemoryLayout.structLayout(
+		public static final MemoryLayout COMMAND = MemoryLayout.structLayout(
 				U8.withName("report_id"),
 				U8.withName("side"),
 				U8.withName("command"),
@@ -94,7 +92,7 @@ public final class SteamHapticReports {
 		);
 
 		/// `MsgHapticLfoTone`: a tone, optionally modulated by a low-frequency oscillator.
-		public static final StructLayout LFO_TONE = MemoryLayout.structLayout(
+		public static final MemoryLayout LFO_TONE = MemoryLayout.structLayout(
 				U8.withName("report_id"),
 				U8.withName("side"),
 				U8.withName("gain_db"),
@@ -105,7 +103,7 @@ public final class SteamHapticReports {
 		);
 
 		/// `MsgHapticLogSweep`: a logarithmic sine sweep between two frequencies.
-		public static final StructLayout LOG_SWEEP = MemoryLayout.structLayout(
+		public static final MemoryLayout LOG_SWEEP = MemoryLayout.structLayout(
 				U8.withName("report_id"),
 				U8.withName("side"),
 				U8.withName("gain_db"),
@@ -115,7 +113,7 @@ public final class SteamHapticReports {
 		);
 
 		/// `MsgHapticScript`: a haptic script stored on the controller.
-		public static final StructLayout SCRIPT = MemoryLayout.structLayout(
+		public static final MemoryLayout SCRIPT = MemoryLayout.structLayout(
 				U8.withName("report_id"),
 				U8.withName("side"),
 				U8.withName("script_id"),
@@ -214,14 +212,14 @@ public final class SteamHapticReports {
 		public static final byte ID_TRIGGER_RUMBLE_CMD = (byte) 0xEB;
 
 		/// `FeatureReportHeader`, preceded by the report id byte.
-		public static final StructLayout HEADER = MemoryLayout.structLayout(
+		public static final MemoryLayout HEADER = MemoryLayout.structLayout(
 				U8.withName("report_id"),
 				U8.withName("type"),
 				U8.withName("length")
 		);
 
 		/// `MsgFireHapticPulse`.
-		public static final StructLayout FIRE_HAPTIC_PULSE = MemoryLayout.structLayout(
+		public static final MemoryLayout FIRE_HAPTIC_PULSE = MemoryLayout.structLayout(
 				U8.withName("which_pad"),
 				U16.withName("pulse_duration"),
 				U16.withName("pulse_interval"),
@@ -231,7 +229,7 @@ public final class SteamHapticReports {
 		);
 
 		/// `MsgTriggerHaptic`: the general haptic command.
-		public static final StructLayout TRIGGER_HAPTIC = MemoryLayout.structLayout(
+		public static final MemoryLayout TRIGGER_HAPTIC = MemoryLayout.structLayout(
 				U8.withName("side"),
 				U8.withName("cmd"),
 				U8.withName("ui_intensity"),
@@ -248,7 +246,7 @@ public final class SteamHapticReports {
 		);
 
 		/// `MsgSimpleRumbleCmd`.
-		public static final StructLayout SIMPLE_RUMBLE = MemoryLayout.structLayout(
+		public static final MemoryLayout SIMPLE_RUMBLE = MemoryLayout.structLayout(
 				U8.withName("unRumbleType"),
 				U16.withName("unIntensity"),
 				U16.withName("unLeftMotorSpeed"),
@@ -302,34 +300,34 @@ public final class SteamHapticReports {
 	/// A zeroed report being filled in through its layout's field names.
 	private static final class Report {
 		private final byte[] bytes;
-		private final MemorySegment segment;
-		private final StructLayout layout;
-		private final long base;
+		private final ByteBuffer buffer;
+		private final MemoryLayout layout;
+		private final int base;
 
 		/// An output report, which is exactly its layout.
-		Report(StructLayout layout) {
-			this.bytes = new byte[Math.toIntExact(layout.byteSize())];
-			this.segment = MemorySegment.ofArray(this.bytes);
+		Report(MemoryLayout layout) {
+			this.bytes = new byte[layout.byteSize()];
+			this.buffer = ByteBuffer.wrap(this.bytes).order(ByteOrder.LITTLE_ENDIAN);
 			this.layout = layout;
 			this.base = 0;
 		}
 
 		/// A feature report: the header, then `payload`, zero-padded to the fixed size.
-		Report(StructLayout payload, byte type) {
+		Report(MemoryLayout payload, byte type) {
 			this.bytes = new byte[Feature.REPORT_BYTES];
-			this.segment = MemorySegment.ofArray(this.bytes);
+			this.buffer = ByteBuffer.wrap(this.bytes).order(ByteOrder.LITTLE_ENDIAN);
 			this.layout = payload;
 			this.base = Feature.HEADER.byteSize();
-			this.segment.set(U8, Feature.HEADER.byteOffset(groupElement("type")), type);
-			this.segment.set(U8, Feature.HEADER.byteOffset(groupElement("length")), (byte) payload.byteSize());
+			this.buffer.put(Feature.HEADER.byteOffset("type"), type);
+			this.buffer.put(Feature.HEADER.byteOffset("length"), (byte) payload.byteSize());
 		}
 
 		void u8(String field, byte value) {
-			this.segment.set(U8, this.base + this.layout.byteOffset(groupElement(field)), value);
+			this.buffer.put(this.base + this.layout.byteOffset(field), value);
 		}
 
 		void u16(String field, int value) {
-			this.segment.set(U16, this.base + this.layout.byteOffset(groupElement(field)), (short) value);
+			this.buffer.putShort(this.base + this.layout.byteOffset(field), (short) value);
 		}
 
 		byte[] bytes() {

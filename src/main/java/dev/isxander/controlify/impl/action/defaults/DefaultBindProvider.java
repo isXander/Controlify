@@ -20,5 +20,5 @@ public interface DefaultBindProvider {
 		return !this.getDefaultBindings(actionId).isEmpty();
 	}
 
-	DefaultBindProvider EMPTY = unused -> List.of();
+	DefaultBindProvider EMPTY = actionId -> List.of();
 }

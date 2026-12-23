@@ -11,7 +11,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.isxander.controlify.impl.driver.dualsense.DualsenseTriggerEffect;
 import dev.isxander.controlify.impl.utils.codec.CExtraCodecs;
-import net.minecraft.util.ExtraCodecs;
 
 import java.util.Map;
 import java.util.function.Function;
@@ -118,18 +117,18 @@ public final class TriggerEffectCodecs {
 	));
 
 	private static final Codec<TriggerEffectType<? extends DualsenseTriggerEffect>> TYPE_CODEC =
-		ExtraCodecs.idResolverCodec(Codec.STRING, TYPES_BY_ID::get, TriggerEffectType::id);
+		Codec.stringResolver(TriggerEffectType::id, TYPES_BY_ID::get);
 
 	public static final Codec<DualsenseTriggerEffect> CODEC = TYPE_CODEC.dispatch(
 		"type",
 		effect -> switch (effect) {
-			case DualsenseTriggerEffect.Off unused -> TYPE_OFF;
-			case DualsenseTriggerEffect.Feedback unused2 -> TYPE_FEEDBACK;
-			case DualsenseTriggerEffect.Weapon unused3 -> TYPE_WEAPON;
-			case DualsenseTriggerEffect.Vibration unused4 -> TYPE_VIBRATION;
-			case DualsenseTriggerEffect.FeedbackMultiplePosition unused5 -> TYPE_FEEDBACK_MULTIPLE_POSITION;
-			case DualsenseTriggerEffect.FeedbackSlope unused6 -> TYPE_FEEDBACK_SLOPE;
-			case DualsenseTriggerEffect.VibrationMultiplePosition unused7 -> TYPE_VIBRATION_MULTIPLE_POSITION;
+			case DualsenseTriggerEffect.Off off -> TYPE_OFF;
+			case DualsenseTriggerEffect.Feedback feedback -> TYPE_FEEDBACK;
+			case DualsenseTriggerEffect.Weapon weapon -> TYPE_WEAPON;
+			case DualsenseTriggerEffect.Vibration vibration -> TYPE_VIBRATION;
+			case DualsenseTriggerEffect.FeedbackMultiplePosition feedback -> TYPE_FEEDBACK_MULTIPLE_POSITION;
+			case DualsenseTriggerEffect.FeedbackSlope slope -> TYPE_FEEDBACK_SLOPE;
+			case DualsenseTriggerEffect.VibrationMultiplePosition vibration -> TYPE_VIBRATION_MULTIPLE_POSITION;
 		},
 		TriggerEffectType::mapCodec
 	);

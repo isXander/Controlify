@@ -12,17 +12,14 @@ import dev.isxander.controlify.impl.platform.client.events.ScreenRenderEvent;
 import dev.isxander.controlify.impl.platform.client.events.TickEvent;
 import dev.isxander.controlify.impl.platform.client.resource.ControlifyReloadListener;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.core.Holder;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.Collection;
 import java.util.function.Function;
@@ -83,16 +80,13 @@ public final class PlatformClientUtil {
 		return IMPL.createCreativeTabHelper(creativeScreen);
 	}
 
-	public static @Nullable ScreenRectangle peekScissorStack(GuiGraphics graphics) {
-		return IMPL.peekScissorStack(graphics);
-	}
-
-	public static void submitGuiElement(GuiGraphics graphics, GuiElementRenderState guiElement) {
-		IMPL.submitGuiElement(graphics, guiElement);
-	}
-
 	public static <T> boolean isInWithLocalFallback(TagKey<T> tagKey, Holder<T> holder) {
 		return IMPL.isInWithLocalFallback(tagKey, holder);
+	}
+
+	/// Whether the player is wearing something they could glide with, without starting to glide.
+	public static boolean canUseElytra(Player player) {
+		return IMPL.canUseElytra(player);
 	}
 
 	private PlatformClientUtil() {

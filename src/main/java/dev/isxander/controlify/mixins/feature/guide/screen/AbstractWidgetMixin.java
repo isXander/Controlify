@@ -6,6 +6,7 @@
  */
 package dev.isxander.controlify.mixins.feature.guide.screen;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.Component;
@@ -25,5 +26,11 @@ public abstract class AbstractWidgetMixin implements NarratableEntry {
 	@Inject(method = "setMessage", at = @At("RETURN"))
 	protected void catchMessageSet(Component message, CallbackInfo ci) {
 
+	}
+
+	// 1.21.1: buttons read their label in this shared method, so AbstractButtonMixin overrides this handler
+	@ModifyExpressionValue(method = "renderScrollingString(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;II)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/AbstractWidget;getMessage()Lnet/minecraft/network/chat/Component;"))
+	protected Component modifyRenderedLabel(Component originalMessage) {
+		return originalMessage;
 	}
 }

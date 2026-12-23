@@ -11,13 +11,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 
 public final class DebugOverlayHelper {
 	private static final Minecraft mc = Minecraft.getInstance();
 
 	public static void toggleOverlay() {
-		mc.debugEntries.toggleDebugOverlay();
+		mc.getDebugOverlay().toggleOverlay();
 	}
 
 	public static void toggleFpsOverlay() {
@@ -42,7 +41,7 @@ public final class DebugOverlayHelper {
 	}
 
 	public static void toggleChunkBorders() {
-		boolean flag = mc.debugEntries.toggleStatus(DebugScreenEntries.CHUNK_BORDERS);
+		boolean flag = mc.debugRenderer.switchRenderChunkborder();
 
 		debugFeedbackTranslated(flag ? "debug.chunk_boundaries.on" : "debug.chunk_boundaries.off");
 	}
@@ -55,7 +54,8 @@ public final class DebugOverlayHelper {
 	}
 
 	public static void toggleEntityHitboxes() {
-		boolean flag = mc.debugEntries.toggleStatus(DebugScreenEntries.ENTITY_HITBOXES);
+		boolean flag = !mc.getEntityRenderDispatcher().shouldRenderHitBoxes();
+		mc.getEntityRenderDispatcher().setRenderHitBoxes(flag);
 
 		debugFeedbackTranslated(flag ? "debug.show_hitboxes.on" : "debug.show_hitboxes.off");
 	}
@@ -85,7 +85,7 @@ public final class DebugOverlayHelper {
 
 	private static void debugComponent(ChatFormatting formatting, Component message) {
 		getChat()
-				.addClientSystemMessage(
+				.addMessage(
 						Component.empty().append(Component.translatable("debug.prefix").withStyle(formatting, ChatFormatting.BOLD)).append(CommonComponents.SPACE).append(message)
 				);
 	}

@@ -38,9 +38,9 @@ public class BoatSettingsGuideBehaviour implements ScreenBehaviour {
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, float tickDelta, Controller controller, Runnable next) {
+	public void extractRenderState(GuiGraphics graphics, float tickDelta, Controller controller, Runnable next) {
 		next.run();
-		this.guide.render(graphics, true, false);
+		this.guide.extractRenderState(graphics, true, false);
 	}
 }
 // #endregion guide-behaviour

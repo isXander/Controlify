@@ -8,7 +8,6 @@ package dev.isxander.controlify.api.contextual;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import org.jetbrains.annotations.ApiStatus;
@@ -22,7 +21,7 @@ public interface ContextualStateSink {
 		this.contributeFact(id, true);
 	}
 
-	void contributeItem(ResourceLocation slot, @Nullable ItemInstance stack);
+	void contributeItem(ResourceLocation slot, @Nullable ItemStack stack);
 
 	void contributeBlock(ResourceLocation slot, @Nullable BlockInWorld block);
 

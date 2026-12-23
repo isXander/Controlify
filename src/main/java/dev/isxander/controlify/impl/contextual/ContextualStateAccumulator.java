@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.contextual;
 import dev.isxander.controlify.api.contextual.ContextualStateSink;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.ItemInstance;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -21,7 +21,7 @@ import java.util.Objects;
 
 public final class ContextualStateAccumulator implements ContextualStateSink {
 	private final Map<ResourceLocation, Boolean> facts = new LinkedHashMap<>();
-	private final Map<ResourceLocation, ItemInstance> items = new LinkedHashMap<>();
+	private final Map<ResourceLocation, ItemStack> items = new LinkedHashMap<>();
 	private final Map<ResourceLocation, BlockInWorld> blocks = new LinkedHashMap<>();
 	private final Map<ResourceLocation, Entity> entities = new LinkedHashMap<>();
 
@@ -41,7 +41,7 @@ public final class ContextualStateAccumulator implements ContextualStateSink {
 	}
 
 	@Override
-	public void contributeItem(@NonNull ResourceLocation slot, @Nullable ItemInstance item) {
+	public void contributeItem(@NonNull ResourceLocation slot, @Nullable ItemStack item) {
 		if (item == null) {
 			return;
 		}

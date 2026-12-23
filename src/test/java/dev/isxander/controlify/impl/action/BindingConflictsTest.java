@@ -74,7 +74,7 @@ class BindingConflictsTest {
 	}
 
 	private static ActionLayer layer(String name, ActionLayerMode mode, String... requires) {
-		return new ActionLayer(id(name), mode, unused -> true,
+		return new ActionLayer(id(name), mode, controller -> true,
 				Set.copyOf(java.util.Arrays.stream(requires).map(BindingConflictsTest::id).toList()));
 	}
 

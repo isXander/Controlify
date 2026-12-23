@@ -6,8 +6,6 @@
  */
 package dev.isxander.controlify.neoforge.impl.platform.network;
 
-import dev.isxander.controlify.impl.platform.Environment;
-import dev.isxander.controlify.impl.platform.main.PlatformMainUtil;
 import dev.isxander.controlify.impl.platform.network.S2CNetworkApi;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -15,7 +13,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModLoadingContext;
-import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -49,16 +46,12 @@ public class S2CNetworkApiNeoforge implements S2CNetworkApi {
 		this.getModEventBus().addListener(RegisterPayloadHandlersEvent.class, event -> {
 			PayloadRegistrar registrar = event.registrar("1").optional();
 
-			registrar.playToClient(type, packetCodec);
-		});
-
-		if (PlatformMainUtil.getEnv() == Environment.CLIENT) {
-			this.getModEventBus().addListener(RegisterClientPayloadHandlersEvent.class, event -> {
-				event.register(type, (packet, unused) -> {
+			registrar.playToClient(
+				type, packetCodec, (packet, ctx) -> {
 					this.<T>getPacketListener(channel).listen(packet.payload());
-				});
-			});
-		}
+				}
+			);
+		});
 	}
 
 	@SuppressWarnings("unchecked")

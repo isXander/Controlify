@@ -63,7 +63,7 @@ public final class MinecraftUtil {
 		//SystemToast.add(minecraft.gui.toastManager(), toastId, title, message);
 		//?} else {
 		SystemToast toast = SystemToast.multiline(minecraft, toastId, title, message);
-		minecraft.getToastManager().addToast(toast);
+		minecraft.getToasts().addToast(toast);
 		//?}
 	}
 }

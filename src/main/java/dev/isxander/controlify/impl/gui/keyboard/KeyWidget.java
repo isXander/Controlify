@@ -7,6 +7,7 @@
 package dev.isxander.controlify.impl.gui.keyboard;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.systems.RenderSystem;
 import dev.isxander.controlify.api.action.Action;
 import dev.isxander.controlify.api.controller.Controller;
 import dev.isxander.controlify.api.gui.font.ActionGlyphs;
@@ -21,11 +22,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.MouseButtonEvent;
-import dev.isxander.controlify.impl.utils.render.GuiPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * Represents a single key widget within a {@link KeyboardWidget}.
@@ -77,8 +77,8 @@ public class KeyWidget extends AbstractWidget implements ElementBehaviour {
 			ResourceLocation sprite = isVisuallyPressed() ? SPRITE_PRESSED : SPRITE;
 			int x = getX() + 1;
 			int y = getY() + 1;
+			RenderSystem.enableBlend();
 			graphics.blitSprite(
-					GuiPipelines.GUI_TEXTURED,
 					sprite,
 					x, y,
 					renderWidth - 2, renderHeight - 2
@@ -156,9 +156,7 @@ public class KeyWidget extends AbstractWidget implements ElementBehaviour {
 	}
 
 	@Override
-	public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
-		double mouseX = mouseButtonEvent.x();
-		double mouseY = mouseButtonEvent.y();
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		if (isMouseOver(mouseX, mouseY)) {
 			this.mousePressed = true;
 			onPress();
@@ -168,9 +166,9 @@ public class KeyWidget extends AbstractWidget implements ElementBehaviour {
 	}
 
 	@Override
-	public boolean mouseReleased(@NonNull MouseButtonEvent mouseButtonEvent) {
+	public boolean mouseReleased(double mouseX, double mouseY, int button) {
 		this.mousePressed = false;
-		return super.mouseReleased(mouseButtonEvent);
+		return super.mouseReleased(mouseX, mouseY, button);
 	}
 
 	private void onPress() {
@@ -317,14 +315,15 @@ public class KeyWidget extends AbstractWidget implements ElementBehaviour {
 	}
 
 	private void doScaledExtraction(GuiGraphics graphics, Runnable runnable) {
-		var pose = graphics.pose().pushMatrix();
-		pose.translate(getX(), getY());
-		pose.scale(this.renderScale, this.renderScale);
-		pose.translate(-getX(), -getY());
+		var pose = graphics.pose();
+		pose.pushPose();
+		pose.translate(getX(), getY(), 0);
+		pose.scale(this.renderScale, this.renderScale, 1);
+		pose.translate(-getX(), -getY(), 0);
 
 		runnable.run();
 
-		pose.popMatrix();
+		pose.popPose();
 	}
 
 	private static void insertText(String text, InputTarget inputConsumer) {
@@ -334,7 +333,7 @@ public class KeyWidget extends AbstractWidget implements ElementBehaviour {
 		// Code points are used to represent characters that *may* be represented by surrogate pairs.
 		text.codePoints().forEach((codePoint) -> {
 			// guess the modifier based on the nature of the character
-			int modCapital = Character.isUpperCase(codePoint) ? InputConstants.MOD_SHIFT : 0;
+			int modCapital = Character.isUpperCase(codePoint) ? GLFW.GLFW_MOD_SHIFT : 0;
 			int modifiers = modCapital;
 
 			if (Character.isBmpCodePoint(codePoint)) {

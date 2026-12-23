@@ -13,6 +13,7 @@ import com.mojang.serialization.Decoder;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Encoder;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
@@ -28,14 +29,16 @@ public class FuzzyCodec<T> implements Codec<T> {
 
 	@Override
 	public <T1> DataResult<Pair<T, T1>> decode(DynamicOps<T1> ops, T1 input) {
+		var errors = new ArrayList<String>();
 		for (Decoder<? extends T> decoder : this.codecs) {
 			DataResult<? extends Pair<? extends T, T1>> result = decoder.decode(ops, input);
 			if (result.result().isPresent()) {
 				return (DataResult<Pair<T, T1>>) result;
 			}
+			result.error().ifPresent(error -> errors.add(error.message()));
 		}
 
-		return DataResult.error(() -> "No matching codec found.");
+		return DataResult.error(() -> "No matching codec found: " + errors);
 	}
 
 	@Override

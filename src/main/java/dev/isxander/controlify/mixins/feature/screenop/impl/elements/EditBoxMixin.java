@@ -40,23 +40,33 @@ public abstract class EditBoxMixin extends AbstractWidget {
 	private Font font;
 
 	@Shadow
-	private int textY;
+	private boolean bordered;
+
+	@Shadow
+	private boolean isEditable;
+
+	@Shadow
+	private int textColor;
+
+	@Shadow
+	private int textColorUneditable;
 
 	public EditBoxMixin(int x, int y, int width, int height, Component message) {
 		super(x, y, width, height, message);
 	}
 
+	// 1.21.1: ordinal 1 is the focus check that decides whether the cursor is drawn
 	@ModifyExpressionValue(
-			method = "extractWidgetRenderState",
+			method = "renderWidget",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/client/gui/components/TextCursorUtils;isCursorVisible(J)Z",
-					ordinal = 0
+					target = "Lnet/minecraft/client/gui/components/EditBox;isFocused()Z",
+					ordinal = 1
 			)
 	)
 	private boolean decideKeyboardHint(
 			boolean original,
-			@Local(name = "displayed") String displayed,
+			@Local String displayed,
 			@Share("show_keyboard") LocalBooleanRef showKeyboardRef
 	) {
 		showKeyboardRef.set(false);
@@ -83,15 +93,16 @@ public abstract class EditBoxMixin extends AbstractWidget {
 
 	@Definition(id = "hint", field = "Lnet/minecraft/client/gui/components/EditBox;hint:Lnet/minecraft/network/chat/Component;")
 	@Expression("this.hint != null")
-	@Inject(method = "extractWidgetRenderState", at = @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 0))
+	@Inject(method = "renderWidget", at = @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 0))
 	private void extractKeyboardHintText(
 			GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/,
 			CallbackInfo ci,
-			@Local(name = "color") int color,
-			@Local(name = "drawX") int drawX,
 			@Share("show_keyboard") LocalBooleanRef showKeyboardRef
 	) {
 		if (showKeyboardRef.get()) {
+			int color = this.isEditable ? this.textColor : this.textColorUneditable;
+			int drawX = this.bordered ? this.getX() + 4 : this.getX();
+			int textY = this.bordered ? this.getY() + (this.height - 8) / 2 : this.getY();
 			graphics.drawString(font, CommonKeyboardHints.OPEN_KEYBOARD.getComponent(), drawX, textY, color);
 		}
 	}

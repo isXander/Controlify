@@ -8,6 +8,7 @@ package dev.isxander.controlify.impl.gui.screen;
 
 import dev.isxander.controlify.impl.gui.MenuTextures;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.systems.RenderSystem;
 import dev.isxander.controlify.api.action.Action;
 import dev.isxander.controlify.api.gui.ButtonGuidePredicate;
 import dev.isxander.controlify.api.controller.Controller;
@@ -16,18 +17,19 @@ import dev.isxander.controlify.api.screenop.ScreenContext;
 import dev.isxander.controlify.api.screenop.VirtualMouseMode;
 import dev.isxander.controlify.impl.Controlify;
 import dev.isxander.controlify.impl.action.ControlifyActions;
+import dev.isxander.controlify.impl.gui.components.ScrollableLayout;
 import dev.isxander.controlify.impl.gui.radial.RadialIcon;
 import dev.isxander.controlify.impl.gui.radial.RadialIconExtractor;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.feedback.BuiltinFeedback;
 import dev.isxander.controlify.impl.feedback.FeedbackEventImpl;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
+import dev.isxander.controlify.impl.utils.render.RenderUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.ScrollableLayout;
 //? if >=26.4
 //import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
@@ -40,9 +42,6 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.input.KeyEvent;
-import dev.isxander.controlify.impl.utils.render.GuiPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -116,7 +115,7 @@ public class RadialMenuEditScreen extends Screen {
 		layout.addToContents(columns, LayoutSettings::alignHorizontallyCenter);
 
 		LinearLayout footer = LinearLayout.horizontal();
-		Button done = footer.addChild(Button.builder(CommonComponents.GUI_DONE, unused -> commitAndClose())
+		Button done = footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> commitAndClose())
 				.width(FOOTER_BUTTON_WIDTH)
 				.build());
 		dev.isxander.controlify.impl.screenop.ScreenContextImpl.get(this).buttonGuide().addGuideToButton(done, ControlifyActions.GUI_BACK, ButtonGuidePredicate.always());
@@ -380,8 +379,10 @@ public class RadialMenuEditScreen extends Screen {
 		super.render(graphics/*? if <26.4 {*/, mouseX, mouseY, partialTick/*?}*/);
 
 		ResourceLocation headerTexture = minecraft.level == null ? Screen.HEADER_SEPARATOR : MenuTextures.INWORLD_HEADER_SEPARATOR;
+		// 1.21.1: items are drawn at a raised z, and would cover the separators
+		RenderUtils.nextStratum(graphics);
+		RenderSystem.enableBlend();
 		graphics.blit(
-				GuiPipelines.GUI_TEXTURED,
 				headerTexture,
 				0, layout.getHeaderHeight(),
 				0.0F, 0.0F,
@@ -390,7 +391,6 @@ public class RadialMenuEditScreen extends Screen {
 		);
 		ResourceLocation footerTexture = minecraft.level == null ? Screen.FOOTER_SEPARATOR : MenuTextures.INWORLD_FOOTER_SEPARATOR;
 		graphics.blit(
-				GuiPipelines.GUI_TEXTURED,
 				footerTexture,
 				0, height - layout.getFooterHeight(),
 				0.0F, 0.0F,
@@ -400,30 +400,30 @@ public class RadialMenuEditScreen extends Screen {
 	}
 
 	@Override
-	public boolean keyPressed(@NonNull KeyEvent event) {
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
 		if (model.isCarrying()) {
-			if (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_SPACE) {
+			if (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_SPACE) {
 				dropCarried();
 				return true;
 			}
-			if (event.key() == InputConstants.KEY_LEFT) {
+			if (keyCode == InputConstants.KEY_LEFT) {
 				moveCarried(ScreenDirection.LEFT);
 				return true;
 			}
-			if (event.key() == InputConstants.KEY_RIGHT) {
+			if (keyCode == InputConstants.KEY_RIGHT) {
 				moveCarried(ScreenDirection.RIGHT);
 				return true;
 			}
-			if (event.key() == InputConstants.KEY_UP) {
+			if (keyCode == InputConstants.KEY_UP) {
 				moveCarried(ScreenDirection.UP);
 				return true;
 			}
-			if (event.key() == InputConstants.KEY_DOWN) {
+			if (keyCode == InputConstants.KEY_DOWN) {
 				moveCarried(ScreenDirection.DOWN);
 				return true;
 			}
 		}
-		return super.keyPressed(event);
+		return super.keyPressed(keyCode, scanCode, modifiers);
 	}
 
 	@Override
@@ -570,12 +570,12 @@ public class RadialMenuEditScreen extends Screen {
 		}
 
 		@Override
-		public void onPress(InputWithModifiers input) {
+		public void onPress() {
 			activate(id, equipped);
 		}
 
 		@Override
-		protected void extractContents(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
+		protected void renderWidget(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
 			boolean columnFocused = getFocused() == (equipped ? equippedContainer : availableContainer);
 			boolean focused = isFocused() && columnFocused;
 			boolean carried = Objects.equals(id, model.carried());
@@ -624,12 +624,12 @@ public class RadialMenuEditScreen extends Screen {
 		}
 
 		@Override
-		public void onPress(InputWithModifiers input) {
+		public void onPress() {
 			action.run();
 		}
 
 		@Override
-		protected void extractContents(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
+		protected void renderWidget(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
 			boolean columnFocused = getFocused() == (equipped ? equippedContainer : availableContainer);
 			boolean focused = isFocused() && columnFocused;
 			int background = focused

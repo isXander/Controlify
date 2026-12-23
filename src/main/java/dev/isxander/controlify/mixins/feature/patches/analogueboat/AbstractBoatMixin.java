@@ -43,7 +43,7 @@ public abstract class AbstractBoatMixin implements AnalogBoatInput {
 			this.deltaRotation += analogRight;
 	}
 
-	@ModifyVariable(method = "controlBoat", at = @At(value = "STORE", ordinal = 0), name = "acceleration")
+	@ModifyVariable(method = "controlBoat", at = @At(value = "STORE", ordinal = 0), ordinal = 0)
 	private float forwardBoatAnalog(float acceleration) {
 		if (!usingAnalogInput)
 			return acceleration;

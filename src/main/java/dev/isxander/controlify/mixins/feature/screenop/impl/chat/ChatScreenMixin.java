@@ -21,8 +21,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -41,7 +39,7 @@ public abstract class ChatScreenMixin extends Screen implements ChatScreenBehavi
 	@Shadow
 	protected EditBox input;
 	@Shadow
-	private CommandSuggestions commandSuggestions;
+	CommandSuggestions commandSuggestions;
 
 	@Unique private KeyboardWidget keyboard;
 	@Unique private float shiftChatAmt = 0f;
@@ -88,7 +86,7 @@ public abstract class ChatScreenMixin extends Screen implements ChatScreenBehavi
 	@Definition(id = "height", field = "Lnet/minecraft/client/gui/screens/ChatScreen;height:I")
 	@Definition(id = "width", field = "Lnet/minecraft/client/gui/screens/ChatScreen;width:I")
 	@Expression("?.fill(2, @(this.height - 14), this.width - 2, this.height - 2, ?)")
-	@ModifyExpressionValue(method = "extractRenderState", at = @At("MIXINEXTRAS:EXPRESSION"))
+	@ModifyExpressionValue(method = "render", at = @At("MIXINEXTRAS:EXPRESSION"))
 	private int modifyInputBoxBackgroundTop(int y) {
 		return this.input.getY() - 2;
 	}
@@ -97,7 +95,7 @@ public abstract class ChatScreenMixin extends Screen implements ChatScreenBehavi
 	@Definition(id = "height", field = "Lnet/minecraft/client/gui/screens/ChatScreen;height:I")
 	@Definition(id = "width", field = "Lnet/minecraft/client/gui/screens/ChatScreen;width:I")
 	@Expression("?.fill(2, this.height - 14, this.width - 2, @(this.height - 2), ?)")
-	@ModifyExpressionValue(method = "extractRenderState", at = @At("MIXINEXTRAS:EXPRESSION"))
+	@ModifyExpressionValue(method = "render", at = @At("MIXINEXTRAS:EXPRESSION"))
 	private int modifyInputBoxBackgroundBottom(int y) {
 		return this.input.getBottom() - 2;
 	}
@@ -121,7 +119,7 @@ public abstract class ChatScreenMixin extends Screen implements ChatScreenBehavi
 
 	@Override
 	public boolean controlify$acceptChar(char ch, int modifiers) {
-		this.input.charTyped(new CharacterEvent(ch));
+		this.input.charTyped(ch, modifiers);
 		return true;
 	}
 
@@ -140,7 +138,7 @@ public abstract class ChatScreenMixin extends Screen implements ChatScreenBehavi
 				InputConstants.KEY_DOWN
 		).contains(keycode);
 
-		Predicate<GuiEventListener> keyPress = listener -> listener.keyPressed(dev.isxander.controlify.impl.utils.KeyEvents.of(keycode, scancode, modifiers));
+		Predicate<GuiEventListener> keyPress = listener -> listener.keyPressed(keycode, scancode, modifiers);
 
 		if (bypassInput) {
 			return keyPress.test((ChatScreen) (Object) this);

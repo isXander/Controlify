@@ -9,6 +9,7 @@ package dev.isxander.controlify.mixins.feature.rumble.explosion;
 import dev.isxander.controlify.impl.feedback.BuiltinFeedback;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,6 +19,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ClientPacketListenerMixin {
 	@Inject(method = "handleExplosion", at = @At("RETURN"))
 	private void onClientExplosion(ClientboundExplodePacket packet, CallbackInfo ci) {
-		BuiltinFeedback.EXPLOSION.fireAt(packet.center(), new BuiltinFeedback.Explosion(Math.max(packet.radius(), 0f)));
+		BuiltinFeedback.EXPLOSION.fireAt(new Vec3(packet.getX(), packet.getY(), packet.getZ()), new BuiltinFeedback.Explosion(Math.max(packet.getPower(), 0f)));
 	}
 }

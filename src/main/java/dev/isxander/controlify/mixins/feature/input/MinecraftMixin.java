@@ -19,31 +19,38 @@ public abstract class MinecraftMixin implements PickBlockAccessor {
 	@Unique private final ThreadLocal<Boolean> useNbtPick = ThreadLocal.withInitial(() -> null);
 
 	@Shadow
-	protected abstract void pickBlockOrEntity();
+	protected abstract void pickBlock();
 
 	@Override
 	public void controlify$pickBlock() {
-		this.useNbtPick.set(false);
-		pickBlockOrEntity();
+		this.pickBlockWithOverride(false);
 	}
 
 	@Override
 	public void controlify$pickBlockWithNbt() {
-		this.useNbtPick.set(true);
-		pickBlockOrEntity();
+		this.pickBlockWithOverride(true);
+	}
+
+	@Unique private void pickBlockWithOverride(boolean withNbt) {
+		this.useNbtPick.set(withNbt);
+		try {
+			this.pickBlock();
+		} finally {
+			// 1.21.1: control is only checked for some targets, so clear it here or it leaks into the next keyboard pick
+			this.useNbtPick.remove();
+		}
 	}
 
 	@ModifyExpressionValue(
-			method = "pickBlockOrEntity",
+			method = "pickBlock",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/client/Minecraft;hasControlDown()Z"
+					target = "Lnet/minecraft/client/gui/screens/Screen;hasControlDown()Z"
 			)
 	)
 	private boolean shouldUseNbtPick(boolean hasControlDown) {
 		Boolean useNbtPick = this.useNbtPick.get();
 		if (useNbtPick != null) {
-			this.useNbtPick.remove();
 			return useNbtPick;
 		}
 		return hasControlDown;

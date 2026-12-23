@@ -54,7 +54,7 @@ public class ControlifyHandshake {
 				HANDSHAKE_CHANNEL,
 				handshakePacketCodec,
 				handshakePacketCodec,
-				unused -> new HandshakePacket(PROTOCOL_VERSION)
+				serverHandshake -> new HandshakePacket(PROTOCOL_VERSION)
 		);
 	}
 

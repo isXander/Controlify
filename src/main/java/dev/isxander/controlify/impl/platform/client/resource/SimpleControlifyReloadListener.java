@@ -7,6 +7,7 @@
 package dev.isxander.controlify.impl.platform.client.resource;
 
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.profiling.ProfilerFiller;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
@@ -16,14 +17,16 @@ import java.util.concurrent.Executor;
 public interface SimpleControlifyReloadListener<T> extends ControlifyReloadListener {
 	@Override
 	default @NotNull CompletableFuture<Void> reload(
-			SharedState sharedState,
-			@NonNull Executor loadExecutor,
 			@NonNull PreparationBarrier preparationBarrier,
+			@NonNull ResourceManager resourceManager,
+			@NonNull ProfilerFiller loadProfiler,
+			@NonNull ProfilerFiller applyProfiler,
+			@NonNull Executor loadExecutor,
 			@NonNull Executor applyExecutor
 	) {
-		return load(sharedState.resourceManager(), loadExecutor)
+		return load(resourceManager, loadExecutor)
 				.thenCompose(preparationBarrier::wait)
-				.thenCompose(data -> apply(data, sharedState.resourceManager(), applyExecutor));
+				.thenCompose(data -> apply(data, resourceManager, applyExecutor));
 	}
 
 	/**

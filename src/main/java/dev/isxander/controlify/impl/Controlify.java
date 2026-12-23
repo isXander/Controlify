@@ -134,7 +134,7 @@ public class Controlify implements ControlifyApi {
 		this.config = new ConfigManager(
 				PlatformMainUtil.getConfigDir()
 		);
-		PlatformClientUtil.registerClientStopping(unused -> {
+		PlatformClientUtil.registerClientStopping(client -> {
 			this.getControllerCoordinator().ifPresent(ControllerCoordinator::close);
 			this.config.close();
 		});
@@ -200,11 +200,11 @@ public class Controlify implements ControlifyApi {
 			policy.set(ServerPolicy.fromBoolean(packet.allowed()));
 		});
 
-		PlatformClientUtil.registerClientDisconnected(unused2 -> {
+		PlatformClientUtil.registerClientDisconnected(client -> {
 			DebugLog.log("Disconnected from server, resetting server policies");
 			ServerPolicies.unsetAll();
 		});
-		PlatformClientUtil.registerClientTagsUpdated(unused3 -> {
+		PlatformClientUtil.registerClientTagsUpdated(client -> {
 			ContextualDomains.INSTANCE.invalidateResolvedFactGraphs();
 			RuleSetManager.GUIDE_RULES.invalidateResolvedRuleEngines();
 			RuleSetManager.TRIGGER_EFFECT_RULES.invalidateResolvedRuleEngines();
@@ -272,7 +272,7 @@ public class Controlify implements ControlifyApi {
 		if (!this.controllerCoordinator.initialize()) {
 			return;
 		}
-		PlatformClientUtil.registerClientTickStarted(unused4 -> this.fixedUpdate());
+		PlatformClientUtil.registerClientTickStarted(client -> this.fixedUpdate());
 
 		discoverControllers();
 
@@ -372,8 +372,6 @@ public class Controlify implements ControlifyApi {
 
 	private void updateActiveController(ControllerImpl controller, boolean givingInput) {
 		if (givingInput) {
-			minecraft.getFramerateLimitTracker().onInputReceived();
-
 			if (showMouseTicks > 0 && !mouseUsedThisFrame) {
 				this.endTemporaryCursor();
 			}
@@ -568,7 +566,7 @@ public class Controlify implements ControlifyApi {
 		if (MinecraftUtil.getScreen() != null) {
 			var mouseHandlerAccessor = (MouseHandlerAccessor) minecraft.mouseHandler;
 			if (hide && !ScreenRuntime.virtualMouse().map(mouse -> mouse.isEnabled()).orElse(false) && !ScreenRuntime.virtualMouse().map(mouse -> mouse.isRequired()).orElse(false) && moveMouse) {
-				long handle = minecraft.getWindow().handle();
+				long handle = minecraft.getWindow().getWindow();
 				// stop mouse hovering over last element before hiding cursor but don't actually move it
 				// so when the user switches back to mouse it will be in the same place
 				mouseHandlerAccessor.controlify$invokeOnMove(handle, -50, -50 /*? if >=26.3 {*//*, 0, 0*//*?}*/);

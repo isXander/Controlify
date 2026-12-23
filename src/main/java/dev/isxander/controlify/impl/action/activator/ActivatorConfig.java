@@ -53,8 +53,7 @@ public interface ActivatorConfig<T extends Activator> {
 		);
 
 		// Alternatives are accepted when decoding; encoding always uses the full object form.
-		return fullCodec.withAlternative(shorthandCodec)
-				.withAlternative(self.listOf(), CompoundActivator.Config::new)
+		return Codec.withAlternative(Codec.withAlternative(fullCodec, shorthandCodec), self.listOf(), CompoundActivator.Config::new)
 				.validate(config -> config.leaves().stream().filter(LeafConfig::editable).count() > 1
 						? DataResult.error(() -> "An activator may have at most one editable leaf")
 						: DataResult.success(config));

@@ -13,7 +13,8 @@ final class AimingItems {
 	/// A crossbow is not included: using it loads the bolt rather than aiming.
 	static boolean isAiming(UseAnim animation) {
 		return switch (animation) {
-			case BOW, TRIDENT, SPEAR, SPYGLASS -> true;
+			// 1.21.1: SPEAR is the trident throw
+			case BOW, SPEAR, SPYGLASS -> true;
 			default -> false;
 		};
 	}

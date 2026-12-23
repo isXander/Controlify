@@ -11,8 +11,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /// A custom slider, not a vanilla `AbstractSliderButton`, so Controlify has no built-in support for it.
@@ -29,14 +27,14 @@ public class SensitivityBar extends AbstractWidget {
 	}
 
 	@Override
-	public void onClick(MouseButtonEvent event, boolean doubleClick) {
-		BoatSettings.tiltSensitivity = Math.clamp((float) (event.x() - this.getX()) / this.getWidth(), 0f, 1f);
+	public void onClick(double mouseX, double mouseY) {
+		BoatSettings.tiltSensitivity = Math.clamp((float) (mouseX - this.getX()) / this.getWidth(), 0f, 1f);
 	}
 
 	@Override
-	public boolean keyPressed(KeyEvent event) {
-		if (event.key() == InputConstants.KEY_LEFT || event.key() == InputConstants.KEY_RIGHT) {
-			this.nudge(event.key() == InputConstants.KEY_LEFT ? -1 : 1);
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		if (keyCode == InputConstants.KEY_LEFT || keyCode == InputConstants.KEY_RIGHT) {
+			this.nudge(keyCode == InputConstants.KEY_LEFT ? -1 : 1);
 			return true;
 		}
 		return false;

@@ -59,7 +59,7 @@ public record FeedbackEffectPacket(
 
 	public static final StreamCodec<FriendlyByteBuf, FeedbackEffectPacket> CODEC = StreamCodec.of(
 			(buf, packet) -> {
-				buf.writeIdentifier(packet.effect());
+				buf.writeResourceLocation(packet.effect());
 
 				switch (packet.origin()) {
 					case null -> buf.writeByte(0);
@@ -76,7 +76,7 @@ public record FeedbackEffectPacket(
 				}
 
 				buf.writeVarInt(packet.groups().size());
-				packet.groups().forEach(buf::writeIdentifier);
+				packet.groups().forEach(buf::writeResourceLocation);
 
 				buf.writeVarInt(packet.params().size());
 				packet.params().forEach((name, value) -> {
@@ -85,7 +85,7 @@ public record FeedbackEffectPacket(
 				});
 			},
 			buf -> {
-				ResourceLocation effect = buf.readIdentifier();
+				ResourceLocation effect = buf.readResourceLocation();
 
 				Origin origin = switch (buf.readByte()) {
 					case 0 -> null;
@@ -100,7 +100,7 @@ public record FeedbackEffectPacket(
 				}
 				List<ResourceLocation> groups = new ArrayList<>(groupCount);
 				for (int i = 0; i < groupCount; i++) {
-					groups.add(buf.readIdentifier());
+					groups.add(buf.readResourceLocation());
 				}
 
 				int paramCount = buf.readVarInt();

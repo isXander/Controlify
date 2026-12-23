@@ -109,7 +109,7 @@ public final class BoatActions {
 		if (boating && !wasBoating && ControlifyApi.get().currentInputMode().isController()) {
 			// #region glyph
 			Component hint = Component.translatable("examplemod.hint.horn", ActionGlyphs.action(HORN));
-			minecraft.player.sendOverlayMessage(hint);
+			minecraft.player.displayClientMessage(hint, true);
 			// #endregion glyph
 		}
 		wasBoating = boating;

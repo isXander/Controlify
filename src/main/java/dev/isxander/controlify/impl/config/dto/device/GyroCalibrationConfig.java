@@ -16,6 +16,6 @@ public record GyroCalibrationConfig(
 		Vector3fc offset
 ) {
 	public static final Codec<GyroCalibrationConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			ExtraCodecs.VECTOR3F.optionalFieldOf("offset", new Vector3f()).forGetter(GyroCalibrationConfig::offset)
+			ExtraCodecs.VECTOR3F.optionalFieldOf("offset", new Vector3f()).forGetter(config -> new Vector3f(config.offset()))
 	).apply(instance, GyroCalibrationConfig::new));
 }

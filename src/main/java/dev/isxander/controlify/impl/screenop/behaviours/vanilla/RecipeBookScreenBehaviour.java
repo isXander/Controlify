@@ -14,10 +14,8 @@ import dev.isxander.controlify.mixins.feature.virtualmouse.snapping.RecipeBookCo
 import dev.isxander.controlify.impl.virtualmouse.SnapUtils;
 import dev.isxander.controlify.mixins.feature.virtualmouse.snapping.RecipeBookPageAccessor;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.MouseButtonInfo;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -26,9 +24,9 @@ public final class RecipeBookScreenBehaviour implements ScreenBehaviour {
 
 	private final RecipeBookScreenAccessor recipeBookScreenAccessor;
 
-	private final ScreenContext<? extends AbstractRecipeBookScreen<?>> context;
+	private final ScreenContext<? extends AbstractContainerScreen<?>> context;
 
-	public RecipeBookScreenBehaviour(ScreenContext<? extends AbstractRecipeBookScreen<?>> context) {
+	public RecipeBookScreenBehaviour(ScreenContext<? extends AbstractContainerScreen<?>> context) {
 		this.context = context;
 		this.recipeBookScreenAccessor = (RecipeBookScreenAccessor) context.screen();
 	}
@@ -40,7 +38,7 @@ public final class RecipeBookScreenBehaviour implements ScreenBehaviour {
 			return;
 		}
 
-		RecipeBookComponent<?> recipeBookComponent = recipeBookScreenAccessor.controlify$getRecipeBookComponent();
+		RecipeBookComponent recipeBookComponent = recipeBookScreenAccessor.controlify$getRecipeBookComponent();
 
 		if (!recipeBookComponent.isVisible()) {
 			next.run();
@@ -65,9 +63,7 @@ public final class RecipeBookScreenBehaviour implements ScreenBehaviour {
 					button = tabs.get(index - 1);
 				}
 				if (button != null) {
-					recipeBookComponent.mouseClicked(new MouseButtonEvent(
-							button.getX(), button.getY(),
-							new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+					recipeBookComponent.mouseClicked(button.getX(), button.getY(), InputConstants.MOUSE_BUTTON_LEFT);
 				}
 			}
 		}
@@ -82,6 +78,6 @@ public final class RecipeBookScreenBehaviour implements ScreenBehaviour {
 	}
 
 	public interface RecipeBookScreenAccessor {
-		RecipeBookComponent<?> controlify$getRecipeBookComponent();
+		RecipeBookComponent controlify$getRecipeBookComponent();
 	}
 }

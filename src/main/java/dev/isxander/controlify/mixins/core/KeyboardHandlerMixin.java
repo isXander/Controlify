@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.Mixin;
 //? if <26.3 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.platform.Window;
 import dev.isxander.controlify.impl.Controlify;
 import dev.isxander.controlify.api.InputMode;
 import net.minecraft.client.KeyboardHandler;
@@ -30,15 +29,13 @@ public class KeyboardHandlerMixin {
 			method = "setup",
 			at = @At(
 					value = "INVOKE",
-					target = "Lcom/mojang/blaze3d/platform/InputConstants;setupKeyboardCallbacks(Lcom/mojang/blaze3d/platform/Window;Lorg/lwjgl/glfw/GLFWKeyCallbackI;Lorg/lwjgl/glfw/GLFWCharCallbackI;Lorg/lwjgl/glfw/GLFWPreeditCallbackI;Lorg/lwjgl/glfw/GLFWIMEStatusCallbackI;)V"
+					target = "Lcom/mojang/blaze3d/platform/InputConstants;setupKeyboardCallbacks(JLorg/lwjgl/glfw/GLFWKeyCallbackI;Lorg/lwjgl/glfw/GLFWCharModsCallbackI;)V"
 			)
 	)
 	private void wrapKeyboardEvents(
-			Window window,
+			long window,
 			GLFWKeyCallbackI keyPressCallback,
-			GLFWCharCallbackI charTypedCallback,
-			GLFWPreeditCallbackI preeditCallback,
-			GLFWIMEStatusCallbackI imeStatusCallback,
+			GLFWCharModsCallbackI charTypedCallback,
 			Operation<Void> original
 	) {
 		original.call(
@@ -47,15 +44,10 @@ public class KeyboardHandlerMixin {
 					onKeyboardInput();
 					keyPressCallback.invoke(w, k, s, a, m);
 				},
-				(GLFWCharCallbackI) (w, c) -> {
+				(GLFWCharModsCallbackI) (w, c, m) -> {
 					onKeyboardInput();
-					charTypedCallback.invoke(w, c);
-				},
-				(GLFWPreeditCallbackI) (w, pc, s, bc, bs, fb, c) -> {
-					onKeyboardInput();
-					preeditCallback.invoke(w, pc, s, bc, bs, fb, c);
-				},
-				imeStatusCallback
+					charTypedCallback.invoke(w, c, m);
+				}
 		);
 	}
 

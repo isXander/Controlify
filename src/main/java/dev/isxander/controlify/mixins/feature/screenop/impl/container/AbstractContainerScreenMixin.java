@@ -6,29 +6,19 @@
  */
 package dev.isxander.controlify.mixins.feature.screenop.impl.container;
 
-import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.screenop.behaviours.vanilla.ContainerScreenBehaviour;
-import dev.isxander.controlify.impl.screenop.behaviours.vanilla.ItemSlotControllerAction;
-import net.minecraft.client.gui.ItemSlotMouseAction;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
 //? if >=26.4 {
 /*import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
-*///?} else {
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import dev.isxander.controlify.impl.Controlify;
-import org.spongepowered.asm.mixin.injection.At;
-//?}
-
-import java.util.List;
+*///?}
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin implements ContainerScreenBehaviour.Access {
@@ -42,7 +32,7 @@ public abstract class AbstractContainerScreenMixin implements ContainerScreenBeh
 	protected abstract @Nullable SlotWidget getHoveredSlot();
 
 	@Shadow
-	protected abstract void slotClicked(@Nullable SlotWidget slotWidget, int slotId, int buttonNum, ClickType containerInput);
+	protected abstract void slotClicked(@Nullable SlotWidget slotWidget, int slotId, int buttonNum, ContainerInput containerInput);
 
 	@Shadow
 	protected abstract boolean hasClickedOutside(double mx, double my);
@@ -59,7 +49,7 @@ public abstract class AbstractContainerScreenMixin implements ContainerScreenBeh
 	}
 
 	@Override
-	public void controlify$clickSlot(@Nullable Slot slot, int slotId, int button, @NonNull ClickType input) {
+	public void controlify$clickSlot(@Nullable Slot slot, int slotId, int button, @NonNull ContainerInput input) {
 		this.slotClicked(this.controlify$findSlotWidget(slot), slotId, button, input);
 	}
 
@@ -108,11 +98,7 @@ public abstract class AbstractContainerScreenMixin implements ContainerScreenBeh
 	);
 
 	@Shadow
-	protected abstract boolean hasClickedOutside(double mx, double my, int xo, int yo);
-
-	@Shadow
-	@Final
-	private List<ItemSlotMouseAction> itemSlotMouseActions;
+	protected abstract boolean hasClickedOutside(double mx, double my, int xo, int yo, int button);
 
 	@Override
 	public @Nullable Slot controlify$getHoveredSlot() {
@@ -121,35 +107,12 @@ public abstract class AbstractContainerScreenMixin implements ContainerScreenBeh
 
 	@Override
 	public boolean controlify$hasClickedOutside(double mouseX, double mouseY) {
-		return this.hasClickedOutside(mouseX, mouseY, this.leftPos, this.topPos);
+		return this.hasClickedOutside(mouseX, mouseY, this.leftPos, this.topPos, 0);
 	}
 
 	@Override
 	public void controlify$clickSlot(@Nullable Slot slot, int slotId, int button, @NonNull ClickType input) {
 		this.slotClicked(slot, slotId, button, input);
-	}
-
-	@Override
-	public boolean controlify$handleItemSlotActions(@NonNull ControllerImpl controller) {
-		for (ItemSlotMouseAction itemSlotMouseAction : this.itemSlotMouseActions) {
-			if (itemSlotMouseAction instanceof ItemSlotControllerAction itemSlotControllerAction
-				&& itemSlotMouseAction.matches(this.hoveredSlot)
-				&& itemSlotControllerAction.controlify$onControllerInput(this.hoveredSlot.getItem(), this.hoveredSlot.index, controller)) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	@ModifyExpressionValue(
-			method = "mouseScrolled",
-			at = @At(
-					value = "INVOKE",
-					target = "Lnet/minecraft/world/inventory/Slot;hasItem()Z"
-			)
-	)
-	private boolean allowItemSlotScrolling(boolean original) {
-		return original && !Controlify.instance().currentInputMode().isController();
 	}
 	//?}
 }

@@ -9,21 +9,17 @@ package dev.isxander.controlify.mixins.feature.screenop.impl.container;
 import dev.isxander.controlify.impl.screenop.behaviours.vanilla.RecipeBookScreenBehaviour;
 import net.minecraft.client.gui.screens.inventory.*;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
-import org.spongepowered.asm.mixin.Final;
+import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 
-@Mixin(AbstractRecipeBookScreen.class)
+// 1.21.1: these screens share no recipe book superclass
+@Mixin({InventoryScreen.class, CraftingScreen.class, AbstractFurnaceScreen.class})
 public abstract class AbstractRecipeBookScreenMixin
 		implements RecipeBookScreenBehaviour.RecipeBookScreenAccessor {
 
-	@Shadow
-	@Final
-	private RecipeBookComponent<?> recipeBookComponent;
-
 	@Override
-	public RecipeBookComponent<?> controlify$getRecipeBookComponent() {
-		return this.recipeBookComponent;
+	public RecipeBookComponent controlify$getRecipeBookComponent() {
+		return ((RecipeUpdateListener) this).getRecipeBookComponent();
 	}
 
 }

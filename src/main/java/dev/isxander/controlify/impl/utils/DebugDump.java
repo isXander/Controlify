@@ -31,7 +31,7 @@ public class DebugDump {
 		dump.line("CONTROLIFY DEBUG DUMP - ", formattedDate, '\n');
 
 		dump.line("Controlify version: ", PlatformMainUtil.getControlifyVersion());
-		dump.line("Minecraft version: ", SharedConstants.getCurrentVersion().name());
+		dump.line("Minecraft version: ", SharedConstants.getCurrentVersion().getName());
 
 		if (PlatformMainUtil.getEnv() == Environment.CLIENT) {
 			dump.line("Client").pushIndent();

@@ -54,7 +54,7 @@ public class SDLNativesLoader {
 
 	private static Optional<Sdl> loadFromControlifyNatives(List<SdlLoader> serviceLoader) {
 		SdlLoader sdlLoader = serviceLoader.stream()
-			.filter(loader -> loader.name().equals("ffm"))
+			.filter(loader -> loader.name().equals("jna"))
 			.findAny().orElse(null);
 
 		if (sdlLoader == null) {
@@ -83,7 +83,7 @@ public class SDLNativesLoader {
 		}
 
 		SdlLoader sdlLoader = serviceLoader.stream()
-			.filter(loader -> loader.name().equals("ffm"))
+			.filter(loader -> loader.name().equals("jna"))
 			.findAny().orElse(null);
 
 		if (sdlLoader == null) {
@@ -93,7 +93,7 @@ public class SDLNativesLoader {
 		Optional<Sdl> sdl =  PlatformMainUtil.getModFileInputStream("controlify", NATIVE_SDL_PATH)
 			.flatMap(path -> loadFromInputStream(sdlLoader, path));
 
-		sdl.ifPresent(unused2 -> LOGGER.log("Loaded SDL from controlify"));
+		sdl.ifPresent(unused -> LOGGER.log("Loaded SDL from controlify"));
 
 		return sdl;
 	}
@@ -125,7 +125,7 @@ public class SDLNativesLoader {
 
 	private static Optional<Sdl> loadFromSystem(List<SdlLoader> serviceLoader) {
 		SdlLoader sdlLoader = serviceLoader.stream()
-			.filter(loader -> loader.name().equals("ffm"))
+			.filter(loader -> loader.name().equals("jna"))
 			.findAny().orElse(null);
 
 		if (sdlLoader == null) {
@@ -134,7 +134,7 @@ public class SDLNativesLoader {
 
 		try {
 			Optional<Sdl> sdl = Optional.ofNullable(sdlLoader.create());
-			sdl.ifPresent(unused3 -> LOGGER.log("Loaded SDL from system"));
+			sdl.ifPresent(unused -> LOGGER.log("Loaded SDL from system"));
 			return sdl;
 		} catch (UnsatisfiedLinkError e) {
 			LOGGER.warn("System did not provide SDL", e);

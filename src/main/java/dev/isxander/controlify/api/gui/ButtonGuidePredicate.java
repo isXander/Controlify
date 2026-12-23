@@ -18,6 +18,6 @@ public interface ButtonGuidePredicate<T> {
 
 	/// Always display the button guide.
 	static <T> ButtonGuidePredicate<T> always() {
-		return unused -> true;
+		return button -> true;
 	}
 }

@@ -28,9 +28,9 @@ public class BoatSettingsScreen extends Screen {
 	@Override
 	protected void init() {
 		int x = this.width / 2 - 100;
-		this.addRenderableWidget(new StringWidget(x, 40, 200, 12, Component.translatable("examplemod.settings.name"), this.font));
+		this.addRenderableWidget(new StringWidget(x, 40, 200, 12, Component.translatable("examplemod.settings.name"), this.font).alignLeft());
 		this.addRenderableWidget(new NameField(x, 54, 200, 20));
-		this.addRenderableWidget(new StringWidget(x, 84, 200, 12, Component.translatable("examplemod.settings.sensitivity"), this.font));
+		this.addRenderableWidget(new StringWidget(x, 84, 200, 12, Component.translatable("examplemod.settings.sensitivity"), this.font).alignLeft());
 		this.addRenderableWidget(new SensitivityBar(x, 98, 200, 12));
 
 		this.resetButton = this.addRenderableWidget(Button.builder(

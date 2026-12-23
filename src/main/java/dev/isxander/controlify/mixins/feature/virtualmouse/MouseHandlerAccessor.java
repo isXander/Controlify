@@ -21,8 +21,8 @@ public interface MouseHandlerAccessor {
 	void controlify$invokeOnMove(long window, double x, double y);
 	//?}
 
-	@Invoker("onButton")
-	void controlify$invokeOnButton(long l, net.minecraft.client.input.MouseButtonInfo mouseButtonInfo, int i);
+	@Invoker("onPress")
+	void controlify$invokeOnPress(long window, int button, int action, int modifiers);
 
 	@Invoker("onScroll")
 	void controlify$invokeOnScroll(long window, double scrollDeltaX, double scrollDeltaY);

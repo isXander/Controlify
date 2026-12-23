@@ -75,7 +75,7 @@ public final class ScreenRuntime {
 	public static void update() {
 		var context = current();
 		if (context != null) {
-			context.update(Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks());
+			context.update(Minecraft.getInstance().getTimer().getRealtimeDeltaTicks());
 		}
 	}
 }

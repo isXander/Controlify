@@ -98,7 +98,7 @@ class DeadzoneStageTest {
 	void changedDeadzoneAppliesOnNextFrameWithoutAxisMovement() {
 		float[] threshold = {0.5f};
 		var stage = stage(0.5f);
-		stage.setDeadzoneSupplier(unused -> threshold[0]);
+		stage.setDeadzoneSupplier(group -> threshold[0]);
 		List<PhysicalSignal> output = new ArrayList<>();
 		stage.onEvent(new PhysicalInputSignal.AxisMoved(1, UP, 0.4f), output::add);
 		output.clear();
@@ -116,7 +116,7 @@ class DeadzoneStageTest {
 				new DeadzoneGroup.Dimension(UP, DOWN),
 				new DeadzoneGroup.Dimension(LEFT, RIGHT)
 		))));
-		stage.setDeadzoneSupplier(unused2 -> threshold);
+		stage.setDeadzoneSupplier(group -> threshold);
 		return stage;
 	}
 

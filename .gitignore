@@ -11,3 +11,6 @@ build
 
 # Locally built, not yet released dependencies of this branch
 /.local-maven
+
+# Written by log4j when a tool or test runs from here
+/logs

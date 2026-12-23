@@ -9,8 +9,6 @@ package dev.isxander.controlify.impl.gui.keyboard;
 import dev.isxander.controlify.api.gui.keyboard.InputTarget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
 
 public record EditBoxInputTarget(EditBox editBox) implements InputTarget {
 
@@ -22,7 +20,7 @@ public record EditBoxInputTarget(EditBox editBox) implements InputTarget {
 	@Override
 	public boolean acceptChar(char ch, int modifiers) {
 		this.enterEditMode();
-		this.editBox.charTyped(new CharacterEvent(ch));
+		this.editBox.charTyped(ch, modifiers);
 		return true;
 	}
 
@@ -34,7 +32,7 @@ public record EditBoxInputTarget(EditBox editBox) implements InputTarget {
 	@Override
 	public boolean acceptKeyCode(int keycode, int scancode, int modifiers) {
 		this.enterEditMode();
-		this.editBox.keyPressed(dev.isxander.controlify.impl.utils.KeyEvents.of(keycode, scancode, modifiers));
+		this.editBox.keyPressed(keycode, scancode, modifiers);
 		return true;
 	}
 

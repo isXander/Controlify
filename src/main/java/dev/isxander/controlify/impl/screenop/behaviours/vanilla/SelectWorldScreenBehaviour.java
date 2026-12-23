@@ -9,7 +9,6 @@ package dev.isxander.controlify.impl.screenop.behaviours.vanilla;
 import dev.isxander.controlify.api.controller.Controller;
 import dev.isxander.controlify.api.screenop.*;
 import dev.isxander.controlify.impl.action.ControlifyActions;
-import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import dev.isxander.controlify.mixins.feature.screenop.impl.outofgame.SelectWorldScreenAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -30,7 +29,7 @@ public final class SelectWorldScreenBehaviour implements ScreenBehaviour {
 		if (ControlifyActions.GUI_ABSTRACT_ACTION_1.on(controller).pulse().consumeAllPulses()) {
 			context.playClickSound();
 			var minecraft = Minecraft.getInstance();
-			CreateWorldScreen.openFresh(minecraft, () -> MinecraftUtil.setScreen(screen));
+			CreateWorldScreen.openFresh(minecraft, screen);
 			return;
 		}
 

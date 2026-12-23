@@ -52,7 +52,7 @@ public class PositionedComponent<T extends RenderComponent> implements Renderabl
 	}
 
 	public void extractComponentRenderState(GuiGraphics graphics, float deltaTime) {
-		component.render(graphics, x, y, deltaTime);
+		component.extractRenderState(graphics, x, y, deltaTime);
 	}
 
 	public int x() {

@@ -32,7 +32,7 @@ public class TabNavigationBarMixin {
 	//? if >=26.2 {
 	//@Inject(method = "extractWidgetRenderState", at = @At("RETURN"))
 	//?} else {
-	@Inject(method = "extractRenderState", at = @At("RETURN"))
+	@Inject(method = "render", at = @At("RETURN"))
 	//?}
 	private void renderControllerButtonOverlay(GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/, CallbackInfo ci) {
 		if (Controlify.instance().currentInputMode().isController()) {

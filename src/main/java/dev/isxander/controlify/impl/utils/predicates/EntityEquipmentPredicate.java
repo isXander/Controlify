@@ -11,9 +11,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 
 //? if >=26.2 {
-//import net.minecraft.advancements.critereon.ItemPredicate;
-//?} else {
-import net.minecraft.advancements.critereon.ItemPredicate;
+//import net.minecraft.advancements.predicates.ItemPredicate;
 //?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -21,25 +19,25 @@ import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
 
 public record EntityEquipmentPredicate(
-		Optional<ItemPredicate> head,
-		Optional<ItemPredicate> chest,
-		Optional<ItemPredicate> legs,
-		Optional<ItemPredicate> feet,
-		Optional<ItemPredicate> body,
-		Optional<ItemPredicate> mainhand,
-		Optional<ItemPredicate> offhand,
-		Optional<ItemPredicate> saddle
+		Optional<ClientItemPredicate> head,
+		Optional<ClientItemPredicate> chest,
+		Optional<ClientItemPredicate> legs,
+		Optional<ClientItemPredicate> feet,
+		Optional<ClientItemPredicate> body,
+		Optional<ClientItemPredicate> mainhand,
+		Optional<ClientItemPredicate> offhand,
+		Optional<ClientItemPredicate> saddle
 ) {
 	public static final Codec<EntityEquipmentPredicate> CODEC = RecordCodecBuilder.create(
 			i -> i.group(
-							ItemPredicate.CODEC.optionalFieldOf("head").forGetter(EntityEquipmentPredicate::head),
-							ItemPredicate.CODEC.optionalFieldOf("chest").forGetter(EntityEquipmentPredicate::chest),
-							ItemPredicate.CODEC.optionalFieldOf("legs").forGetter(EntityEquipmentPredicate::legs),
-							ItemPredicate.CODEC.optionalFieldOf("feet").forGetter(EntityEquipmentPredicate::feet),
-							ItemPredicate.CODEC.optionalFieldOf("body").forGetter(EntityEquipmentPredicate::body),
-							ItemPredicate.CODEC.optionalFieldOf("mainhand").forGetter(EntityEquipmentPredicate::mainhand),
-							ItemPredicate.CODEC.optionalFieldOf("offhand").forGetter(EntityEquipmentPredicate::offhand),
-							ItemPredicate.CODEC.optionalFieldOf("saddle").forGetter(EntityEquipmentPredicate::saddle)
+							ClientItemPredicate.CODEC.optionalFieldOf("head").forGetter(EntityEquipmentPredicate::head),
+							ClientItemPredicate.CODEC.optionalFieldOf("chest").forGetter(EntityEquipmentPredicate::chest),
+							ClientItemPredicate.CODEC.optionalFieldOf("legs").forGetter(EntityEquipmentPredicate::legs),
+							ClientItemPredicate.CODEC.optionalFieldOf("feet").forGetter(EntityEquipmentPredicate::feet),
+							ClientItemPredicate.CODEC.optionalFieldOf("body").forGetter(EntityEquipmentPredicate::body),
+							ClientItemPredicate.CODEC.optionalFieldOf("mainhand").forGetter(EntityEquipmentPredicate::mainhand),
+							ClientItemPredicate.CODEC.optionalFieldOf("offhand").forGetter(EntityEquipmentPredicate::offhand),
+							ClientItemPredicate.CODEC.optionalFieldOf("saddle").forGetter(EntityEquipmentPredicate::saddle)
 					)
 					.apply(i, EntityEquipmentPredicate::new)
 	);
@@ -60,7 +58,7 @@ public record EntityEquipmentPredicate(
 				return false;
 			} else if (this.offhand.isPresent() && !ClientPredicateUtils.matches(this.offhand.get(), livingEntity.getItemBySlot(EquipmentSlot.OFFHAND))) {
 				return false;
-			} else if (this.saddle.isPresent() && !ClientPredicateUtils.matches(this.saddle.get(), livingEntity.getItemBySlot(EquipmentSlot.SADDLE))) {
+			} else if (this.saddle.isPresent() && !ClientPredicateUtils.matches(this.saddle.get(), LaterVersionContent.getSaddle(livingEntity))) {
 				return false;
 			}
 

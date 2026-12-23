@@ -37,7 +37,7 @@ public sealed interface MappingEntry {
 
 			@Override
 			public PhysicalInputSignal apply(PhysicalInputSignal signal) {
-				if (signal instanceof PhysicalInputSignal.ButtonChanged(long timeNanos, var unused, boolean state)) {
+				if (signal instanceof PhysicalInputSignal.ButtonChanged(long timeNanos, ResourceLocation input, boolean state)) {
 					return new PhysicalInputSignal.ButtonChanged(timeNanos, to, invert != state);
 				}
 				return signal;
@@ -51,7 +51,7 @@ public sealed interface MappingEntry {
 
 			@Override
 			public PhysicalInputSignal apply(PhysicalInputSignal signal) {
-				if (signal instanceof PhysicalInputSignal.ButtonChanged(long timeNanos, var unused2, boolean state)) {
+				if (signal instanceof PhysicalInputSignal.ButtonChanged(long timeNanos, ResourceLocation input, boolean state)) {
 					return new PhysicalInputSignal.AxisMoved(timeNanos, this.to, state ? onState : offState);
 				}
 				return signal;
@@ -67,7 +67,7 @@ public sealed interface MappingEntry {
 
 			@Override
 			public PhysicalInputSignal apply(PhysicalInputSignal signal) {
-				if (signal instanceof PhysicalInputSignal.AxisMoved(long timeNanos, var unused3, float value)) {
+				if (signal instanceof PhysicalInputSignal.AxisMoved(long timeNanos, ResourceLocation input, float value)) {
 					return new PhysicalInputSignal.ButtonChanged(timeNanos, to, value >= threshold);
 				}
 				return signal;
@@ -81,7 +81,7 @@ public sealed interface MappingEntry {
 
 			@Override
 			public PhysicalInputSignal apply(PhysicalInputSignal signal) {
-				if (signal instanceof PhysicalInputSignal.AxisMoved(long timeNanos, var unused4, float value)) {
+				if (signal instanceof PhysicalInputSignal.AxisMoved(long timeNanos, ResourceLocation input, float value)) {
 					float clampedInput = Math.clamp(value, Math.min(minIn, maxIn), Math.max(minIn, maxIn));
 					float output = minIn == maxIn ? minOut : MthExt.remap(clampedInput, minIn, maxIn, minOut, maxOut);
 					return new PhysicalInputSignal.AxisMoved(timeNanos, to, Math.clamp(output, 0f, 1f));

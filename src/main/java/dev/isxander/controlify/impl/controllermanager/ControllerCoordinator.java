@@ -326,7 +326,7 @@ public class ControllerCoordinator implements AutoCloseable {
 	}
 
 	private void setHeld(ControllerImpl controller, ResourceLocation input, boolean held) {
-		Set<ResourceLocation> inputs = this.heldInputs.computeIfAbsent(controller, unused -> new HashSet<>());
+		Set<ResourceLocation> inputs = this.heldInputs.computeIfAbsent(controller, key -> new HashSet<>());
 		if (held) {
 			inputs.add(input);
 			this.controllersWithInput.add(controller);

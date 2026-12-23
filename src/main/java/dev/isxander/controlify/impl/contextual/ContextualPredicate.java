@@ -11,11 +11,12 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.isxander.controlify.impl.utils.codec.CExtraCodecs;
 import dev.isxander.controlify.impl.utils.predicates.ClientEntityPredicate;
+import dev.isxander.controlify.impl.utils.predicates.ClientItemPredicate;
 import dev.isxander.controlify.impl.utils.predicates.ClientPredicateUtils;
 //? if >=26.2 {
 //import net.minecraft.advancements.predicates.*;
 //?} else {
-import net.minecraft.advancements.criterion.*;
+import net.minecraft.advancements.critereon.*;
 //?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -34,12 +35,12 @@ public sealed interface ContextualPredicate {
 		return CExtraCodecs.fuzzy(
 				List.of(Fact.CODEC, Item.CODEC, Block.CODEC, Entity.CODEC, compoundCodec, Static.CODEC),
 				predicate -> switch (predicate) {
-					case Fact unused -> Fact.CODEC;
-					case Item unused2 -> Item.CODEC;
-					case Block unused3 -> Block.CODEC;
-					case Entity unused4 -> Entity.CODEC;
-					case Compound unused5 -> compoundCodec;
-					case Static unused6 -> Static.CODEC;
+					case Fact fact -> Fact.CODEC;
+					case Item item -> Item.CODEC;
+					case Block block -> Block.CODEC;
+					case Entity entity -> Entity.CODEC;
+					case Compound compound -> compoundCodec;
+					case Static staticPredicate -> Static.CODEC;
 				}
 		);
 	});
@@ -126,7 +127,7 @@ public sealed interface ContextualPredicate {
 
 		private static final Codec<Fact> COMPACT_CODEC = ResourceLocation.CODEC.xmap(Fact::new, Fact::fact);
 
-		private static final Codec<Fact> CODEC = FULL_CODEC.withAlternative(COMPACT_CODEC);
+		private static final Codec<Fact> CODEC = Codec.withAlternative(FULL_CODEC, COMPACT_CODEC);
 
 		@Override
 		public boolean matches(ContextualState state) {
@@ -144,10 +145,10 @@ public sealed interface ContextualPredicate {
 		}
 	}
 
-	record Item(ResourceLocation slot, ItemPredicate item) implements ContextualPredicate {
+	record Item(ResourceLocation slot, ClientItemPredicate item) implements ContextualPredicate {
 		private static final Codec<Item> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				ResourceLocation.CODEC.fieldOf("slot").forGetter(Item::slot),
-				ItemPredicate.CODEC.fieldOf("item").forGetter(Item::item)
+				ClientItemPredicate.CODEC.fieldOf("item").forGetter(Item::item)
 		).apply(instance, Item::new));
 
 		@Override

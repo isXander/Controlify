@@ -17,6 +17,11 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+
+import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.List;
 
 /// Tells whether a block has its own use behaviour, by checking if its class overrides
 /// [BlockBehaviour]'s `useWithoutItem` or `useItemOn`.
@@ -26,20 +31,19 @@ import org.jspecify.annotations.NonNull;
 /// signal. It is true for blocks that only react in some states or to some items (an iron door, a
 /// cauldron), and false for blocks that mods make usable through events instead of an override.
 public final class BlockUseBehaviour {
-	private static final String USE_WITHOUT_ITEM = "useWithoutItem";
 	private static final Class<?>[] USE_WITHOUT_ITEM_PARAMS = {
 			BlockState.class, Level.class, BlockPos.class, Player.class, BlockHitResult.class
 	};
+	private static final String USE_WITHOUT_ITEM = findName(USE_WITHOUT_ITEM_PARAMS);
 
-	private static final String USE_ITEM_ON = "useItemOn";
 	private static final Class<?>[] USE_ITEM_ON_PARAMS = {
 			ItemStack.class, BlockState.class, Level.class, BlockPos.class, Player.class, InteractionHand.class, BlockHitResult.class
 	};
+	private static final String USE_ITEM_ON = findName(USE_ITEM_ON_PARAMS);
 
-	/// False if the base methods can't be found by name, in which case every block counts as usable
+	/// False if the base methods can't be found, in which case every block counts as usable
 	/// rather than none.
-	private static final boolean AVAILABLE = declares(BlockBehaviour.class, USE_WITHOUT_ITEM, USE_WITHOUT_ITEM_PARAMS)
-			&& declares(BlockBehaviour.class, USE_ITEM_ON, USE_ITEM_ON_PARAMS);
+	private static final boolean AVAILABLE = USE_WITHOUT_ITEM != null && USE_ITEM_ON != null;
 
 	/// A lazy per-class cache. Each class only checks its own methods, then defers to its superclass's
 	/// cached answer, so a class hierarchy is walked once however many blocks share it.
@@ -72,6 +76,16 @@ public final class BlockUseBehaviour {
 			// a class whose methods can't be resolved, such as one referencing a missing optional dependency
 			return true;
 		}
+	}
+
+	// 1.21.1: Fabric runs on intermediary names, so the methods are found by their parameters instead of by name
+	private static @Nullable String findName(Class<?>[] params) {
+		List<String> names = Arrays.stream(BlockBehaviour.class.getDeclaredMethods())
+				.filter(method -> Arrays.equals(method.getParameterTypes(), params))
+				.map(Method::getName)
+				.distinct()
+				.toList();
+		return names.size() == 1 ? names.getFirst() : null;
 	}
 
 	private static boolean declares(Class<?> type, String name, Class<?>[] params) {

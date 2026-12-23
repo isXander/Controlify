@@ -16,10 +16,10 @@ import dev.isxander.controlify.mixins.feature.virtualmouse.MouseHandlerAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenDirection;
-import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import org.joml.*;
+import org.lwjgl.glfw.GLFW;
 
 import java.lang.Math;
 import java.util.*;
@@ -42,6 +42,7 @@ public final class VirtualMouseState implements VirtualMouse {
 	private double scrollY;
 	private boolean leftClickDown;
 	private boolean rightClickDown;
+	private boolean simulatingShift;
 	private Set<SnapPoint> snapPoints = Set.of();
 	private @Nullable SnapPoint lastSnappedPoint;
 	private final Vector2d previousMoveImpulse = new Vector2d();
@@ -204,7 +205,7 @@ public final class VirtualMouseState implements VirtualMouse {
 			currentX = newX;
 			currentY = newY;
 			((MouseHandlerAccessor) minecraft.mouseHandler).controlify$invokeOnMove(
-					minecraft.getWindow().handle(), newX, newY /*? if >=26.3 {*//*, relX, relY*//*?}*/);
+					minecraft.getWindow().getWindow(), newX, newY /*? if >=26.3 {*//*, relX, relY*//*?}*/);
 		}
 	}
 
@@ -223,13 +224,24 @@ public final class VirtualMouseState implements VirtualMouse {
 			scrollX = 0;
 		}
 		if (x != 0 || y != 0) {
-			((MouseHandlerAccessor) minecraft.mouseHandler).controlify$invokeOnScroll(minecraft.getWindow().handle(), x, y);
+			((MouseHandlerAccessor) minecraft.mouseHandler).controlify$invokeOnScroll(minecraft.getWindow().getWindow(), x, y);
 		}
 	}
 
 	private void simulateMousePress(int button, int action, int modifiers) {
-		((MouseHandlerAccessor) minecraft.mouseHandler).controlify$invokeOnButton(
-				minecraft.getWindow().handle(), new MouseButtonInfo(button, modifiers), action);
+		// 1.21.1: screens poll the shift key instead of reading the click's modifiers, see InputConstantsMixin
+		simulatingShift = (modifiers & GLFW.GLFW_MOD_SHIFT) != 0;
+		try {
+			((MouseHandlerAccessor) minecraft.mouseHandler).controlify$invokeOnPress(
+					minecraft.getWindow().getWindow(), button, action, modifiers);
+		} finally {
+			simulatingShift = false;
+		}
+	}
+
+	/// Whether a simulated click with the shift modifier is being handled right now.
+	public boolean isSimulatingShift() {
+		return simulatingShift;
 	}
 
 	public void releaseClicks() {
@@ -275,8 +287,8 @@ public final class VirtualMouseState implements VirtualMouse {
 		}
 
 		while (isEnabled() && context.isCurrentScreen() && ControlifyActions.VMOUSE_SHIFT_CLICK.on(controller).pulse().consumePulse()) {
-			this.simulateMousePress(InputConstants.MOUSE_BUTTON_LEFT, InputConstants.PRESS, InputConstants.MOD_SHIFT);
-			this.simulateMousePress(InputConstants.MOUSE_BUTTON_LEFT, InputConstants.RELEASE, InputConstants.MOD_SHIFT);
+			this.simulateMousePress(InputConstants.MOUSE_BUTTON_LEFT, InputConstants.PRESS, GLFW.GLFW_MOD_SHIFT);
+			this.simulateMousePress(InputConstants.MOUSE_BUTTON_LEFT, InputConstants.RELEASE, GLFW.GLFW_MOD_SHIFT);
 		}
 	}
 
@@ -379,7 +391,7 @@ public final class VirtualMouseState implements VirtualMouse {
 		double relX = newX - currentX;
 		double relY = newY - currentY;
 
-		var windowHandle = minecraft.getWindow().handle();
+		var windowHandle = minecraft.getWindow().getWindow();
 		((MouseHandlerAccessor) minecraft.mouseHandler).controlify$invokeOnMove(windowHandle, newX, newY /*? if >=26.3 {*//*, relX, relY*//*?}*/);
 
 		currentX = targetX = newX;

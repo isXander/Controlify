@@ -109,8 +109,8 @@ public class GuideInstanceImpl<C extends Context> implements GuideInstance<C> {
 	}
 
 	@Override
-	public void render(@NonNull GuiGraphics graphics, boolean bottomAligned, boolean textContrast, int guiScale) {
-		GuideRenderer.render(
+	public void extractRenderState(@NonNull GuiGraphics graphics, boolean bottomAligned, boolean textContrast, int guiScale) {
+		GuideRenderer.extractRenderState(
 				graphics,
 				this,
 				Minecraft.getInstance(),

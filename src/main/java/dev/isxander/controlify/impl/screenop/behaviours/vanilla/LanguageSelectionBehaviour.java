@@ -41,7 +41,7 @@ public final class LanguageSelectionBehaviour implements ElementBehaviour {
 		MinecraftUtil.setScreen(((OptionsSubScreenAccessor) screen.screen()).controlify$getLastScreen());
 	}
 
-	public interface Access {
+	public interface Access extends GuiEventListener {
 		String controlify$getLanguageCode();
 	}
 }

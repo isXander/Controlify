@@ -26,7 +26,7 @@ public class InGameButtonGuide {
 		this.guideInstance = ContextualDomains.INSTANCE.inGame().createGuideInstance(minecraft.font);
 	}
 
-	public void render(GuiGraphics graphics, float tickDelta) {
+	public void extractRenderState(GuiGraphics graphics, float tickDelta) {
 		boolean debugOpen = minecraft.getDebugOverlay().showDebugScreen();
 		//? if >=26.2 {
 		//boolean hideGui = minecraft.gui.hud.isHidden();
@@ -37,7 +37,7 @@ public class InGameButtonGuide {
 		GenericControllerSettings.GuideSettings settings = controller.settings().generic.guide;
 
 		if (!debugOpen && !hideGui && !screenOpen && settings.showIngameGuide) {
-			this.guideInstance.render(graphics, settings.ingameGuideBottom, true, settings.ingameGuiScale);
+			this.guideInstance.extractRenderState(graphics, settings.ingameGuideBottom, true, settings.ingameGuiScale);
 		}
 	}
 

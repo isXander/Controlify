@@ -88,7 +88,7 @@ public class GyroComponentImpl extends ControllerComponent implements GyroCompon
 			this.gyroState = new Vector3f();
 			this.lookDelta = new Vector2f();
 		}
-		if (signal instanceof PhysicalSensorSignal(long timeNanos, var unused, SensorType sensorType, float x, float y, float z)) {
+		if (signal instanceof PhysicalSensorSignal(long timeNanos, long sensorTimeNanos, SensorType sensorType, float x, float y, float z)) {
 			if (sensorType == SensorType.GYROSCOPE) {
 				this.updateBiasCalibration(timeNanos, x, y, z);
 			} else if (sensorType == SensorType.ACCELEROMETER) {
@@ -110,7 +110,7 @@ public class GyroComponentImpl extends ControllerComponent implements GyroCompon
 	}
 
 	private void onSignal(LogicalSignal signal) {
-		if (signal instanceof LogicalSignal.SensorInterval(var unused2, var unused3, SensorType sensorType, float x, float y, float z)
+		if (signal instanceof LogicalSignal.SensorInterval(long timeNanos, long deltaTimeNanos, SensorType sensorType, float x, float y, float z)
 				&& sensorType == SensorType.GYROSCOPE) {
 			// The pipeline has already calibrated, filtered and integrated these values into radians.
 			this.gyroState = new Vector3f(x, y, z);

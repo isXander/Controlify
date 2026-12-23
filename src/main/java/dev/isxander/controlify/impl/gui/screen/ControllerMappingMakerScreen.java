@@ -6,6 +6,7 @@
  */
 package dev.isxander.controlify.impl.gui.screen;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import dev.isxander.controlify.api.screenop.*;
 import dev.isxander.controlify.api.utils.event.EventSource;
 import dev.isxander.controlify.impl.Controlify;
@@ -19,14 +20,12 @@ import dev.isxander.controlify.impl.input.mapping.MappingEntry;
 import dev.isxander.controlify.impl.input.signal.PhysicalInputSignal;
 import dev.isxander.controlify.impl.input.signal.PhysicalSignal;
 import dev.isxander.controlify.impl.utils.CUtil;
-import dev.isxander.controlify.impl.utils.ColorUtils;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import dev.isxander.controlify.impl.utils.render.RenderUtils;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import dev.isxander.controlify.impl.utils.render.GuiPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
@@ -281,42 +280,40 @@ public class ControllerMappingMakerScreen extends Screen implements DontInterrup
 		float scale = safeZone / 32f;
 
 		var pose = graphics.pose();
-		pose.pushMatrix();
-		pose.translate(width / 2f, -5);
-		pose.translate(-32 * scale / 2f, 0);
-		pose.scale(scale, scale);
+		pose.pushPose();
+		pose.translate(width / 2f, -5, 0);
+		pose.translate(-32 * scale / 2f, 0, 0);
+		pose.scale(scale, scale, 1);
 
 		float colour = currentStage != null && currentStage.isSatisfied() ? 0.46f : 1f;
+		RenderSystem.enableBlend();
+		graphics.setColor(colour, colour, colour, 1f);
 
 		if (currentStage != null && currentStage.background() != null) {
 			ResourceLocation texture = currentStage.background();
-			int color = ColorUtils.grey(colour, 1f);
 			graphics.blit(
-					GuiPipelines.GUI_TEXTURED,
 					texture,
 					0, 0,
 					(float) 0, (float) 0,
 					32, 32,
-					32, 32,
-					color
+					32, 32
 			);
 		}
 
 		if (currentStage == null || !currentStage.isSatisfied()) {
 			ResourceLocation texture = currentStage != null ? currentStage.foreground() : CUtil.rl("textures/gui/controllerdiagram/faceview.png");
-			int color = ColorUtils.grey(colour, 1f);
 			graphics.blit(
-					GuiPipelines.GUI_TEXTURED,
 					texture,
 					0, 0,
 					(float) 0, (float) 0,
 					32, 32,
-					32, 32,
-					color
+					32, 32
 			);
 		}
 
-		pose.popMatrix();
+		pose.popPose();
+
+		graphics.setColor(1f, 1f, 1f, 1f);
 
 		float progress = currentStage != null ? (float) (stages.indexOf(currentStage) + 1) / stages.size() : 0;
 		RenderUtils.extractBar(graphics, width / 2, height - 30, progress);

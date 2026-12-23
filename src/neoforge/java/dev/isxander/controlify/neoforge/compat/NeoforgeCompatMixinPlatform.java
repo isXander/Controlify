@@ -12,6 +12,6 @@ import net.neoforged.fml.loading.FMLLoader;
 public final class NeoforgeCompatMixinPlatform implements CompatMixinPlatform {
 	@Override
 	public boolean isModLoaded(String modId) {
-		return FMLLoader.getCurrent().getLoadingModList().getModFileById(modId) != null;
+		return FMLLoader.getLoadingModList().getModFileById(modId) != null;
 	}
 }

@@ -61,9 +61,9 @@ public final class ConditionalScreenBehaviour implements ScreenBehaviour {
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, float tickDelta, Controller controller, Runnable next) {
+	public void extractRenderState(GuiGraphics graphics, float tickDelta, Controller controller, Runnable next) {
 		if (enabled.getAsBoolean()) {
-			behaviour.render(graphics, tickDelta, controller, next);
+			behaviour.extractRenderState(graphics, tickDelta, controller, next);
 		} else {
 			next.run();
 		}

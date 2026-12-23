@@ -16,11 +16,9 @@ import dev.isxander.controlify.impl.utils.CUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.player.inventory.Hotbar;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.commands.GameModeCommand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -123,7 +121,7 @@ public final class RadialItems {
 					stack.getDisplayName(),
 					getIconForItem(mc.player.getInventory().getItem(slot)),
 					() -> {
-						mc.player.getInventory().setSelectedSlot(slot);
+						mc.player.getInventory().selected = slot;
 						return true;
 					},
 					CUtil.rl("hotbar_item_select/" + slot)
@@ -175,8 +173,7 @@ public final class RadialItems {
 	}
 
 	private static RadialIcon getIconForItem(ItemStack stack) {
-		ResourceLocation model = stack.get(DataComponents.ITEM_MODEL);
-		return model != null ? RadialIcon.model(model) : RadialIcon.EMPTY;
+		return !stack.isEmpty() ? RadialIcon.model(BuiltInRegistries.ITEM.getKey(stack.getItem())) : RadialIcon.EMPTY;
 	}
 
 	private static RadialMenuScreen.RadialItem getItemForAction(ResourceLocation id, ControllerImpl controller) {
@@ -262,8 +259,7 @@ public final class RadialItems {
 		public boolean playAction() {
 			Minecraft client = Minecraft.getInstance();
 			if (client.gameMode != null && client.player != null) {
-				if (client.canSwitchGameMode()
-					&& GameModeCommand.PERMISSION_CHECK.check(client.player.permissions())
+				if (client.player.hasPermissions(2)
 					&& client.gameMode.getPlayerMode() != gameType) {
 					client.player.connection.sendCommand(command);
 					return true;

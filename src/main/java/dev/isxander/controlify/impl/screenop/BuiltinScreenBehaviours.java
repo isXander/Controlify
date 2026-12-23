@@ -28,7 +28,6 @@ import net.minecraft.client.gui.screens.inventory.*;
 import net.minecraft.client.gui.screens.multiplayer.*;
 import net.minecraft.client.gui.screens.options.*;
 import net.minecraft.client.gui.screens.worldselection.*;
-import net.minecraft.client.input.KeyEvent;
 
 import java.util.Optional;
 //? if >=26.4 {
@@ -59,14 +58,16 @@ public final class BuiltinScreenBehaviours {
 			((ScreenContextImpl<?>) context).virtualMouse().setDefaultMode(VirtualMouseMode.CURSOR_SCROLL);
 			return new ContainerScreenBehaviour(context);
 		});
-		registry.<AbstractRecipeBookScreen<?>>register((Class) AbstractRecipeBookScreen.class, RecipeBookScreenBehaviour::new);
+		registry.<InventoryScreen>register(InventoryScreen.class, RecipeBookScreenBehaviour::new);
+		registry.<CraftingScreen>register(CraftingScreen.class, RecipeBookScreenBehaviour::new);
+		registry.<AbstractFurnaceScreen<?>>register((Class) AbstractFurnaceScreen.class, RecipeBookScreenBehaviour::new);
 		registry.<CreativeModeInventoryScreen>register(CreativeModeInventoryScreen.class, CreativeModeInventoryScreenBehaviour::new);
 		registry.<OptionsScreen>register(OptionsScreen.class, DoneButtonGuideBehaviour::new);
 		registry.<OptionsSubScreen>register(OptionsSubScreen.class, DoneButtonGuideBehaviour::new);
 		registry.<PauseScreen>register(PauseScreen.class, PauseScreenBehaviour::new);
 		registry.<JoinMultiplayerScreen>register(JoinMultiplayerScreen.class, JoinMultiplayerScreenBehaviour::new);
 		registry.<DirectJoinServerScreen>register(DirectJoinServerScreen.class, ServerAddressBehaviour::new);
-		registry.<ManageServerScreen>register(ManageServerScreen.class, ServerAddressBehaviour::new);
+		registry.<EditServerScreen>register(EditServerScreen.class, ServerAddressBehaviour::new);
 		registry.<CreateWorldScreen>register(CreateWorldScreen.class, CreateWorldScreenBehaviour::new);
 		registry.<ChatScreen>register(ChatScreen.class, ChatScreenBehaviour::new);
 		registry.<AbstractSignEditScreen>register(AbstractSignEditScreen.class, SignEditingBehaviour::new);
@@ -101,7 +102,7 @@ public final class BuiltinScreenBehaviours {
 		registry.register(ContainerEventHandler.class, -100, DefaultContainerBehaviour::new);
 		registry.register(AbstractWidget.class, -200, ElementBehaviours::snapPoint);
 		registry.register(AbstractButton.class, ElementBehaviours.enabledWidget(ElementBehaviours.button(
-				button -> button.onPress(dev.isxander.controlify.impl.utils.KeyEvents.of(InputConstants.KEY_RETURN, 0, 0)),
+				AbstractButton::onPress,
 				button -> button.playDownSound(Minecraft.getInstance().getSoundManager())
 		)));
 		registry.register(AbstractSliderButton.class, ElementBehaviours.enabledWidget(ElementBehaviours.slider(
@@ -139,7 +140,8 @@ public final class BuiltinScreenBehaviours {
 				// only moves focus to the join button; silent like before
 			}).create(entry);
 		});
-		registerLanguageEntries(registry);
+		// 1.21.1: the entry class is private and has no stable name in production, so match what the mixin adds
+		registry.register(LanguageSelectionBehaviour.Access.class, LanguageSelectionBehaviour::new);
 		if (context.screen() instanceof ChatScreen) {
 			registry.register(EditBox.class, 10, box -> new ElementBehaviour() {
 				@Override
@@ -178,16 +180,6 @@ public final class BuiltinScreenBehaviours {
 		}
 	}
 
-	private static void registerLanguageEntries(ElementBehaviourRegistry registry) {
-		try {
-			var type = Class.forName("net.minecraft.client.gui.screens.options.LanguageSelectScreen$LanguageSelectionList$Entry")
-					.asSubclass(GuiEventListener.class);
-			registry.register(type, LanguageSelectionBehaviour::new);
-		} catch (ClassNotFoundException exception) {
-			throw new IllegalStateException("Language selection entry class is unavailable", exception);
-		}
-	}
-
 	private static void adjustSlider(AbstractSliderButton slider, int direction) {
 		var accessor = (SliderAccessor) slider;
 		boolean editing = accessor.controlify$canChangeValue();
@@ -195,7 +187,7 @@ public final class BuiltinScreenBehaviours {
 			// Secondary navigation adjusts without entering the widget's editing mode.
 			accessor.controlify$setCanChangeValue(true);
 			int key = direction < 0 ? InputConstants.KEY_LEFT : InputConstants.KEY_RIGHT;
-			slider.keyPressed(dev.isxander.controlify.impl.utils.KeyEvents.of(key, 0, 0));
+			slider.keyPressed(key, 0, 0);
 		} finally {
 			accessor.controlify$setCanChangeValue(editing && slider.isFocused());
 		}

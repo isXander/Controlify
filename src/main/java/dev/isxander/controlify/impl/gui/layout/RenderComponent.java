@@ -9,7 +9,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import org.joml.Vector2ic;
 
 public interface RenderComponent {
-	void render(GuiGraphics graphics, int x, int y, float deltaTime);
+	void extractRenderState(GuiGraphics graphics, int x, int y, float deltaTime);
 
 	Vector2ic size();
 

@@ -46,8 +46,8 @@ public final class ActionCodecs {
 			CExtraCodecs.fuzzy(
 					List.of(LOGICAL_INPUT_SINGLE, LOGICAL_INPUT_MODIFIED_CHORD),
 					input -> switch (input) {
-						case LogicalInput.Single unused -> LOGICAL_INPUT_SINGLE;
-						case LogicalInput.ModifiedChord unused2 -> LOGICAL_INPUT_MODIFIED_CHORD;
+						case LogicalInput.Single single -> LOGICAL_INPUT_SINGLE;
+						case LogicalInput.ModifiedChord chord -> LOGICAL_INPUT_MODIFIED_CHORD;
 					}
 			);
 
