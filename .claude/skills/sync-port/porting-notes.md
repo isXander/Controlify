@@ -17,19 +17,20 @@ Later changes to these on main have nothing to merge into:
 - The AFK framerate limiter notification, preedit/IME keyboard callbacks, and aiming with the spear item.
 - The `bundle_selected` slot. `selected_bundle_slot` is always false.
 - The double-tap part of sprintfix, which vanilla 1.21.1 already handles. The underwater part is still needed.
-- Client gametests: Fabric's API for them doesn't exist. The launch test replaces them, see "Verifying".
 - The `publish-docs.yml` and `update-gamecontrollerdb.yml` workflows. Main runs both, and the database arrives by merging.
 
 ## Verifying
 
 - `./gradlew build` builds both jars and runs the unit tests. `MixinApplyTest` only covers Fabric.
-- The launch tests start the real client, apply every mixin, open Controlify's screens and play in a world with a virtual controller.
-  They fail on any injector without a match, even an optional one, and on any error that mentions Controlify. Screenshots are in
-  `versions/1.21.1/build/launchtest`. On Linux run them under `xvfb-run -a`.
-  - `./gradlew :1.21.1:runFabricLaunchTest`
-  - `./gradlew :1.21.1:prodFabricLaunchTest`, on the released jar with intermediary names
-  - `./gradlew :1.21.1:runNeoforgeLaunchTest --no-configuration-cache`
-- When a sync adds a feature with a screen or an in-game effect, extend `src/launchtest` where main would extend its gametests.
+- Start both clients to the title screen, on Linux as `timeout 300 xvfb-run -a ./gradlew <task>`, and look for mixin and
+  Controlify errors in the log. Nothing tests NeoForge's mixins otherwise.
+  - `:1.21.1:runClient`
+  - `:1.21.1:runNeoforgeClient --no-configuration-cache`. Without a monitor, NeoForge's early window waits on a dialog. Set
+    `earlyWindowControl = false` in `versions/1.21.1/run/config/fml.toml`.
+- A mixin only applies when its class loads, so the title screen doesn't cover those for the world and most screens. Say in
+  the PR which changed mixins nothing has applied. The released Fabric jar isn't started either, see "Names" under Traps.
+- `src/gametest` holds main's client gametests, which are neither compiled nor run, because Fabric's API for them doesn't exist
+  for 1.21.1 yet. Merge main's changes to them unported. A backport of the API, also to NeoForge, is planned.
 - Don't edit sources while a build runs.
 
 ## Differences from main
