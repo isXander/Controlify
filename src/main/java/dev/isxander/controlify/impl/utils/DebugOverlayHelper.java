@@ -34,9 +34,9 @@ public final class DebugOverlayHelper {
 
 	public static void reloadChunks() {
 		//? if >=26.2 {
-		mc.levelExtractor.allChanged();
+		//mc.levelExtractor.allChanged();
 		//?} else {
-		//mc.levelRenderer.allChanged();
+		mc.levelRenderer.allChanged();
 		//?}
 		debugFeedbackTranslated("debug.reload_chunks.message");
 	}
@@ -73,9 +73,9 @@ public final class DebugOverlayHelper {
 
 	private static ChatComponent getChat() {
 		//? if >=26.2 {
-		return mc.gui.hud.getChat();
+		//return mc.gui.hud.getChat();
 		//?} else {
-		//return mc.gui.getChat();
+		return mc.gui.getChat();
 		//?}
 	}
 

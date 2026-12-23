@@ -7,7 +7,7 @@
 package dev.isxander.controlify.mixins.feature.screenop.impl.sign;
 
 //? if >=26.4 {
-import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+/*import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -268,8 +268,8 @@ public abstract class AbstractSignEditScreenMixin extends Screen implements Sign
 		return this.keyboard;
 	}
 }
-//?} else {
-/*import com.llamalad7.mixinextras.expression.Definition;
+*///?} else {
+import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -434,4 +434,4 @@ public abstract class AbstractSignEditScreenMixin extends Screen implements Sign
 		return this.keyboard;
 	}
 }
-*///?}
+//?}

@@ -14,17 +14,17 @@ import org.jspecify.annotations.Nullable;
 public final class Screens {
 	public static void set(@Nullable Screen screen) {
 		//? if >=26.2 {
-		Minecraft.getInstance().gui.setScreen(screen);
+		//Minecraft.getInstance().gui.setScreen(screen);
 		//?} else {
-		//Minecraft.getInstance().setScreen(screen);
+		Minecraft.getInstance().setScreen(screen);
 		//?}
 	}
 
 	public static @Nullable Screen current() {
 		//? if >=26.2 {
-		return Minecraft.getInstance().gui.screen();
+		//return Minecraft.getInstance().gui.screen();
 		//?} else {
-		//return Minecraft.getInstance().screen;
+		return Minecraft.getInstance().screen;
 		//?}
 	}
 

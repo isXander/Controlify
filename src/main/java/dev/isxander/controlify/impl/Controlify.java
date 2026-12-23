@@ -571,7 +571,7 @@ public class Controlify implements ControlifyApi {
 				long handle = minecraft.getWindow().handle();
 				// stop mouse hovering over last element before hiding cursor but don't actually move it
 				// so when the user switches back to mouse it will be in the same place
-				mouseHandlerAccessor.controlify$invokeOnMove(handle, -50, -50 /*? if >=26.3 {*/, 0, 0/*?}*/);
+				mouseHandlerAccessor.controlify$invokeOnMove(handle, -50, -50 /*? if >=26.3 {*//*, 0, 0*//*?}*/);
 			}
 		}
 	}

@@ -32,7 +32,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.commands.GameModeCommand;
 //? if <26.3
-//import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -137,14 +137,14 @@ public class InGameInputHandler {
 				}
 
 				//? if <26.2
-				//minecraft.levelRenderer.needsUpdate();
+				minecraft.levelRenderer.needsUpdate();
 			}
 		}
 		while (ControlifyActions.TOGGLE_HUD_VISIBILITY.on(controller).pulse().consumePulse()) {
 			//? if >=26.2 {
-			minecraft.gui.hud.toggle();
+			//minecraft.gui.hud.toggle();
 			//?} else {
-			//minecraft.options.hideGui = !minecraft.options.hideGui;
+			minecraft.options.hideGui = !minecraft.options.hideGui;
 			//?}
 		}
 
@@ -154,9 +154,9 @@ public class InGameInputHandler {
 
 		if (ControlifyActions.OPEN_CHAT.on(controller).pulse().consumeAllPulses()) {
 			//? if >=26.2 {
-			minecraft.gui.openChatScreen(ChatComponent.ChatMethod.MESSAGE);
+			//minecraft.gui.openChatScreen(ChatComponent.ChatMethod.MESSAGE);
 			//?} else {
-			//minecraft.openChatScreen(ChatComponent.ChatMethod.MESSAGE);
+			minecraft.openChatScreen(ChatComponent.ChatMethod.MESSAGE);
 			//?}
 		}
 
@@ -212,15 +212,15 @@ public class InGameInputHandler {
 			Screenshot.grab(
 					this.minecraft.gameDirectory,
 					//? if >=26.2 {
-					this.minecraft.gameRenderer.mainRenderTarget(),
+					//this.minecraft.gameRenderer.mainRenderTarget(),
 					//?} else {
-					//this.minecraft.getMainRenderTarget(),
+					this.minecraft.getMainRenderTarget(),
 					//?}
 					component -> this.minecraft.execute(() -> {
 						//? if >=26.2 {
-						this.minecraft.gui.hud.getChat()
+						//this.minecraft.gui.hud.getChat()
 						//?} else {
-						//this.minecraft.gui.getChat()
+						this.minecraft.gui.getChat()
 						//?}
 								.addClientSystemMessage(component);
 					})
@@ -364,14 +364,14 @@ public class InGameInputHandler {
 
 	private static boolean dropItem(LocalPlayer player, boolean all) {
 		//? if >=26.3 {
-		Objects.requireNonNull(Minecraft.getInstance().gameMode).dropItem(player, all);
+		/*Objects.requireNonNull(Minecraft.getInstance().gameMode).dropItem(player, all);
 		return !player.getInventory().getSelectedItem().isEmpty();
-		//?} else {
-		/*if (player.drop(all)) {
+		*///?} else {
+		if (player.drop(all)) {
 			player.swing(InteractionHand.MAIN_HAND);
 			return true;
 		}
 		return false;
-		*///?}
+		//?}
 	}
 }

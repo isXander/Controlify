@@ -63,6 +63,6 @@ public record EditBoxInputTarget(EditBox editBox) implements InputTarget {
 	/// From 26.4 an edit box focused by arrow navigation ignores typing until it enters edit mode.
 	private void enterEditMode() {
 		//? if >=26.4
-		this.editBox.setCanChangeValue(true);
+		//this.editBox.setCanChangeValue(true);
 	}
 }

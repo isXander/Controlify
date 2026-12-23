@@ -167,7 +167,7 @@ public final class ScreenContextImpl<T extends Screen> implements ScreenContext<
 
 	@Override
 	public boolean tryOpenKeyboard(@NonNull Controller controller, @Nullable GuiEventListener element) {
-		if (element == null || element instanceof AbstractWidget widget && (!widget.active || !widget./*? if >=26.4 {*/isVisible()/*?} else {*//*visible*//*?}*/)) {
+		if (element == null || element instanceof AbstractWidget widget && (!widget.active || !widget./*? if >=26.4 {*//*isVisible()*//*?} else {*/visible/*?}*/)) {
 			return false;
 		}
 		var keyboard = elementBehaviour(element).keyboardBehaviour(this);

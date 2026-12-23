@@ -29,7 +29,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ScrollableLayout;
 //? if >=26.4
-import net.minecraft.client.gui.components.AbstractScrollArea;
+//import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
@@ -240,7 +240,7 @@ public class RadialMenuEditScreen extends Screen {
 	private ScrollableLayout createScrollable(Layout content, int width) {
 		int height = layout.getContentHeight() - COLUMN_HEADER_HEIGHT - 4;
 		//? if >=26.4 {
-		ScrollableLayout scrollable = new ScrollableLayout(
+		/*ScrollableLayout scrollable = new ScrollableLayout(
 				minecraft,
 				content,
 				height,
@@ -249,7 +249,7 @@ public class RadialMenuEditScreen extends Screen {
 				ScrollableLayout.ReserveStrategy.RIGHT,
 				null
 		);
-		//?} else if >=26.2 {
+		*///?} else if >=26.2 {
 		/*ScrollableLayout scrollable = new ScrollableLayout(
 				minecraft,
 				content,
@@ -258,7 +258,7 @@ public class RadialMenuEditScreen extends Screen {
 		);
 		scrollable.setScrollbarSpacing(0);
 		*///?} else {
-		//ScrollableLayout scrollable = new ScrollableLayout(minecraft, content, height);
+		ScrollableLayout scrollable = new ScrollableLayout(minecraft, content, height);
 		//?}
 		scrollable.setMinWidth(width);
 		scrollable.setMaxHeight(height);
@@ -376,8 +376,8 @@ public class RadialMenuEditScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float partialTick*//*?}*/) {
-		super.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, partialTick*//*?}*/);
+	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
+		super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, partialTick/*?}*/);
 
 		Identifier headerTexture = minecraft.level == null ? Screen.HEADER_SEPARATOR : MenuTextures.INWORLD_HEADER_SEPARATOR;
 		graphics.blit(
@@ -465,7 +465,7 @@ public class RadialMenuEditScreen extends Screen {
 		protected void extractWidgetRenderState(
 				@NonNull GuiGraphicsExtractor graphics
 				//? if <26.4
-				//, int mouseX, int mouseY, float partialTick
+				, int mouseX, int mouseY, float partialTick
 		) {
 			String countLabel = Long.toString(count);
 			int countWidth = font.width(countLabel);
@@ -497,7 +497,7 @@ public class RadialMenuEditScreen extends Screen {
 		protected void extractWidgetRenderState(
 				@NonNull GuiGraphicsExtractor graphics
 				//? if <26.4
-				//, int mouseX, int mouseY, float partialTick
+				, int mouseX, int mouseY, float partialTick
 		) {
 			Component label = trim(getMessage(), getWidth() - 20);
 			int textY = getY() + (getHeight() - font.lineHeight) / 2;
@@ -535,7 +535,7 @@ public class RadialMenuEditScreen extends Screen {
 		protected void extractWidgetRenderState(
 				@NonNull GuiGraphicsExtractor graphics
 				//? if <26.4
-				//, int mouseX, int mouseY, float partialTick
+				, int mouseX, int mouseY, float partialTick
 		) {
 			graphics.centeredText(
 					font,
@@ -575,7 +575,7 @@ public class RadialMenuEditScreen extends Screen {
 		}
 
 		@Override
-		protected void extractContents(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float partialTick*//*?}*/) {
+		protected void extractContents(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
 			boolean columnFocused = getFocused() == (equipped ? equippedContainer : availableContainer);
 			boolean focused = isFocused() && columnFocused;
 			boolean carried = Objects.equals(id, model.carried());
@@ -629,7 +629,7 @@ public class RadialMenuEditScreen extends Screen {
 		}
 
 		@Override
-		protected void extractContents(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float partialTick*//*?}*/) {
+		protected void extractContents(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
 			boolean columnFocused = getFocused() == (equipped ? equippedContainer : availableContainer);
 			boolean focused = isFocused() && columnFocused;
 			int background = focused

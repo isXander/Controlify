@@ -9,7 +9,7 @@ package dev.isxander.controlify.mixins.core;
 import org.spongepowered.asm.mixin.Mixin;
 
 //? if <26.3 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.Window;
 import dev.isxander.controlify.impl.Controlify;
@@ -67,8 +67,8 @@ public class KeyboardHandlerMixin {
 		});
 	}
 }
-*///?} else {
-@Mixin(dev.isxander.controlify.impl.utils.DummyMixinTarget.class)
+//?} else {
+/*@Mixin(dev.isxander.controlify.impl.utils.DummyMixinTarget.class)
 public class KeyboardHandlerMixin {
 }
-//?}
+*///?}

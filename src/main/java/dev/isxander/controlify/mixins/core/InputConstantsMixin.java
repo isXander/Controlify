@@ -9,7 +9,7 @@ package dev.isxander.controlify.mixins.core;
 import org.spongepowered.asm.mixin.Mixin;
 
 //? if >=26.3 {
-import com.mojang.blaze3d.platform.InputConstants;
+/*import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.sdl.SDLMouse;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,8 +22,8 @@ public class InputConstantsMixin {
 		SDLMouse.SDL_ShowCursor();
 	}
 }
-//?} else {
-/*@Mixin(dev.isxander.controlify.impl.utils.DummyMixinTarget.class)
+*///?} else {
+@Mixin(dev.isxander.controlify.impl.utils.DummyMixinTarget.class)
 public class InputConstantsMixin {
 }
-*///?}
+//?}

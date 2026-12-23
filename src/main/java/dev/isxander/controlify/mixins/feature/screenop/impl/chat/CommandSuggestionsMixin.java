@@ -32,9 +32,9 @@ public class CommandSuggestionsMixin implements ChatScreenBehaviour.CmdSuggestio
 	@ModifyExpressionValue(
 			method = {
 					//? if >=26.2 {
-					"extractUsage",
+					//"extractUsage",
 					//?} else {
-					//"renderUsage",
+					"renderUsage",
 					//?}
 					"showSuggestions"
 			},

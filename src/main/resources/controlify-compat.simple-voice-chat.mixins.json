@@ -12,7 +12,7 @@
     "requireAnnotations": true
   },
   "plugin": "dev.isxander.controlify.compat.simplevoicechat.SVCMixinPlugin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_21",
   "client": [
     "KeyEventsAccessor",
     "PTTKeyHandlerMixin"

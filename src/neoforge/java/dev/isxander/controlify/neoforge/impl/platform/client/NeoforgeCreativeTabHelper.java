@@ -15,9 +15,9 @@ import net.minecraft.world.item.CreativeModeTab;
 import java.util.List;
 
 //? if >=26.4 {
-import dev.isxander.controlify.neoforge.mixins.CreativeModeTabPageManagerAccessor;
+//import dev.isxander.controlify.neoforge.mixins.CreativeModeTabPageManagerAccessor;
 //?} else {
-//import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
+import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
 //?}
 
 public class NeoforgeCreativeTabHelper implements CreativeTabHelper {
@@ -28,7 +28,7 @@ public class NeoforgeCreativeTabHelper implements CreativeTabHelper {
 	}
 
 	//? if >=26.4 {
-	@Override
+	/*@Override
 	public void setCurrentPage(int page) {
 		getPageManager().invokeSetPage(page, true);
 	}
@@ -52,8 +52,8 @@ public class NeoforgeCreativeTabHelper implements CreativeTabHelper {
 	private CreativeModeTabPageManagerAccessor getPageManager() {
 		return (CreativeModeTabPageManagerAccessor) (Object) ((CreativeModeInventoryScreenAccessor) screen).getPages();
 	}
-	//?} else {
-	/*@Override
+	*///?} else {
+	@Override
 	public void setCurrentPage(int page) {
 		screen.setCurrentPage(getPages().get(page));
 	}
@@ -76,7 +76,7 @@ public class NeoforgeCreativeTabHelper implements CreativeTabHelper {
 	private List<CreativeTabsScreenPage> getPages() {
 		return ((CreativeModeInventoryScreenAccessor) screen).getPages();
 	}
-	*///?}
+	//?}
 
 	@Override
 	public CreativeModeTab getSelectedTab() {

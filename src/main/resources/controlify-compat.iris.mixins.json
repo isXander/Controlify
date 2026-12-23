@@ -12,7 +12,7 @@
     "requireAnnotations": true
   },
   "plugin": "dev.isxander.controlify.compat.iris.IrisMixinPlugin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_21",
   "client": [
     "BaseOptionElementWidgetMixin"
   ]

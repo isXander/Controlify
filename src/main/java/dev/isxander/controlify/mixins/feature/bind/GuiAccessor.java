@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(Gui.class)
 public interface GuiAccessor {
 	//? if >=26.2 {
-	@Accessor("screen")
+	/*@Accessor("screen")
 	void controlify$setScreenField(Screen screen);
-	//?}
+	*///?}
 }

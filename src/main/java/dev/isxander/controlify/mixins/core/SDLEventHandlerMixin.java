@@ -9,7 +9,7 @@ package dev.isxander.controlify.mixins.core;
 import org.spongepowered.asm.mixin.Mixin;
 
 //? if >=26.3 {
-import com.mojang.blaze3d.platform.SDLEventHandler;
+/*import com.mojang.blaze3d.platform.SDLEventHandler;
 import dev.isxander.controlify.impl.Controlify;
 import dev.isxander.controlify.api.InputMode;
 import net.minecraft.client.Minecraft;
@@ -62,7 +62,7 @@ public class SDLEventHandlerMixin {
 		});
 	}
 }
-//?} else {
-/*@Mixin(dev.isxander.controlify.impl.utils.DummyMixinTarget.class)
+*///?} else {
+@Mixin(dev.isxander.controlify.impl.utils.DummyMixinTarget.class)
 public class SDLEventHandlerMixin { }
-*///?}
+//?}

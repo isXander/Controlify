@@ -19,20 +19,20 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 //? if >=26.4 {
-import net.minecraft.commands.arguments.FloatArgument;
+/*import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.commands.arguments.StringArgument;
-//?} else {
-/*import com.mojang.brigadier.arguments.FloatArgumentType;
+*///?} else {
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
-*///?}
+//?}
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 //? if >=26.4 {
-import net.minecraft.server.permissions.PermissionCheck;
+/*import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
-//?}
+*///?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
@@ -134,9 +134,9 @@ public final class FeedbackCommand {
 
 		return Commands.literal("feedback")
 				//? if >=26.4 {
-				.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+				//.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				//?} else {
-				//.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				//?}
 				.then(Commands.literal("play").then(effect));
 	}
@@ -215,7 +215,7 @@ public final class FeedbackCommand {
 
 	// 26.4 only accepts vanilla's wrappers around Brigadier's argument types in the command tree
 	//? if >=26.4 {
-	private static ArgumentType<String> word() {
+	/*private static ArgumentType<String> word() {
 		return StringArgument.word();
 	}
 
@@ -230,8 +230,8 @@ public final class FeedbackCommand {
 	private static float getFloat(CommandContext<CommandSourceStack> context, String name) {
 		return FloatArgument.getFloat(context, name);
 	}
-	//?} else {
-	/*private static ArgumentType<String> word() {
+	*///?} else {
+	private static ArgumentType<String> word() {
 		return StringArgumentType.word();
 	}
 
@@ -246,7 +246,7 @@ public final class FeedbackCommand {
 	private static float getFloat(CommandContext<CommandSourceStack> context, String name) {
 		return FloatArgumentType.getFloat(context, name);
 	}
-	*///?}
+	//?}
 
 	private static boolean has(CommandContext<CommandSourceStack> context, String name) {
 		try {

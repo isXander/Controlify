@@ -20,9 +20,9 @@ public enum ReachAroundMode implements NameableEnum, StringRepresentable {
 	OFF((minecraft, controlify) -> false),
 	SINGLEPLAYER_ONLY((minecraft, controlify) ->
 			//? if >=26.2 {
-			minecraft.hasSingleplayerServer()
+			//minecraft.hasSingleplayerServer()
 			//?} else {
-			//minecraft.isSingleplayer()
+			minecraft.isSingleplayer()
 			//?}
 	),
 	SINGLEPLAYER_AND_LAN((minecraft, controlify) -> minecraft.isLocalServer()),

@@ -9,7 +9,7 @@ package dev.isxander.controlify.mixins.feature.screenop.impl.container;
 import org.spongepowered.asm.mixin.Mixin;
 
 //? if >=26.4 {
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.isxander.controlify.impl.Controlify;
 import dev.isxander.controlify.impl.screenop.behaviours.vanilla.ContainerScreenBehaviour;
 import net.minecraft.client.gui.ItemSlotMouseAction;
@@ -43,8 +43,8 @@ public abstract class SlotWidgetMixin implements ContainerScreenBehaviour.SlotWi
 		return original && !Controlify.instance().currentInputMode().isController();
 	}
 }
-//?} else {
-/*@Mixin(dev.isxander.controlify.impl.utils.DummyMixinTarget.class)
+*///?} else {
+@Mixin(dev.isxander.controlify.impl.utils.DummyMixinTarget.class)
 public abstract class SlotWidgetMixin {
 }
-*///?}
+//?}

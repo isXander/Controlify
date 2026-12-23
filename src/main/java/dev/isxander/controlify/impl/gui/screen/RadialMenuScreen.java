@@ -34,7 +34,7 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 //? if >=26.4
-import net.minecraft.client.gui.narration.NarrationTrigger;
+//import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import dev.isxander.controlify.impl.utils.render.GuiPipelines;
@@ -219,8 +219,8 @@ public class RadialMenuScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float delta*//*?}*/) {
-		super.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, delta*//*?}*/);
+	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+		super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, delta/*?}*/);
 
 		if (buttons.length == 0) {
 			graphics.centeredText(font, Component.translatable("controlify.radial_menu.empty"), width / 2, height / 2, -1);
@@ -317,7 +317,7 @@ public class RadialMenuScreen extends Screen {
 		}
 
 		@Override
-		public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float delta*//*?}*/) {
+		public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
 			var pose = graphics.pose().pushMatrix();
 			pose.translate(x + translateX, y + translateY);
 			pose.pushMatrix();
@@ -363,7 +363,7 @@ public class RadialMenuScreen extends Screen {
 		}
 
 		@Override
-		public @NonNull NarrationPriority narrationPriority(/*? if >=26.4 {*/NarrationTrigger trigger/*?}*/) {
+		public @NonNull NarrationPriority narrationPriority(/*? if >=26.4 {*//*NarrationTrigger trigger*//*?}*/) {
 			return focused ? NarrationPriority.FOCUSED : NarrationPriority.NONE;
 		}
 

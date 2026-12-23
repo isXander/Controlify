@@ -25,7 +25,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ScrollableLayout;
 //? if >=26.4
-import net.minecraft.client.gui.components.AbstractScrollArea;
+//import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -95,7 +95,7 @@ public class ProfileSelectionScreen extends Screen {
 		scrollContent.arrangeElements();
 
 		//? if >=26.4 {
-		ScrollableLayout scrollable = new ScrollableLayout(
+		/*ScrollableLayout scrollable = new ScrollableLayout(
 				this.minecraft,
 				scrollContent,
 				this.layout.getContentHeight(),
@@ -104,7 +104,7 @@ public class ProfileSelectionScreen extends Screen {
 				ScrollableLayout.ReserveStrategy.RIGHT,
 				null
 		);
-		//?} else if >=26.2 {
+		*///?} else if >=26.2 {
 		/*ScrollableLayout scrollable = new ScrollableLayout(
 				this.minecraft,
 				scrollContent,
@@ -113,7 +113,7 @@ public class ProfileSelectionScreen extends Screen {
 		);
 		scrollable.setScrollbarSpacing(0);
 		*///?} else {
-		//ScrollableLayout scrollable = new ScrollableLayout(this.minecraft, scrollContent, this.layout.getContentHeight());
+		ScrollableLayout scrollable = new ScrollableLayout(this.minecraft, scrollContent, this.layout.getContentHeight());
 		//?}
 		scrollable.setMinWidth(columns * CARD_WIDTH + Math.max(0, columns - 1) * CARD_SPACING);
 		scrollable.setMaxHeight(this.layout.getContentHeight());
@@ -190,8 +190,8 @@ public class ProfileSelectionScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float partialTick*//*?}*/) {
-		super.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, partialTick*//*?}*/);
+	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
+		super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, partialTick/*?}*/);
 
 		Identifier headerTexture = this.minecraft.level == null ? Screen.HEADER_SEPARATOR : MenuTextures.INWORLD_HEADER_SEPARATOR;
 		graphics.blit(
@@ -423,7 +423,7 @@ public class ProfileSelectionScreen extends Screen {
 		}
 
 		@Override
-		protected void extractContents(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float partialTick*//*?}*/) {
+		protected void extractContents(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
 			boolean activeProfile = Controlify.instance().config().getActiveProfileIndex() == this.profileIndex;
 			extractCardBackground(graphics, this, activeProfile);
 			int centerX = this.getX() + this.getWidth() / 2;
@@ -473,7 +473,7 @@ public class ProfileSelectionScreen extends Screen {
 		}
 
 		@Override
-		protected void extractContents(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float partialTick*//*?}*/) {
+		protected void extractContents(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
 			extractCardBackground(graphics, this, false);
 			int centerX = this.getX() + this.getWidth() / 2;
 			int plusY = this.getY() + 31;

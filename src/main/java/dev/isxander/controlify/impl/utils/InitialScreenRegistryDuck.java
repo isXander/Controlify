@@ -16,9 +16,9 @@ public interface InitialScreenRegistryDuck {
 
 	static InitialScreenRegistryDuck get() {
 		//? if >=26.2 {
-		return (InitialScreenRegistryDuck) Minecraft.getInstance().gui;
+		//return (InitialScreenRegistryDuck) Minecraft.getInstance().gui;
 		//?} else {
-		//return (InitialScreenRegistryDuck) Minecraft.getInstance();
+		return (InitialScreenRegistryDuck) Minecraft.getInstance();
 		//?}
 	}
 

@@ -15,9 +15,9 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(
 		//? if >=26.2 {
-		net.minecraft.client.gui.Gui.class
+		//net.minecraft.client.gui.Gui.class
 		//?} else {
-		//net.minecraft.client.Minecraft.class
+		net.minecraft.client.Minecraft.class
 		//?}
 )
 public class GuiMixin {

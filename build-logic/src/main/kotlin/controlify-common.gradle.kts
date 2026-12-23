@@ -11,6 +11,10 @@ java {
 }
 
 repositories {
+    maven(rootDir.resolve(".local-maven")) {
+        name = "PortLocal"
+        content { includeGroupAndSubgroups("dev.isxander") }
+    }
     mavenCentral()
     isxander()
     terraformersMC()

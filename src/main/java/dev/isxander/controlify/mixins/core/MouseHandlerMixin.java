@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if <26.3 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.platform.Window;
 import dev.isxander.controlify.api.InputMode;
@@ -28,7 +28,7 @@ import org.lwjgl.glfw.GLFWCursorPosCallbackI;
 import org.lwjgl.glfw.GLFWDropCallbackI;
 import org.lwjgl.glfw.GLFWMouseButtonCallbackI;
 import org.lwjgl.glfw.GLFWScrollCallbackI;
-*///?}
+//?}
 
 @Mixin(MouseHandler.class)
 public class MouseHandlerMixin implements MouseMinecraftCallNotifier {
@@ -37,7 +37,7 @@ public class MouseHandlerMixin implements MouseMinecraftCallNotifier {
 	@Unique private boolean controlify$calledFromMinecraftSetScreen = false;
 
 	//? if <26.3 {
-	/*@WrapOperation(
+	@WrapOperation(
 			method = "setup",
 			at = @At(
 					value = "INVOKE",
@@ -81,7 +81,7 @@ public class MouseHandlerMixin implements MouseMinecraftCallNotifier {
 			});
 		}
 	}
-	*///?}
+	//?}
 
 	/// Without this, mouse is left in the center of the screen that conflicts with controller focus.
 	@Inject(
@@ -89,9 +89,9 @@ public class MouseHandlerMixin implements MouseMinecraftCallNotifier {
 			at = @At(
 					value = "INVOKE",
 					//? if >=26.3 {
-					target = "Lcom/mojang/blaze3d/platform/InputConstants;releaseMouse(Lcom/mojang/blaze3d/platform/Window;DD)V"
+					//target = "Lcom/mojang/blaze3d/platform/InputConstants;releaseMouse(Lcom/mojang/blaze3d/platform/Window;DD)V"
 					//?} else {
-					//target = "Lcom/mojang/blaze3d/platform/InputConstants;grabOrReleaseMouse(Lcom/mojang/blaze3d/platform/Window;IDD)V"
+					target = "Lcom/mojang/blaze3d/platform/InputConstants;grabOrReleaseMouse(Lcom/mojang/blaze3d/platform/Window;IDD)V"
 					//?}
 			)
 	)

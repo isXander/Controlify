@@ -2,7 +2,7 @@
   "package": "dev.isxander.controlify.example.mixin",
   "required": true,
   "minVersion": "0.8",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_21",
   "injectors": {
     "defaultRequire": 1
   },

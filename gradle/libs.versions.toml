@@ -1,12 +1,13 @@
 [versions]
 fabric_loader = "0.20.1"
 sdl_natives = "fda4ece2775c"
-sdl_java = "fda4ece2775c-12"
+# *-local versions are unreleased builds, resolved from .local-maven
+sdl_java = "fda4ece2775c-local"
 quilt_parsers = "0.3.0"
-steamworks = "1.65-4"
+steamworks = "1.65-local"
 
 modstitch_manifests = "0.1.5"
-modstitch_multiloader = "0.1.9"
+modstitch_multiloader = "0.1.12-local"
 modstitch_modrepos = "0.1.2"
 fabric_loom = "1.19.7"
 neoforged_gradle = "7.1.39"
@@ -18,14 +19,15 @@ mod_publish_plugin = "2.1.1"
 fabric_loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric_loader" }
 fabric_loader_junit = { module = "net.fabricmc:fabric-loader-junit", version.ref = "fabric_loader" }
 sdl_java_api = { module = "dev.isxander.sdl:sdl-api", version.ref = "sdl_java" }
-sdl_java_backend_ffm = { module = "dev.isxander.sdl:sdl-backend-ffm", version.ref = "sdl_java" }
-steamworks = { module = "dev.isxander.steam:controlify-steamworks", version.ref = "steamworks" }
+sdl_java_backend_jna = { module = "dev.isxander.sdl:sdl-backend-jna", version.ref = "sdl_java" }
+steamworks_api = { module = "dev.isxander.steam:controlify-steamworks-api", version.ref = "steamworks" }
+steamworks_jna = { module = "dev.isxander.steam:controlify-steamworks-jna", version.ref = "steamworks" }
 quilt_parsers_json = { module = "org.quiltmc.parsers:json", version.ref = "quilt_parsers" }
 
 [plugins]
 modstitch_manifests = { id = "dev.isxander.mtk.manifests", version.ref = "modstitch_manifests" }
 modstitch_multiloader = { id = "dev.isxander.mtk.multiloader", version.ref = "modstitch_multiloader" }
-fabric_loom = { id = "net.fabricmc.fabric-loom", version.ref = "fabric_loom" }
+fabric_loom = { id = "net.fabricmc.fabric-loom-remap", version.ref = "fabric_loom" }
 neoforged_gradle_userdev = { id = "net.neoforged.gradle.userdev", version.ref = "neoforged_gradle" }
 undercouch_download = { id = "de.undercouch.download", version.ref = "undercouch_download" }
 mod_publish_plugin = { id = "me.modmuss50.mod-publish-plugin", version.ref = "mod_publish_plugin" }

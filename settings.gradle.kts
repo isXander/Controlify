@@ -1,5 +1,10 @@
 pluginManagement {
     repositories {
+        // unreleased builds of our own libraries, see gradle/libs.versions.toml
+        maven(rootDir.resolve(".local-maven")) {
+            name = "PortLocal"
+            content { includeGroupAndSubgroups("dev.isxander") }
+        }
         gradlePluginPortal()
         mavenCentral()
 

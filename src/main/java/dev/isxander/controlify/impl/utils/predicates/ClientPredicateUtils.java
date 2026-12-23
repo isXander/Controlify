@@ -9,10 +9,10 @@ package dev.isxander.controlify.impl.utils.predicates;
 import dev.isxander.controlify.impl.utils.CUtil;
 import it.unimi.dsi.fastutil.ints.IntList;
 //? if >=26.2 {
-import net.minecraft.advancements.predicates.*;
+/*import net.minecraft.advancements.predicates.*;
 import net.minecraft.advancements.predicates.entity.*;
-//?} else {
-//import net.minecraft.advancements.criterion.*;
+*///?} else {
+import net.minecraft.advancements.criterion.*;
 //?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.SlotAccess;

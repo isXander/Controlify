@@ -11,7 +11,7 @@
   "overwrites": {
     "requireAnnotations": true
   },
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_21",
   "client": [
     "CreativeModeInventoryScreenAccessor",
     "KeyBindingRegistryImplAccessor"

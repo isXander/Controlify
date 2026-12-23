@@ -81,15 +81,15 @@ public class KeyboardOverlayScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float a*//*?}*/) {
-		this.backgroundScreen.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
+	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+		this.backgroundScreen.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 		graphics.nextStratum();
-		super.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
+		super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 	}
 
 	@Override
-	public void extractBackground(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float a*//*?}*/) {
-		this.backgroundScreen.extractBackground(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
+	public void extractBackground(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+		this.backgroundScreen.extractBackground(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 	}
 
 	@Override

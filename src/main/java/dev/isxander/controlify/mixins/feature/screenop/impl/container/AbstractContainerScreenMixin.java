@@ -20,20 +20,20 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
 //? if >=26.4 {
-import net.minecraft.client.gui.components.inventory.SlotGroup;
+/*import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
-//?} else {
-/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+*///?} else {
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.isxander.controlify.impl.Controlify;
 import org.spongepowered.asm.mixin.injection.At;
-*///?}
+//?}
 
 import java.util.List;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin implements ContainerScreenBehaviour.Access {
 	//? if >=26.4 {
-	// 26.4 turned every slot into a SlotWidget, which now owns hovering and its item action
+	/*// 26.4 turned every slot into a SlotWidget, which now owns hovering and its item action
 	@Shadow
 	@Final
 	private List<SlotGroup> slotGroups;
@@ -89,8 +89,8 @@ public abstract class AbstractContainerScreenMixin implements ContainerScreenBeh
 		}
 		return null;
 	}
-	//?} else {
-	/*@Shadow
+	*///?} else {
+	@Shadow
 	protected int leftPos;
 
 	@Shadow
@@ -151,5 +151,5 @@ public abstract class AbstractContainerScreenMixin implements ContainerScreenBeh
 	private boolean allowItemSlotScrolling(boolean original) {
 		return original && !Controlify.instance().currentInputMode().isController();
 	}
-	*///?}
+	//?}
 }

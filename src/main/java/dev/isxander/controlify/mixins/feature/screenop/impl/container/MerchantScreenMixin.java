@@ -7,7 +7,7 @@
 package dev.isxander.controlify.mixins.feature.screenop.impl.container;
 
 //? if >=26.4 {
-import net.minecraft.client.gui.screens.inventory.MerchantScreen;
+/*import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import org.spongepowered.asm.mixin.Mixin;
 
 /// From 26.4 the trade list is a ScrollableLayout, which scrolls by pixels, so fractional
@@ -15,8 +15,8 @@ import org.spongepowered.asm.mixin.Mixin;
 @Mixin(MerchantScreen.class)
 public class MerchantScreenMixin {
 }
-//?} else {
-/*import com.llamalad7.mixinextras.expression.Definition;
+*///?} else {
+import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -67,4 +67,4 @@ public class MerchantScreenMixin {
 	}
 
 }
-*///?}
+//?}

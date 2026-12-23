@@ -18,10 +18,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 //? if >=26.4 {
-import net.minecraft.client.gui.components.inventory.EnchantmentOptionButton;
+/*import net.minecraft.client.gui.components.inventory.EnchantmentOptionButton;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
-//?}
+*///?}
 
 import java.util.function.Consumer;
 
@@ -38,7 +38,7 @@ public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enc
 	}
 
 	//? if >=26.4 {
-	@Shadow
+	/*@Shadow
 	@Final
 	private EnchantmentOptionButton[] enchantmentOptions;
 
@@ -59,8 +59,8 @@ public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enc
 			));
 		}
 	}
-	//?} else {
-	/*@Override
+	*///?} else {
+	@Override
 	public void controlify$collectSnapPoints(@NonNull Consumer<SnapPoint> consumer) {
 		int leftPos = this.leftPos;
 		int topPos = this.topPos;
@@ -85,5 +85,5 @@ public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enc
 			consumer.accept(new SnapPoint(centreSlotX, centreSlotY, snapRadius));
 		}
 	}
-	*///?}
+	//?}
 }

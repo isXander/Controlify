@@ -31,7 +31,7 @@ public final class SnapUtils {
 			});
 
 			var filterButton = componentAccessor.controlify$getFilterButton();
-			if (filterButton./*? if >=26.4 {*/isVisible()/*?} else {*//*visible*//*?}*/) {
+			if (filterButton./*? if >=26.4 {*//*isVisible()*//*?} else {*/visible/*?}*/) {
 				int x = filterButton.getX() + filterButton.getWidth() / 2;
 				int y = filterButton.getY() + filterButton.getHeight() / 2;
 				consumer.accept(new SnapPoint(new Vector2i(x, y), 14));
@@ -45,14 +45,14 @@ public final class SnapUtils {
 			});
 
 			var forwardButton = pageAccessor.controlify$getForwardButton();
-			if (forwardButton./*? if >=26.4 {*/isVisible()/*?} else {*//*visible*//*?}*/) {
+			if (forwardButton./*? if >=26.4 {*//*isVisible()*//*?} else {*/visible/*?}*/) {
 				int x = forwardButton.getX() + forwardButton.getWidth() / 2 - 2;
 				int y = forwardButton.getY() + forwardButton.getHeight() / 2;
 				consumer.accept(new SnapPoint(new Vector2i(x, y), 10));
 			}
 
 			var backButton = pageAccessor.controlify$getBackButton();
-			if (backButton./*? if >=26.4 {*/isVisible()/*?} else {*//*visible*//*?}*/) {
+			if (backButton./*? if >=26.4 {*//*isVisible()*//*?} else {*/visible/*?}*/) {
 				int x = backButton.getX() + backButton.getWidth() / 2 + 2;
 				int y = backButton.getY() + backButton.getHeight() / 2;
 				consumer.accept(new SnapPoint(new Vector2i(x, y), 10));
@@ -63,21 +63,21 @@ public final class SnapUtils {
 	/// The recipe book's category tabs that are shown, top to bottom.
 	public static List<? extends AbstractWidget> getVisibleRecipeTabs(RecipeBookComponentAccessor accessor) {
 		//? if >=26.4 {
-		return accessor.controlify$getTabBar().children().stream()
+		/*return accessor.controlify$getTabBar().children().stream()
 				.filter(AbstractWidget.class::isInstance)
 				.map(AbstractWidget.class::cast)
 				.filter(AbstractWidget::isVisible)
 				.toList();
-		//?} else {
-		//return accessor.controlify$getTabButtons().stream().filter(tab -> tab.visible).toList();
+		*///?} else {
+		return accessor.controlify$getTabButtons().stream().filter(tab -> tab.visible).toList();
 		//?}
 	}
 
 	public static @Nullable AbstractWidget getSelectedRecipeTab(RecipeBookComponentAccessor accessor) {
 		//? if >=26.4 {
-		return accessor.controlify$getTabBar().currentTabButton();
+		//return accessor.controlify$getTabBar().currentTabButton();
 		//?} else {
-		//return accessor.controlify$getSelectedTab();
+		return accessor.controlify$getSelectedTab();
 		//?}
 	}
 }

@@ -33,7 +33,7 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 //? if >=26.4
-import net.minecraft.client.gui.narration.NarrationTrigger;
+//import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import dev.isxander.controlify.impl.utils.render.GuiPipelines;
@@ -140,8 +140,8 @@ public class ControlifySettingsScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float a*//*?}*/) {
-		super.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
+	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+		super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 
 		Identifier texture = minecraft.level == null ? Screen.FOOTER_SEPARATOR : MenuTextures.INWORLD_FOOTER_SEPARATOR;
 		graphics.blit(
@@ -155,8 +155,8 @@ public class ControlifySettingsScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float a*//*?}*/) {
-		super.extractBackground(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
+	public void extractBackground(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+		super.extractBackground(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 
 		Identifier texture = minecraft.level == null
 				? MenuTextures.MENU_LIST_BACKGROUND
@@ -196,7 +196,7 @@ public class ControlifySettingsScreen extends Screen {
 		}
 
 		@Override
-		public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float a*//*?}*/) {
+		public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
 			graphics.fill(
 					this.x, this.y,
 					this.x + this.width, this.y + this.height,
@@ -273,16 +273,16 @@ public class ControlifySettingsScreen extends Screen {
 		}
 
 		@Override
-		public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float a*//*?}*/) {
-			super.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
+		public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+			super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 
 			updateProfileInfo(false);
 
-			this.settingsButton.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
-			this.swapProfileButton.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
-			this.profileNameText.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
-			this.controllerNameText.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
-			this.controllerIcon.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
+			this.settingsButton.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+			this.swapProfileButton.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+			this.profileNameText.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+			this.controllerNameText.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+			this.controllerIcon.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 		}
 
 		private void onSettingsButtonPressed() {
@@ -377,7 +377,7 @@ public class ControlifySettingsScreen extends Screen {
 		}
 
 		@Override
-		public @NonNull NarrationPriority narrationPriority(/*? if >=26.4 {*/NarrationTrigger trigger/*?}*/) {
+		public @NonNull NarrationPriority narrationPriority(/*? if >=26.4 {*//*NarrationTrigger trigger*//*?}*/) {
 			return NarrationPriority.NONE;
 		}
 
@@ -433,12 +433,12 @@ public class ControlifySettingsScreen extends Screen {
 		}
 
 		@Override
-		public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float a*//*?}*/) {
-			super.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
+		public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+			super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 
-			this.adText.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
-			this.adButton.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
-			this.disableAdButton.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
+			this.adText.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+			this.adButton.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+			this.disableAdButton.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 		}
 
 		@Override
@@ -447,7 +447,7 @@ public class ControlifySettingsScreen extends Screen {
 		}
 
 		@Override
-		public @NonNull NarrationPriority narrationPriority(/*? if >=26.4 {*/NarrationTrigger trigger/*?}*/) {
+		public @NonNull NarrationPriority narrationPriority(/*? if >=26.4 {*//*NarrationTrigger trigger*//*?}*/) {
 			return NarrationPriority.NONE;
 		}
 

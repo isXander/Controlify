@@ -148,11 +148,11 @@ public class BindController implements Controller<List<ActionBinding>> {
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float a*//*?}*/) {
+		public void extractRenderState(GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
 			//? if >=26.4 {
-			int mouseX = graphics.mouseX();
+			/*int mouseX = graphics.mouseX();
 			int mouseY = graphics.mouseY();
-			//?}
+			*///?}
 			hovered = isMouseOver(mouseX, mouseY);
 
 			// Unlike other options, the name sits outside any button so each slot reads as its own button.

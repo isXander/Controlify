@@ -32,9 +32,9 @@ public final class ControlifyClientSounds {
 
 	public static SimpleSoundInstance forUI(Holder<SoundEvent> sound, float pitch) {
 		//? if >=26.4 {
-		return SimpleSoundInstance.forUI(sound, pitch, 0.25f);
+		//return SimpleSoundInstance.forUI(sound, pitch, 0.25f);
 		//?} else {
-		//return SimpleSoundInstance.forUI(sound, pitch);
+		return SimpleSoundInstance.forUI(sound, pitch);
 		//?}
 	}
 

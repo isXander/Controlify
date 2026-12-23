@@ -120,9 +120,9 @@ public final class ContainerScreenBehaviour implements ScreenBehaviour {
 		));
 		guideRenderer.setGuiScale(settings.screenGuiScale);
 		//? if >=26.4 {
-		guideRenderer.extractRenderState(graphics);
+		//guideRenderer.extractRenderState(graphics);
 		//?} else {
-		//guideRenderer.extractRenderState(graphics, (int) mouse.getCurrentX(tickDelta), (int) mouse.getCurrentY(tickDelta), tickDelta);
+		guideRenderer.extractRenderState(graphics, (int) mouse.getCurrentX(tickDelta), (int) mouse.getCurrentY(tickDelta), tickDelta);
 		//?}
 	}
 

@@ -37,9 +37,9 @@ public class CUtil {
 
 	public static void openUri(String uri) {
 		//? if >=26.3 {
-		Blaze3D.openUri(URI.create(uri));
+		//Blaze3D.openUri(URI.create(uri));
 		//?} else {
-		//Util.getPlatform().openUri(uri);
+		Util.getPlatform().openUri(uri);
 		//?}
 	}
 

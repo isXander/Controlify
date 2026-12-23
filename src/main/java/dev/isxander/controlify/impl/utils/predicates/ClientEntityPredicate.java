@@ -24,10 +24,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 //? if >=26.2 {
-import net.minecraft.advancements.predicates.*;
+/*import net.minecraft.advancements.predicates.*;
 import net.minecraft.advancements.predicates.entity.*;
-//?} else {
-//import net.minecraft.advancements.criterion.*;
+*///?} else {
+import net.minecraft.advancements.criterion.*;
 //?}
 
 /// A subset of vanilla's entity predicate that works
@@ -76,14 +76,14 @@ public record ClientEntityPredicate(
 					SlotsPredicate.CODEC.optionalFieldOf("slots").forGetter(ClientEntityPredicate::slots),
 					GameTypePredicate.CODEC.optionalFieldOf("game_mode").forGetter(ClientEntityPredicate::gameMode),
 					//? if >=26.3 {
-					net.minecraft.core.registries.codec.RegistryCodecs.holderSet(Registries.BIOME)
+					/*net.minecraft.core.registries.codec.RegistryCodecs.holderSet(Registries.BIOME)
 							.optionalFieldOf("biome")
 							.forGetter(ClientEntityPredicate::biome)
-					//?} else {
-					/*net.minecraft.core.RegistryCodecs.homogeneousList(Registries.BIOME)
+					*///?} else {
+					net.minecraft.core.RegistryCodecs.homogeneousList(Registries.BIOME)
 							.optionalFieldOf("biome")
 							.forGetter(ClientEntityPredicate::biome)
-					*///?}
+					//?}
 			).apply(instance, ClientEntityPredicate::new))
 	);
 

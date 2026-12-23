@@ -10,17 +10,18 @@ plugins {
     alias(libs.plugins.mod.publish.plugin)
 }
 
-val modVersion = providers.gradleProperty("mod.version").get()
+val modVersion = providers.gradleProperty("mod.version").get() + providers.gradleProperty("mod.version-suffix").get()
 val minecraftVersion = property("dep.minecraft")!!.toString()
 version = "$modVersion+mc$minecraftVersion"
 
 base.archivesName = "controlify"
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+// Fabric mods are in intermediary, so everything that depends on one goes through a `mod*` configuration
 val fabricModDependency = configurations.dependencyScope("fabricModDependency")
-configurations.fabricCompileOnly { extendsFrom(fabricModDependency) }
-configurations.fabricLocalRuntime { extendsFrom(fabricModDependency) }
+configurations.named("modFabricCompileOnly") { extendsFrom(fabricModDependency) }
+configurations.named("modFabricLocalRuntime") { extendsFrom(fabricModDependency) }
 
 val neoforgeModDependency = configurations.dependencyScope("neoforgeModDependency")
 configurations.neoforgeCompileOnly { extendsFrom(neoforgeModDependency) }
@@ -30,52 +31,55 @@ val fabricApiBom = dependencies.platform("net.fabricmc.fabric-api:fabric-api-bom
 
 dependencies {
     minecraft("com.mojang:minecraft:$minecraftVersion")
+    mappings(loom.officialMojangMappings())
     fabricLoader(libs.fabric.loader)
 
 	ifPresent("dep.neoforge") {
 		neoforgeImplementation("net.neoforged:neoforge:${property("dep.neoforge")}")
 	}
 
-    implementation(fabricApiBom)
-	fabricImplementation(fabricApiBom)
-	fabricImplementation("net.fabricmc.fabric-api:fabric-resource-loader-v1")
-	fabricImplementation("net.fabricmc.fabric-api:fabric-networking-api-v1")
-	fabricImplementation("net.fabricmc.fabric-api:fabric-command-api-v2")
-	fabricImplementation("net.fabricmc.fabric-api:fabric-lifecycle-events-v1")
-	fabricImplementation("net.fabricmc.fabric-api:fabric-screen-api-v1")
-	fabricImplementation("net.fabricmc.fabric-api:fabric-rendering-v1")
-	fabricImplementation("net.fabricmc.fabric-api:fabric-creative-tab-api-v1")
-	fabricImplementation("net.fabricmc.fabric-api:fabric-key-mapping-api-v1")
-	fabricImplementation("net.fabricmc.fabric-api:fabric-tag-api-v1")
-	fabricImplementation("net.fabricmc.fabric-api:fabric-convention-tags-v2")
+    modCompileOnly(fabricApiBom)
+	"modFabricImplementation"(fabricApiBom)
+	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-resource-loader-v0")
+	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-networking-api-v1")
+	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-command-api-v2")
+	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-lifecycle-events-v1")
+	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-screen-api-v1")
+	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-rendering-v1")
+	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-item-group-api-v1")
+	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-key-binding-api-v1")
+	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-tag-api-v1")
+	"modFabricImplementation"("net.fabricmc.fabric-api:fabric-convention-tags-v2")
 	// this needs to be on main because fabric is shared with main jar
-	implementation("net.fabricmc.fabric-api:fabric-transitive-access-wideners-v1")
-    fabricLocalRuntime("net.fabricmc.fabric-api:fabric-api")
+	modCompileOnly("net.fabricmc.fabric-api:fabric-transitive-access-wideners-v1")
+    "modFabricLocalRuntime"("net.fabricmc.fabric-api:fabric-api:${property("dep.fapi")}")
 
     commonApi(libs.sdl.java.api)
     commonInclude(libs.sdl.java.api)
-    commonApi(libs.sdl.java.backend.ffm)
-    commonInclude(libs.sdl.java.backend.ffm)
+    commonApi(libs.sdl.java.backend.jna)
+    commonInclude(libs.sdl.java.backend.jna)
 
-	commonApi(libs.steamworks)
-	commonInclude(libs.steamworks)
+	commonApi(libs.steamworks.api)
+	commonInclude(libs.steamworks.api)
+	commonApi(libs.steamworks.jna)
+	commonInclude(libs.steamworks.jna)
 
     commonApi(libs.quilt.parsers.json)
 
-    compileOnlyApi("dev.isxander:yet-another-config-lib:${property("dep.yacl")}") {
+    modCompileOnlyApi("dev.isxander:yet-another-config-lib:${property("dep.yacl")}") {
 		exclude(group = "net.fabricmc.fabric-api")
 	}
-    fabricApi("dev.isxander:yet-another-config-lib:${property("dep.yacl")}")
+    "modFabricApi"("dev.isxander:yet-another-config-lib:${property("dep.yacl")}")
 	ifPresent("dep.yacl-neoforge") {
 		neoforgeApi("dev.isxander:yet-another-config-lib:$it")
 	}
 
 	ifPresent("dep.mod-menu") {
-		fabricCompileOnly("maven.modrinth:modmenu:$it")
+		"modFabricCompileOnly"("maven.modrinth:modmenu:$it")
 	}
 
     ifPresent("dep.sodium") {
-        compileOnly("net.caffeinemc:sodium-fabric:$it") {
+        modCompileOnly("net.caffeinemc:sodium-fabric:$it") {
 			exclude(group = "net.fabricmc.fabric-api")
 		}
         fabricModDependency("net.caffeinemc:sodium-fabric:$it")
@@ -84,24 +88,24 @@ dependencies {
     }
 
     ifPresent("dep.iris") {
-        compileOnly("maven.modrinth:iris:$it")
-		fabricCompileOnly("maven.modrinth:iris:$it")
+        modCompileOnly("maven.modrinth:iris:$it")
+		"modFabricCompileOnly"("maven.modrinth:iris:$it")
     }
     ifPresent("dep.iris-neoforge") {
         neoforgeCompileOnly("maven.modrinth:iris:$it")
     }
 
     ifPresent("dep.svc") {
-        compileOnly("maven.modrinth:simple-voice-chat:$it")
-        fabricCompileOnly("maven.modrinth:simple-voice-chat:$it")
+        modCompileOnly("maven.modrinth:simple-voice-chat:$it")
+        "modFabricCompileOnly"("maven.modrinth:simple-voice-chat:$it")
     }
     ifPresent("dep.svc-neoforge") {
         neoforgeCompileOnly("maven.modrinth:simple-voice-chat:$it")
     }
 
     ifPresent("dep.fancy-menu") {
-        compileOnly("maven.modrinth:fancymenu:$it")
-        fabricCompileOnly("maven.modrinth:fancymenu:$it")
+        modCompileOnly("maven.modrinth:fancymenu:$it")
+        "modFabricCompileOnly"("maven.modrinth:fancymenu:$it")
     }
     ifPresent("dep.fancy-menu-neoforge") {
         neoforgeCompileOnly("maven.modrinth:fancymenu:$it")
@@ -145,7 +149,7 @@ val commonManifest = manifests.manifest {
     mixin("controlify-compat.rrls.mixins.json")
 
     dependency("minecraft", REQUIRED, minecraftRange)
-    dependency("yet_another_config_lib_v3", REQUIRED, "*")
+    dependency("yet_another_config_lib_v3", REQUIRED, property("meta.yacl-range")!!.toString())
 }
 manifests {
     val rrlsData = mapOf<String, Any>("rrls" to mapOf(
@@ -186,6 +190,10 @@ manifests {
     ifPresent("dep.neoforge") {
         neoForgeModsToml(sourceSets.neoforge.get()) {
             from(commonManifest)
+
+            // both are mandatory on 1.21.1's FML 4
+            modLoader = "javafml"
+            loaderVersion = "[4,)"
 
             mixin("controlify-platform.neoforge.mixins.json")
 
@@ -272,42 +280,20 @@ if (includeNatives) {
 
 /// Testing
 
-fabricApi {
-	@Suppress("UnstableApiUsage")
-	configureTests {
-		createSourceSet = true
-		modId = "controlify_test"
-		enableGameTests = false
-		enableClientGameTests = true
-		eula = true
-	}
-}
-
-sourceSets.named { it in listOf("gametest", "test") }.configureEach {
+// Fabric's client gametest API does not exist for 1.21.1, so there is no gametest source set.
+sourceSets.test {
 	compileClasspath += sourceSets.fabric.get().output
 	runtimeClasspath += sourceSets.fabric.get().output
 }
 configurations.named("testCompileClasspath") {
 	extendsFrom(configurations.named("fabricCompileClasspath"))
 }
-configurations.named("gametestCompileClasspath") {
-	extendsFrom(configurations.named("testCompileClasspath"))
-}
 configurations.named("testRuntimeClasspath") {
 	extendsFrom(configurations.named("fabricRuntimeClasspath"))
 }
-configurations.named("gametestRuntimeClasspath") {
-	extendsFrom(configurations.named("testRuntimeClasspath"))
-}
-
-val gametestImplementation = configurations.named("gametestImplementation")
 
 dependencies {
 	testImplementation(libs.fabric.loader.junit)
-
-	gametestImplementation(fabricApiBom)
-	gametestImplementation("net.fabricmc.fabric-api:fabric-gametest-api-v1")
-	gametestImplementation("net.fabricmc.fabric-api:fabric-client-gametest-api-v1")
 }
 
 /// Example addon
@@ -375,35 +361,49 @@ publishMods {
 	version = "$modVersion+mc$minecraftVersion"
 	displayName = version.map { "Controlify $it" }
 
-    file = tasks.universalJar.flatMap { it.archiveFile }
-    modLoaders.add("fabric")
-    ifPresent("dep.neoforge") { modLoaders.add("neoforge") }
+    // The loaders run on different mappings, so each has its own jar and its own upload
+    fun publishLoader(loader: String, loaderName: String, jar: Provider<RegularFile>) {
+        modrinth("modrinth$loaderName") {
+            file = jar
+            modLoaders.add(loader)
+            displayName = "Controlify $version for $loaderName"
 
-    modrinth {
-        accessToken = providers.environmentVariable("MODRINTH_TOKEN")
-        projectId = providers.gradleProperty("modrinth.id")
-        environment = CLIENT_ONLY_SERVER_OPTIONAL
-        announcementTitle = "Modrinth ($minecraftVersion)"
-        minecraftVersions.addAll(supportedMinecraftVersions)
+            accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+            projectId = providers.gradleProperty("modrinth.id")
+            environment = CLIENT_ONLY_SERVER_OPTIONAL
+            announcementTitle = "Modrinth ($loaderName $minecraftVersion)"
+            minecraftVersions.addAll(supportedMinecraftVersions)
 
-        requires("fabric-api")
-        requires("yacl")
-        optional("modmenu")
+            requires("yacl")
+            if (loader == "fabric") {
+                requires("fabric-api")
+                optional("modmenu")
+            }
+        }
+
+        curseforge("curseforge$loaderName") {
+            file = jar
+            modLoaders.add(loader)
+            displayName = "Controlify $version for $loaderName"
+
+            accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
+            projectId = providers.gradleProperty("curseforge.id")
+            projectSlug = providers.gradleProperty("curseforge.slug")
+            client = true
+            server = true
+            announcementTitle = "Curseforge ($loaderName $minecraftVersion)"
+            minecraftVersions.addAll(supportedMinecraftVersions)
+
+            requires("yacl")
+            if (loader == "fabric") {
+                requires("fabric-api")
+                optional("modmenu")
+            }
+        }
     }
 
-    curseforge {
-        accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
-        projectId = providers.gradleProperty("curseforge.id")
-        projectSlug = providers.gradleProperty("curseforge.slug")
-        client = true
-        server = true
-        announcementTitle = "Curseforge ($minecraftVersion)"
-        minecraftVersions.addAll(supportedMinecraftVersions)
-
-        requires("fabric-api")
-        requires("yacl")
-        optional("modmenu")
-    }
+    publishLoader("fabric", "Fabric", tasks.named<AbstractArchiveTask>("remapFabricJar").flatMap { it.archiveFile })
+    publishLoader("neoforge", "NeoForge", tasks.named<AbstractArchiveTask>("neoforgeJarJar").flatMap { it.archiveFile })
 }
 
 publishing {
@@ -411,9 +411,8 @@ publishing {
         register<MavenPublication>("mavenJava") {
 			artifactId = "controlify"
 
+            // includes the common, Fabric and NeoForge jars as variants
             from(components["java"])
-            artifact(tasks.universalJar)
-            artifact(tasks.universalSourcesJar)
         }
     }
 }

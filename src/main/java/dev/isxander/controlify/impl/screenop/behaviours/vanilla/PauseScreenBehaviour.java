@@ -39,7 +39,7 @@ public final class PauseScreenBehaviour implements ScreenBehaviour {
 			return;
 		}
 		if (ControlifyActions.GUI_ABSTRACT_ACTION_1.on(controller).pulse().consumeAllPulses()) {
-			MinecraftUtil.setScreen(new OptionsScreen(screen, minecraft.options/*? if <26.3 {*//*, true*//*?}*/));
+			MinecraftUtil.setScreen(new OptionsScreen(screen, minecraft.options/*? if <26.3 {*/, true/*?}*/));
 			return;
 		}
 		if (ControlifyActions.GUI_ABSTRACT_ACTION_2.on(controller).pulse().consumeAllPulses()) {

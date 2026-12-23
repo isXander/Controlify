@@ -97,23 +97,23 @@ public class FabricPlatformClientImpl implements PlatformClientUtilImpl {
 	public void registerPostScreenRender(ScreenRenderEvent event) {
 		ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
 			//? if >=26.4 {
-			ScreenEvents.afterExtract(screen).register((_, graphics) -> {
+			/*ScreenEvents.afterExtract(screen).register((_, graphics) -> {
 				event.onRender(screen, graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
 			});
-			//?} else {
-			/*ScreenEvents.afterExtract(screen).register((_, graphics, mouseX, mouseY, tickDelta) -> {
+			*///?} else {
+			ScreenEvents.afterExtract(screen).register((_, graphics, mouseX, mouseY, tickDelta) -> {
 				event.onRender(screen, graphics, mouseX, mouseY, tickDelta);
 			});
-			*///?}
+			//?}
 		});
 	}
 
 	@Override
 	public void addHudLayer(Identifier id, HudRenderLayer renderLayer) {
 		//? if >=26.4 {
-		HudElementRegistry.addLast(id, graphics -> renderLayer.render(graphics, graphics.deltaTracker()));
+		//HudElementRegistry.addLast(id, graphics -> renderLayer.render(graphics, graphics.deltaTracker()));
 		//?} else {
-		//HudElementRegistry.addLast(id, renderLayer::render);
+		HudElementRegistry.addLast(id, renderLayer::render);
 		//?}
 	}
 

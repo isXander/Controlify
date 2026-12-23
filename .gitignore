@@ -8,3 +8,6 @@ build
 .kotlin
 
 .DS_Store
+
+# Locally built, not yet released dependencies of this branch
+/.local-maven

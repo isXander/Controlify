@@ -109,7 +109,7 @@ public class KeyWidget extends AbstractWidget implements ElementBehaviour {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float a*//*?}*/) {
+	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
 		// custom rendered above
 	}
 

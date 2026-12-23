@@ -16,15 +16,15 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
 
 //? if >=26.4 {
-import net.minecraft.client.gui.GuiPipeline;
+//import net.minecraft.client.gui.GuiPipeline;
 //?} else if >=26.3 {
 //import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 //?} else {
-//import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 //?}
 
 public record BaseRenderState(
-		/*? if >=26.4 {*/GuiPipeline/*?} else {*//*RenderPipeline*//*?}*/ pipeline,
+		/*? if >=26.4 {*//*GuiPipeline*//*?} else {*/RenderPipeline/*?}*/ pipeline,
 		TextureSetup textureSetup,
 		Matrix3x2f pose,
 		@Nullable ScreenRectangle bounds,
@@ -58,9 +58,9 @@ public record BaseRenderState(
 		if (textureId != null) {
 			var texture = Minecraft.getInstance().getTextureManager().getTexture(textureId);
 			//? if >=26.4 {
-			return TextureSetup.singleTexture(texture.textureView(), texture.sampler());
+			//return TextureSetup.singleTexture(texture.textureView(), texture.sampler());
 			//?} else {
-			//return TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler());
+			return TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler());
 			//?}
 		}
 		return TextureSetup.noTexture();

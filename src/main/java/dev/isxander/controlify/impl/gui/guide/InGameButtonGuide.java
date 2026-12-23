@@ -29,9 +29,9 @@ public class InGameButtonGuide {
 	public void extractRenderState(GuiGraphicsExtractor graphics, float tickDelta) {
 		boolean debugOpen = minecraft.getDebugOverlay().showDebugScreen();
 		//? if >=26.2 {
-		boolean hideGui = minecraft.gui.hud.isHidden();
+		//boolean hideGui = minecraft.gui.hud.isHidden();
 		//?} else {
-		//boolean hideGui = minecraft.options.hideGui;
+		boolean hideGui = minecraft.options.hideGui;
 		//?}
 		boolean screenOpen = MinecraftUtil.getScreen() != null;
 		GenericControllerSettings.GuideSettings settings = controller.settings().generic.guide;

@@ -43,7 +43,7 @@ public class SensitivityBar extends AbstractWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float tickDelta*//*?}*/) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float tickDelta/*?}*/) {
 		int filled = (int) (this.getWidth() * BoatSettings.tiltSensitivity);
 		graphics.fill(this.getX(), this.getY(), this.getRight(), this.getBottom(), 0xFF202020);
 		graphics.fill(this.getX(), this.getY(), this.getX() + filled, this.getBottom(), 0xFF4A90D9);

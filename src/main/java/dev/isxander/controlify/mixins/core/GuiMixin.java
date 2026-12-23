@@ -26,9 +26,9 @@ import java.util.function.Function;
 
 @Mixin(
 		//? if >=26.2 {
-		net.minecraft.client.gui.Gui.class
+		//net.minecraft.client.gui.Gui.class
 		//?} else {
-		//Minecraft.class
+		Minecraft.class
 		//?}
 )
 public class GuiMixin implements InitialScreenRegistryDuck {

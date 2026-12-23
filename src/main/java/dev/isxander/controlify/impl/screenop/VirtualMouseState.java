@@ -204,7 +204,7 @@ public final class VirtualMouseState implements VirtualMouse {
 			currentX = newX;
 			currentY = newY;
 			((MouseHandlerAccessor) minecraft.mouseHandler).controlify$invokeOnMove(
-					minecraft.getWindow().handle(), newX, newY /*? if >=26.3 {*/, relX, relY/*?}*/);
+					minecraft.getWindow().handle(), newX, newY /*? if >=26.3 {*//*, relX, relY*//*?}*/);
 		}
 	}
 
@@ -380,7 +380,7 @@ public final class VirtualMouseState implements VirtualMouse {
 		double relY = newY - currentY;
 
 		var windowHandle = minecraft.getWindow().handle();
-		((MouseHandlerAccessor) minecraft.mouseHandler).controlify$invokeOnMove(windowHandle, newX, newY /*? if >=26.3 {*/, relX, relY/*?}*/);
+		((MouseHandlerAccessor) minecraft.mouseHandler).controlify$invokeOnMove(windowHandle, newX, newY /*? if >=26.3 {*//*, relX, relY*//*?}*/);
 
 		currentX = targetX = newX;
 		currentY = targetY = newY;

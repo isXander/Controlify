@@ -24,35 +24,35 @@ public final class MinecraftUtil {
 
 	public static void setScreen(@Nullable Screen screen) {
 		//? if >=26.2 {
-		minecraft.gui.setScreen(screen);
+		//minecraft.gui.setScreen(screen);
 		//?} else {
-		//minecraft.setScreen(screen);
+		minecraft.setScreen(screen);
 		//?}
 	}
 
 	public static void forceSetScreen(@Nullable Screen screen) {
 		//? if >=26.2 {
-		((GuiAccessor) minecraft.gui).controlify$setScreenField(screen);
+		//((GuiAccessor) minecraft.gui).controlify$setScreenField(screen);
 		//?} else {
-		//minecraft.screen = screen;
+		minecraft.screen = screen;
 		//?}
 	}
 
 	@Contract(pure = true)
 	public static @Nullable Screen getScreen() {
 		//? if >=26.2 {
-		return minecraft.gui.screen();
+		//return minecraft.gui.screen();
 		//?} else {
-		//return minecraft.screen;
+		return minecraft.screen;
 		//?}
 	}
 
 	@Contract(pure = true)
 	public static @Nullable Overlay getOverlay() {
 		//? if >=26.2 {
-		return minecraft.gui.overlay();
+		//return minecraft.gui.overlay();
 		//?} else {
-		//return minecraft.getOverlay();
+		return minecraft.getOverlay();
 		//?}
 	}
 
@@ -60,10 +60,10 @@ public final class MinecraftUtil {
 		var toastId = longer ? SystemToast.SystemToastId.UNSECURE_SERVER_WARNING : SystemToast.SystemToastId.PERIODIC_NOTIFICATION;
 
 		//? if >=26.2 {
-		SystemToast.add(minecraft.gui.toastManager(), toastId, title, message);
+		//SystemToast.add(minecraft.gui.toastManager(), toastId, title, message);
 		//?} else {
-		/*SystemToast toast = SystemToast.multiline(minecraft, toastId, title, message);
+		SystemToast toast = SystemToast.multiline(minecraft, toastId, title, message);
 		minecraft.getToastManager().addToast(toast);
-		*///?}
+		//?}
 	}
 }

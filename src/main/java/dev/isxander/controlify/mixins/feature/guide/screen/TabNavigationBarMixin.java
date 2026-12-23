@@ -30,11 +30,11 @@ public class TabNavigationBarMixin {
 	@Shadow @Final private ImmutableList<TabButton> tabButtons;
 
 	//? if >=26.2 {
-	@Inject(method = "extractWidgetRenderState", at = @At("RETURN"))
+	//@Inject(method = "extractWidgetRenderState", at = @At("RETURN"))
 	//?} else {
-	//@Inject(method = "extractRenderState", at = @At("RETURN"))
+	@Inject(method = "extractRenderState", at = @At("RETURN"))
 	//?}
-	private void renderControllerButtonOverlay(GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float delta*//*?}*/, CallbackInfo ci) {
+	private void renderControllerButtonOverlay(GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/, CallbackInfo ci) {
 		if (Controlify.instance().currentInputMode().isController()) {
 			Controlify.instance().getCurrentController().ifPresent(c -> {
 				if (c.settings().generic.guide.showScreenGuides) {
