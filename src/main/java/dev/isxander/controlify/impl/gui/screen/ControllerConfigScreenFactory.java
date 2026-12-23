@@ -1196,6 +1196,8 @@ public class ControllerConfigScreenFactory {
 			description.text(Component.translatable("controlify.gui.bind.gesture_hint",
 					ActionGlyphs.action(ControlifyActions.GUI_ABSTRACT_ACTION_2)).withStyle(ChatFormatting.AQUA));
 		}
+		description.text(Component.translatable("controlify.gui.bind.unbind_hint",
+				ActionGlyphs.action(ControlifyActions.GUI_ABSTRACT_ACTION_3)).withStyle(ChatFormatting.AQUA));
 		description.customImage(new BindingInfoImageRenderer(() -> {
 			List<Component> lines = new ArrayList<>();
 			Option<List<ActionBinding>> option = optionRef.get();

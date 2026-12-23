@@ -224,6 +224,9 @@ public class BindController implements Controller<List<ActionBinding>> {
 			}
 			switch (keyEvent.key()) {
 				case InputConstants.KEY_RETURN -> openConsumerScreen(selectedSlot);
+				case InputConstants.KEY_BACKSPACE, InputConstants.KEY_DELETE -> {
+					return unbindSelectedSlot();
+				}
 				// Past either end, let focus move on, such as to the reset button.
 				case InputConstants.KEY_LEFT -> {
 					return moveSlot(-1);
@@ -299,8 +302,22 @@ public class BindController implements Controller<List<ActionBinding>> {
 				control.cycleGesture(selectedSlot);
 				return;
 			}
+			if (control.slot(selectedSlot).isPresent() && ControlifyActions.GUI_ABSTRACT_ACTION_3.on(controller).pulse().consumeAllPulses()) {
+				unbindSelectedSlot();
+				return;
+			}
 
 			next.run();
+		}
+
+		/// Resetting the option restores the default bindings, so unbinding needs its own control.
+		/// @return whether there was a binding to remove
+		private boolean unbindSelectedSlot() {
+			if (control.slot(selectedSlot).isEmpty()) {
+				return false;
+			}
+			control.setSlot(selectedSlot, Optional.empty());
+			return true;
 		}
 
 		/// @return whether the selection moved; false at either end

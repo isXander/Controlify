@@ -299,6 +299,7 @@
   "controlify.gui.bind_input_awaiting": "Press any button",
   "controlify.gui.bind.currently_bound_to": "Currently bound to %s",
   "controlify.gui.bind.gesture_hint": "Right-click a binding, or select it and press %s, to change the gesture that triggers it.",
+  "controlify.gui.bind.unbind_hint": "To unbind, highlight a binding and press %s, or click it and press Delete.",
   "controlify.gui.bind.binding": "Binding %s: %s",
   "controlify.gui.bind.conflict.conflict": "Also triggers %s (%s)",
   "controlify.gui.bind.conflict.modifier_leak": "Still triggers when used as a modifier for %s (%s)",
