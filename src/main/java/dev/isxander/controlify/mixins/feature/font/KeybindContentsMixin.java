@@ -15,7 +15,7 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.KeybindContents;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,11 +33,11 @@ public class KeybindContentsMixin {
 	@Final
 	private String name;
 
-	@Unique private @Nullable Identifier nameAsIdentifier;
+	@Unique private @Nullable ResourceLocation nameAsIdentifier;
 
 	@Inject(method = "<init>", at = @At("RETURN"))
 	private void parseNameAsIdentifier(String name, CallbackInfo ci) {
-		this.nameAsIdentifier = Identifier.tryParse(name);
+		this.nameAsIdentifier = ResourceLocation.tryParse(name);
 	}
 
 	//? if >=26.4 {
@@ -46,7 +46,7 @@ public class KeybindContentsMixin {
 	@WrapMethod(method = "visit(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;")
 	//?}
 	private <T> Optional<T> replaceWrapperFont(FormattedText.StyledContentConsumer<T> output, Style currentStyle, Operation<Optional<T>> original) {
-		boolean wrapperFont = currentStyle.getFont() instanceof FontDescription.Resource(Identifier font)
+		boolean wrapperFont = currentStyle.getFont() instanceof FontDescription.Resource(ResourceLocation font)
 							&& ActionGlyphsImpl.WRAPPER_FONT.equals(font);
 
 		if (wrapperFont) {

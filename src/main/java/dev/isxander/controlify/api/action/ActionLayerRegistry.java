@@ -7,7 +7,7 @@
 package dev.isxander.controlify.api.action;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Contract;
 
@@ -22,7 +22,7 @@ import java.util.function.Predicate;
 @ApiStatus.NonExtendable
 public interface ActionLayerRegistry {
 	/// Starts registering a layer. Nothing is registered until {@link Builder#register()} is called.
-	Builder layer(Identifier id);
+	Builder layer(ResourceLocation id);
 
 	@ApiStatus.NonExtendable
 	interface Builder {
@@ -41,15 +41,15 @@ public interface ActionLayerRegistry {
 		/// Binding conflict detection relies on this: a layer hidden by a blocking layer that
 		/// this one requires can never compete with it for an input.
 		@Contract("_ -> this")
-		Builder requires(Identifier other);
+		Builder requires(ResourceLocation other);
 
 		/// Places this layer above another. A layer that is never registered is ignored.
 		@Contract("_ -> this")
-		Builder above(Identifier other);
+		Builder above(ResourceLocation other);
 
 		/// Places this layer below another. A layer that is never registered is ignored.
 		@Contract("_ -> this")
-		Builder below(Identifier other);
+		Builder below(ResourceLocation other);
 
 		/// Places this layer above every layer not also placed at the top.
 		@Contract("-> this")
@@ -59,9 +59,9 @@ public interface ActionLayerRegistry {
 		@Contract("-> this")
 		Builder bottom();
 
-		/// Registers the layer and returns its id for use in {@link ActionSpecBuilder#layer(Identifier...)}.
+		/// Registers the layer and returns its id for use in {@link ActionSpecBuilder#layer(ResourceLocation...)}.
 		/// Throws if the identifier already exists, no predicate or placement was given,
 		/// or layer registration has closed. Contradictory placements throw when registration closes.
-		Identifier register();
+		ResourceLocation register();
 	}
 }

@@ -6,7 +6,7 @@
  */
 package dev.isxander.controlify.impl.gui.layout;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import org.apache.commons.lang3.Validate;
 import org.joml.Vector2i;
 import org.joml.Vector2ic;
@@ -41,7 +41,7 @@ public class ColumnLayoutComponent<T extends RenderComponent> extends AbstractLa
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float a) {
+	public void render(GuiGraphics graphics, int x, int y, float a) {
 		int width = getMaxChildWidth();
 
 		if (width == -1)
@@ -52,7 +52,7 @@ public class ColumnLayoutComponent<T extends RenderComponent> extends AbstractLa
 			if (!element.isVisible())
 				continue;
 
-			element.extractRenderState(
+			element.render(
 					graphics,
 					x + colPaddingLeft + elementPosition.positionFunction.apply(width, element.size().x()),
 					y + colPaddingTop + yOffset,

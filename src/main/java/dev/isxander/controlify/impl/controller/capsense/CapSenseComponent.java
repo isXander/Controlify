@@ -12,7 +12,7 @@ import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.input.pipeline.InputPipeline;
 import dev.isxander.controlify.impl.input.signal.PhysicalInputSignal;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
@@ -22,14 +22,14 @@ import java.util.Set;
 /// Tracks the live state of capacitive touch sensors.
 /// Touch state is device state only; it never becomes a logical input.
 public class CapSenseComponent extends ControllerComponent {
-	public static final Identifier ID = CUtil.rl("capsense");
+	public static final ResourceLocation ID = CUtil.rl("capsense");
 
 	private final InputPipeline inputPipeline;
-	private final Set<Identifier> sensors;
-	private final Set<Identifier> touched = new HashSet<>();
+	private final Set<ResourceLocation> sensors;
+	private final Set<ResourceLocation> touched = new HashSet<>();
 	private @Nullable EventSource.Subscription subscription;
 
-	public CapSenseComponent(InputPipeline inputPipeline, Set<Identifier> sensors) {
+	public CapSenseComponent(InputPipeline inputPipeline, Set<ResourceLocation> sensors) {
 		super(ID);
 		this.inputPipeline = Objects.requireNonNull(inputPipeline);
 		this.sensors = Set.copyOf(sensors);
@@ -40,7 +40,7 @@ public class CapSenseComponent extends ControllerComponent {
 		super.attach(controller);
 
 		this.subscription = this.inputPipeline.sourceProcessedPhysicalSignals().subscribe(signal -> {
-			if (signal instanceof PhysicalInputSignal.CapSenseChanged(_, Identifier input, boolean isTouched)) {
+			if (signal instanceof PhysicalInputSignal.CapSenseChanged(var unused, ResourceLocation input, boolean isTouched)) {
 				if (isTouched) {
 					this.touched.add(input);
 				} else {
@@ -51,12 +51,12 @@ public class CapSenseComponent extends ControllerComponent {
 	}
 
 	/// @return the capacitive touch sensors this controller supports
-	public Set<Identifier> sensors() {
+	public Set<ResourceLocation> sensors() {
 		return this.sensors;
 	}
 
 	/// @return whether the given sensor is currently being touched
-	public boolean isTouched(Identifier sensor) {
+	public boolean isTouched(ResourceLocation sensor) {
 		return this.touched.contains(sensor);
 	}
 

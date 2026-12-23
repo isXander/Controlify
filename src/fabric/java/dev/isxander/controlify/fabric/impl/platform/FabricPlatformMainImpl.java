@@ -19,7 +19,7 @@ import dev.isxander.controlify.impl.platform.main.events.PlayerJoinedEvent;
 import dev.isxander.controlify.impl.platform.network.C2SNetworkApi;
 import dev.isxander.controlify.impl.platform.network.S2CNetworkApi;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.networking.v1.FriendlyByteBufs;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerLoginNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -27,7 +27,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.io.function.IOSupplier;
 
 import java.io.InputStream;
@@ -85,11 +85,11 @@ public class FabricPlatformMainImpl implements PlatformMainUtilImpl {
 	}
 
 	@Override
-	public <I, O> void setupServersideHandshake(Identifier handshakeId, StreamCodec<FriendlyByteBuf, I> serverBoundCodec, StreamCodec<FriendlyByteBuf, O> clientBoundCodec, Supplier<O> packetCreator, HandshakeCompletionEvent<I> completionEvent) {
+	public <I, O> void setupServersideHandshake(ResourceLocation handshakeId, StreamCodec<FriendlyByteBuf, I> serverBoundCodec, StreamCodec<FriendlyByteBuf, O> clientBoundCodec, Supplier<O> packetCreator, HandshakeCompletionEvent<I> completionEvent) {
 		ServerLoginConnectionEvents.QUERY_START.register((handler, server, sender, synchronizer) -> {
 			O decodedPacket = packetCreator.get();
 
-			FriendlyByteBuf encodedPacket = FriendlyByteBufs.create();
+			FriendlyByteBuf encodedPacket = PacketByteBufs.create();
 			clientBoundCodec.encode(encodedPacket, decodedPacket);
 
 			sender.sendPacket(handshakeId, encodedPacket);
@@ -103,7 +103,7 @@ public class FabricPlatformMainImpl implements PlatformMainUtilImpl {
 	}
 
 	@Override
-	public <T> Supplier<T> deferredRegister(Registry<T> registry, Identifier id, Supplier<? extends T> registrant) {
+	public <T> Supplier<T> deferredRegister(Registry<T> registry, ResourceLocation id, Supplier<? extends T> registrant) {
 		T registered = Registry.register(registry, id, registrant.get());
 		return () -> registered;
 	}

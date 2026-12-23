@@ -7,7 +7,7 @@
 package dev.isxander.controlify.api.screenop;
 
 import dev.isxander.controlify.api.controller.Controller;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.function.Consumer;
 
@@ -77,7 +77,7 @@ public interface ScreenBehaviour {
 	/// @param tickDelta the partial tick supplied by screen rendering
 	/// @param controller the controller used for the current screen rendering
 	/// @param next continues render state extraction synchronously, at most once
-	default void extractRenderState(GuiGraphicsExtractor graphics, float tickDelta, Controller controller, Runnable next) {
+	default void render(GuiGraphics graphics, float tickDelta, Controller controller, Runnable next) {
 		next.run();
 	}
 

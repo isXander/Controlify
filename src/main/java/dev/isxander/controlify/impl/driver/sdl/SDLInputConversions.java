@@ -10,7 +10,7 @@ import dev.isxander.controlify.impl.input.mapping.GamepadInputs;
 import dev.isxander.controlify.impl.input.SensorType;
 import dev.isxander.sdl.SdlEvents;
 import dev.isxander.sdl.SdlGamepad;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.stream.IntStream;
@@ -18,7 +18,7 @@ import java.util.stream.IntStream;
 import static dev.isxander.sdl.SdlGamepad.*;
 
 public final class SDLInputConversions {
-	private static final Identifier[] GAMEPAD_AXES = IntStream.range(0, SDL_GAMEPAD_AXIS_COUNT << 1)
+	private static final ResourceLocation[] GAMEPAD_AXES = IntStream.range(0, SDL_GAMEPAD_AXIS_COUNT << 1)
 			.mapToObj(i -> switch (i) {
 				case (SDL_GAMEPAD_AXIS_LEFTX << 1) -> GamepadInputs.LEFT_STICK_AXIS_RIGHT;
 				case (SDL_GAMEPAD_AXIS_LEFTX << 1) | 1 -> GamepadInputs.LEFT_STICK_AXIS_LEFT;
@@ -34,8 +34,8 @@ public final class SDLInputConversions {
 					(SDL_GAMEPAD_AXIS_RIGHT_TRIGGER << 1) | 1 -> GamepadInputs.RIGHT_TRIGGER_AXIS;
 				default -> throw new IllegalArgumentException("Unknown axis");
 			})
-			.toArray(Identifier[]::new);
-	private static final Identifier[] GAMEPAD_BUTTONS = IntStream.range(0, SDL_GAMEPAD_BUTTON_COUNT)
+			.toArray(ResourceLocation[]::new);
+	private static final ResourceLocation[] GAMEPAD_BUTTONS = IntStream.range(0, SDL_GAMEPAD_BUTTON_COUNT)
 			.mapToObj(i -> switch (i) {
 				case SDL_GAMEPAD_BUTTON_SOUTH -> GamepadInputs.SOUTH_BUTTON;
 				case SDL_GAMEPAD_BUTTON_EAST -> GamepadInputs.EAST_BUTTON;
@@ -66,7 +66,7 @@ public final class SDLInputConversions {
 				default -> throw new IllegalArgumentException("Unknown button");
 
 			})
-			.toArray(Identifier[]::new);
+			.toArray(ResourceLocation[]::new);
 
 	private static final SensorType[] GAMEPAD_SENSOR_TYPES = IntStream.range(0, SDL_SENSOR_COUNT)
 			.mapToObj(i -> switch (i) {
@@ -80,14 +80,14 @@ public final class SDLInputConversions {
 			})
 			.toArray(SensorType[]::new);
 
-	public static @Nullable Identifier getGamepadButton(int button) {
+	public static @Nullable ResourceLocation getGamepadButton(int button) {
 		if (button < 0 || button >= GAMEPAD_BUTTONS.length) {
 			return null;
 		}
 		return GAMEPAD_BUTTONS[button];
 	}
 
-	private static final Identifier[] GAMEPAD_CAPSENSES = IntStream.range(0, SDL_GAMEPAD_CAPSENSE_COUNT)
+	private static final ResourceLocation[] GAMEPAD_CAPSENSES = IntStream.range(0, SDL_GAMEPAD_CAPSENSE_COUNT)
 			.mapToObj(i -> switch (i) {
 				case SDL_GAMEPAD_CAPSENSE_LEFT_STICK -> GamepadInputs.LEFT_STICK_CAPSENSE;
 				case SDL_GAMEPAD_CAPSENSE_RIGHT_STICK -> GamepadInputs.RIGHT_STICK_CAPSENSE;
@@ -95,16 +95,16 @@ public final class SDLInputConversions {
 				case SDL_GAMEPAD_CAPSENSE_RIGHT_GRIP -> GamepadInputs.RIGHT_GRIP_CAPSENSE;
 				default -> null;
 			})
-			.toArray(Identifier[]::new);
+			.toArray(ResourceLocation[]::new);
 
-	public static @Nullable Identifier getGamepadCapSense(int capsense) {
+	public static @Nullable ResourceLocation getGamepadCapSense(int capsense) {
 		if (capsense < 0 || capsense >= GAMEPAD_CAPSENSES.length) {
 			return null;
 		}
 		return GAMEPAD_CAPSENSES[capsense];
 	}
 
-	public static @Nullable Identifier getGamepadAxis(int axis, boolean positive) {
+	public static @Nullable ResourceLocation getGamepadAxis(int axis, boolean positive) {
 		int index = (axis << 1) | (positive ? 0 : 1);
 		if (index < 0 || index >= GAMEPAD_AXES.length) {
 			return null;

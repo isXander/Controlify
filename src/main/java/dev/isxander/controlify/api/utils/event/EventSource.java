@@ -21,7 +21,7 @@ public interface EventSource<T> {
 	/// to prevent downstream warnings about not closing.
 	@SuppressWarnings("resource")
 	default void subscribeForever(EventSink<? super T> listener) {
-		var _ = this.subscribe(listener);
+		var unused = this.subscribe(listener);
 	}
 
 	default <O> EventSource<O> via(EventStage<T, O> stage) {

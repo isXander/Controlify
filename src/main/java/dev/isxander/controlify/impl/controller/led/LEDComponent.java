@@ -8,7 +8,7 @@ package dev.isxander.controlify.impl.controller.led;
 
 import dev.isxander.controlify.impl.controller.ControllerComponent;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /// The controller's RGB light. Every common controller with one has exactly one: the
 /// DualShock 4 and DualSense lightbars.
@@ -17,7 +17,7 @@ import net.minecraft.resources.Identifier;
 /// and the first light effect does not appear on top of whatever the controller showed
 /// before. Setting a color only stores it: the driver sends it at its own pace.
 public class LEDComponent extends ControllerComponent {
-	public static final Identifier ID = CUtil.rl("led");
+	public static final ResourceLocation ID = CUtil.rl("led");
 
 	/// Off by default. SDL pre-initializes this to a dim blue or something.
 	public static final int DEFAULT_COLOR = 0x000000;

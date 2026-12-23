@@ -11,7 +11,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -24,15 +24,15 @@ public record RadialIcon(Content content, @Nullable Component overlay) {
 			RadialIcon::toDefinition
 	);
 
-	public static RadialIcon model(Identifier model, boolean enchantGlint) {
+	public static RadialIcon model(ResourceLocation model, boolean enchantGlint) {
 		return new RadialIcon(new Model(model, enchantGlint), null);
 	}
 
-	public static RadialIcon model(Identifier model) {
+	public static RadialIcon model(ResourceLocation model) {
 		return model(model, false);
 	}
 
-	public static RadialIcon texture(Identifier texture) {
+	public static RadialIcon texture(ResourceLocation texture) {
 		return new RadialIcon(new Texture(texture), null);
 	}
 
@@ -62,16 +62,16 @@ public record RadialIcon(Content content, @Nullable Component overlay) {
 	public record Empty() implements Content {
 	}
 
-	public record Model(Identifier id, boolean enchantGlint) implements Content {
+	public record Model(ResourceLocation id, boolean enchantGlint) implements Content {
 		public static final Codec<Model> CODEC = RecordCodecBuilder.<Model>create(instance -> instance.group(
-				Identifier.CODEC.fieldOf("id").forGetter(Model::id),
+				ResourceLocation.CODEC.fieldOf("id").forGetter(Model::id),
 				Codec.BOOL.optionalFieldOf("enchant_glint", false).forGetter(Model::enchantGlint)
 		).apply(instance, Model::new))
-				.withAlternative(Identifier.CODEC.xmap(id -> new Model(id, false), Model::id));
+				.withAlternative(ResourceLocation.CODEC.xmap(id -> new Model(id, false), Model::id));
 	}
 
-	public record Texture(Identifier id) implements Content {
-		public static final Codec<Texture> CODEC = Identifier.CODEC.xmap(Texture::new, Texture::id);
+	public record Texture(ResourceLocation id) implements Content {
+		public static final Codec<Texture> CODEC = ResourceLocation.CODEC.xmap(Texture::new, Texture::id);
 	}
 
 	private record Definition(Optional<Model> model, Optional<Texture> texture, Optional<Component> overlay) {

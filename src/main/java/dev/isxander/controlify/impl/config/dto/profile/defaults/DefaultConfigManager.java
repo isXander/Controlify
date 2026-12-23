@@ -18,7 +18,7 @@ import dev.isxander.controlify.impl.platform.client.resource.SimpleControlifyRel
 import dev.isxander.controlify.impl.utils.CUtil;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
@@ -29,7 +29,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
 public class DefaultConfigManager implements SimpleControlifyReloadListener<ProfileConfig>, DefaultConfigProvider {
-	public static final Identifier DEFAULT_RESOURCE = CUtil.rl("controller/default_config.json");
+	public static final ResourceLocation DEFAULT_RESOURCE = CUtil.rl("controller/default_config.json");
 	private static final Logger LOGGER = LogUtils.getLogger();
 
 	private ProfileConfig defaultConfig;
@@ -88,7 +88,7 @@ public class DefaultConfigManager implements SimpleControlifyReloadListener<Prof
 	}
 
 	@Override
-	public Identifier getReloadId() {
+	public ResourceLocation getReloadId() {
 		return CUtil.rl("default_config");
 	}
 

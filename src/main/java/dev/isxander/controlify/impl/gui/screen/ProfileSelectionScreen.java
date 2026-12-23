@@ -20,7 +20,7 @@ import dev.isxander.controlify.impl.controllermanager.ControllerType;
 import dev.isxander.controlify.impl.utils.CUtil;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ScrollableLayout;
@@ -40,7 +40,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import dev.isxander.controlify.impl.utils.render.GuiPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 import java.io.IOException;
@@ -190,10 +190,10 @@ public class ProfileSelectionScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
-		super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, partialTick/*?}*/);
+	public void render(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
+		super.render(graphics/*? if <26.4 {*/, mouseX, mouseY, partialTick/*?}*/);
 
-		Identifier headerTexture = this.minecraft.level == null ? Screen.HEADER_SEPARATOR : MenuTextures.INWORLD_HEADER_SEPARATOR;
+		ResourceLocation headerTexture = this.minecraft.level == null ? Screen.HEADER_SEPARATOR : MenuTextures.INWORLD_HEADER_SEPARATOR;
 		graphics.blit(
 				GuiPipelines.GUI_TEXTURED,
 				headerTexture,
@@ -202,7 +202,7 @@ public class ProfileSelectionScreen extends Screen {
 				this.width, 2,
 				32, 2
 		);
-		Identifier footerTexture = this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : MenuTextures.INWORLD_FOOTER_SEPARATOR;
+		ResourceLocation footerTexture = this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : MenuTextures.INWORLD_FOOTER_SEPARATOR;
 		graphics.blit(
 				GuiPipelines.GUI_TEXTURED,
 				footerTexture,
@@ -368,7 +368,7 @@ public class ProfileSelectionScreen extends Screen {
 		return Component.literal(this.font.plainSubstrByWidth(value, Math.max(0, maxWidth - this.font.width("..."))) + "...");
 	}
 
-	private void extractCardBackground(GuiGraphicsExtractor graphics, AbstractButton card, boolean activeProfile) {
+	private void extractCardBackground(GuiGraphics graphics, AbstractButton card, boolean activeProfile) {
 		boolean focused = card.isFocused() && this.getFocused() == this.profileGridContainer;
 		int background = focused
 				? 0xDD303030
@@ -382,7 +382,7 @@ public class ProfileSelectionScreen extends Screen {
 				card.getRight() - 1, card.getBottom() - 1,
 				background
 		);
-		graphics.outline(card.getX(), card.getY(), card.getWidth(), card.getHeight(), border);
+		graphics.renderOutline(card.getX(), card.getY(), card.getWidth(), card.getHeight(), border);
 		if (activeProfile) {
 			graphics.fill(
 					card.getX() + 2, card.getY() + 2,
@@ -423,18 +423,18 @@ public class ProfileSelectionScreen extends Screen {
 		}
 
 		@Override
-		protected void extractContents(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
+		protected void extractContents(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
 			boolean activeProfile = Controlify.instance().config().getActiveProfileIndex() == this.profileIndex;
 			extractCardBackground(graphics, this, activeProfile);
 			int centerX = this.getX() + this.getWidth() / 2;
 			int iconX = centerX - ICON_SIZE / 2;
 			int iconY = this.getY() + 7;
 			graphics.blitSprite(GuiPipelines.GUI_TEXTURED, this.controller.icon(), iconX, iconY, ICON_SIZE, ICON_SIZE);
-			graphics.centeredText(font, trim(this.profileName, this.getWidth() - 10), centerX, this.getY() + 56, 0xFFFFFFFF);
-			graphics.centeredText(font, trim(this.controller.name(), this.getWidth() - 10), centerX, this.getY() + 70, 0xFFA0A0A0);
+			graphics.drawCenteredString(font, trim(this.profileName, this.getWidth() - 10), centerX, this.getY() + 56, 0xFFFFFFFF);
+			graphics.drawCenteredString(font, trim(this.controller.name(), this.getWidth() - 10), centerX, this.getY() + 70, 0xFFA0A0A0);
 
 			if (activeProfile) {
-				graphics.centeredText(
+				graphics.drawCenteredString(
 						font,
 						Component.translatable("controlify.gui.profile_selection.active").withStyle(ChatFormatting.GREEN),
 						centerX,
@@ -473,13 +473,13 @@ public class ProfileSelectionScreen extends Screen {
 		}
 
 		@Override
-		protected void extractContents(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
+		protected void extractContents(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
 			extractCardBackground(graphics, this, false);
 			int centerX = this.getX() + this.getWidth() / 2;
 			int plusY = this.getY() + 31;
 			graphics.fill(centerX - 2, plusY - 14, centerX + 3, plusY + 15, 0xFFFFFFFF);
 			graphics.fill(centerX - 14, plusY - 2, centerX + 15, plusY + 3, 0xFFFFFFFF);
-			graphics.centeredText(font, getMessage(), centerX, this.getY() + 70, 0xFFFFFFFF);
+			graphics.drawCenteredString(font, getMessage(), centerX, this.getY() + 70, 0xFFFFFFFF);
 		}
 
 		@Override
@@ -488,7 +488,7 @@ public class ProfileSelectionScreen extends Screen {
 		}
 	}
 
-	private record ControllerDisplay(Component name, Identifier icon) {
+	private record ControllerDisplay(Component name, ResourceLocation icon) {
 	}
 
 	public static final class Behaviour implements ScreenBehaviour {

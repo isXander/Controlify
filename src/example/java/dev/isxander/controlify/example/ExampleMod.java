@@ -8,15 +8,15 @@ package dev.isxander.controlify.example;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /// The mod itself, which works without Controlify installed.
 /// Nothing reachable from here references Controlify's API.
 public class ExampleMod implements ClientModInitializer {
 	public static final String MOD_ID = "examplemod";
 
-	public static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	public static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
 	}
 
 	@Override

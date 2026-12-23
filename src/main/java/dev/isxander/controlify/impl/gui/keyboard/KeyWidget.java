@@ -18,13 +18,13 @@ import dev.isxander.controlify.impl.action.ControlifyActions;
 import dev.isxander.controlify.impl.utils.CUtil;
 import dev.isxander.controlify.impl.utils.HoldRepeatHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import dev.isxander.controlify.impl.utils.render.GuiPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 /**
@@ -32,8 +32,8 @@ import org.jspecify.annotations.NonNull;
  * It handles rendering, input processing, and interaction with the keyboard layout.
  */
 public class KeyWidget extends AbstractWidget implements ElementBehaviour {
-	public static final Identifier SPRITE = CUtil.rl("keyboard/key");
-	public static final Identifier SPRITE_PRESSED = CUtil.rl("keyboard/key_pressed");
+	public static final ResourceLocation SPRITE = CUtil.rl("keyboard/key");
+	public static final ResourceLocation SPRITE_PRESSED = CUtil.rl("keyboard/key_pressed");
 
 	private final KeyboardWidget keyboard;
 	private final KeyboardLayout.Key key;
@@ -67,14 +67,14 @@ public class KeyWidget extends AbstractWidget implements ElementBehaviour {
 		this.renderHeight = height / renderScale;
 	}
 
-	public void extractKeyBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractKeyBackground(GuiGraphics graphics, int mouseX, int mouseY, float a) {
 		this.active = this.supportsAction();
 		if (!this.isFocused()) {
 			this.buttonPressed = false;
 		}
 
 		doScaledExtraction(graphics, () -> {
-			Identifier sprite = isVisuallyPressed() ? SPRITE_PRESSED : SPRITE;
+			ResourceLocation sprite = isVisuallyPressed() ? SPRITE_PRESSED : SPRITE;
 			int x = getX() + 1;
 			int y = getY() + 1;
 			graphics.blitSprite(
@@ -85,7 +85,7 @@ public class KeyWidget extends AbstractWidget implements ElementBehaviour {
 			);
 
 			if ((isHovered() || isFocused())) {
-				graphics.outline(getX() - 1, getY() - 1, renderWidth + 2, renderHeight + 2, 0x80FFFFFF);
+				graphics.renderOutline(getX() - 1, getY() - 1, renderWidth + 2, renderHeight + 2, 0x80FFFFFF);
 			}
 
 			if (!this.active) {
@@ -95,10 +95,10 @@ public class KeyWidget extends AbstractWidget implements ElementBehaviour {
 		});
 	}
 
-	public void extractKeyForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTick) {
+	public void extractKeyForeground(GuiGraphics graphics, int mouseX, int mouseY, float deltaTick) {
 		doScaledExtraction(graphics, () -> {
 			Component label = this.keyboard.isShifted() ? this.shiftedLabel : this.regularLabel;
-			graphics.centeredText(
+			graphics.drawCenteredString(
 					Minecraft.getInstance().font,
 					label,
 					getX() + renderWidth / 2,
@@ -109,7 +109,7 @@ public class KeyWidget extends AbstractWidget implements ElementBehaviour {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+	protected void renderWidget(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
 		// custom rendered above
 	}
 
@@ -307,7 +307,7 @@ public class KeyWidget extends AbstractWidget implements ElementBehaviour {
 		return this.keyboard.isShifted() ? this.supportsShifted : this.supportsRegular;
 	}
 
-	private void changeLayout(Identifier layoutId) {
+	private void changeLayout(ResourceLocation layoutId) {
 		KeyboardLayoutWithId layoutWithId = Controlify.instance().keyboardLayoutManager().getLayout(layoutId);
 		this.keyboard.updateLayout(layoutWithId);
 	}
@@ -316,7 +316,7 @@ public class KeyWidget extends AbstractWidget implements ElementBehaviour {
 	protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
 	}
 
-	private void doScaledExtraction(GuiGraphicsExtractor graphics, Runnable runnable) {
+	private void doScaledExtraction(GuiGraphics graphics, Runnable runnable) {
 		var pose = graphics.pose().pushMatrix();
 		pose.translate(getX(), getY());
 		pose.scale(this.renderScale, this.renderScale);

@@ -6,7 +6,7 @@
  */
 package dev.isxander.controlify.impl.contextual;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -20,12 +20,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FactDependencyGraphTest {
-	private static final Identifier ROOT = id("root");
-	private static final Identifier MIDDLE = id("middle");
-	private static final Identifier LEAF = id("leaf");
-	private static final Identifier UNUSED = id("unused");
-	private static final Identifier SOURCE = id("source");
-	private static final Identifier FROM_SOURCE = id("from_source");
+	private static final ResourceLocation ROOT = id("root");
+	private static final ResourceLocation MIDDLE = id("middle");
+	private static final ResourceLocation LEAF = id("leaf");
+	private static final ResourceLocation UNUSED = id("unused");
+	private static final ResourceLocation SOURCE = id("source");
+	private static final ResourceLocation FROM_SOURCE = id("from_source");
 
 	@Test
 	void evaluatesTransitiveDependenciesBeforeRequiredFact() {
@@ -110,7 +110,7 @@ class FactDependencyGraphTest {
 		)));
 	}
 
-	private static boolean evaluate(FactDependencyGraph graph, Identifier fact, Map<Identifier, Boolean> contributed) {
+	private static boolean evaluate(FactDependencyGraph graph, ResourceLocation fact, Map<ResourceLocation, Boolean> contributed) {
 		ContextualStateAccumulator accumulator = new ContextualStateAccumulator();
 		contributed.forEach(accumulator::contributeFact);
 		return graph.evaluate(accumulator, Set.of(fact)).facts().get(fact);
@@ -120,7 +120,7 @@ class FactDependencyGraphTest {
 		return new ContextualPredicate.Compound(Optional.empty(), Optional.empty(), Optional.of(Set.of(predicates)));
 	}
 
-	private static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath("test", path);
+	private static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath("test", path);
 	}
 }

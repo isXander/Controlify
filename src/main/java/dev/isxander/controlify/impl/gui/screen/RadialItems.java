@@ -19,7 +19,7 @@ import net.minecraft.client.player.inventory.Hotbar;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.commands.GameModeCommand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -33,7 +33,7 @@ public final class RadialItems {
 	public static final RadialMenuScreen.RadialItem EMPTY_ACTION = new RadialItemRecord(Component.empty(), RadialIcon.EMPTY, () -> false, RadialIconManager.EMPTY);
 
 	public static RadialMenuScreen.RadialItem[] createActions(ControllerImpl controller) {
-		List<Identifier> actions = controller.settings().input.radialMenu.radialActions;
+		List<ResourceLocation> actions = controller.settings().input.radialMenu.radialActions;
 		RadialMenuScreen.RadialItem[] items = new RadialMenuScreen.RadialItem[actions.size()];
 
 		for (int i = 0; i < actions.size(); i++) {
@@ -175,11 +175,11 @@ public final class RadialItems {
 	}
 
 	private static RadialIcon getIconForItem(ItemStack stack) {
-		Identifier model = stack.get(DataComponents.ITEM_MODEL);
+		ResourceLocation model = stack.get(DataComponents.ITEM_MODEL);
 		return model != null ? RadialIcon.model(model) : RadialIcon.EMPTY;
 	}
 
-	private static RadialMenuScreen.RadialItem getItemForAction(Identifier id, ControllerImpl controller) {
+	private static RadialMenuScreen.RadialItem getItemForAction(ResourceLocation id, ControllerImpl controller) {
 		var action = controller.input().getAction(id);
 		RadialIconManager radialIconManager = Controlify.instance().radialIconManager();
 
@@ -206,7 +206,7 @@ public final class RadialItems {
 	public record RadialPage(Component name, RadialMenuScreen.RadialItem[] items) {
 	}
 
-	private record RadialItemRecord(Component name, RadialIcon icon, Supplier<Boolean> action, Identifier id) implements RadialMenuScreen.RadialItem {
+	private record RadialItemRecord(Component name, RadialIcon icon, Supplier<Boolean> action, ResourceLocation id) implements RadialMenuScreen.RadialItem {
 		@Override
 		public boolean playAction() {
 			return action.get();
@@ -233,7 +233,7 @@ public final class RadialItems {
 		public GameModeItem(GameType gameType) {
 			this.gameType = gameType;
 			this.name = gameType.getShortDisplayName();
-			Identifier iconId = switch (gameType) {
+			ResourceLocation iconId = switch (gameType) {
 				case CREATIVE -> BuiltInRegistries.ITEM.getKey(Items.GRASS_BLOCK);
 				case SURVIVAL -> BuiltInRegistries.ITEM.getKey(Items.IRON_SWORD);
 				case ADVENTURE -> BuiltInRegistries.ITEM.getKey(Items.MAP);

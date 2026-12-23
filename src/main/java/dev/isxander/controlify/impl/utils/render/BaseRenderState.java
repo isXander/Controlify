@@ -8,10 +8,10 @@ package dev.isxander.controlify.impl.utils.render;
 
 import dev.isxander.controlify.impl.platform.client.PlatformClientUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
 
@@ -30,7 +30,7 @@ public record BaseRenderState(
 		@Nullable ScreenRectangle bounds,
 		@Nullable ScreenRectangle scissorArea
 ) {
-	public static BaseRenderState create(GuiGraphicsExtractor graphics, @Nullable Identifier texture, int x0, int y0, int x1, int y1) {
+	public static BaseRenderState create(GuiGraphics graphics, @Nullable ResourceLocation texture, int x0, int y0, int x1, int y1) {
 		@Nullable ScreenRectangle scissorArea = PlatformClientUtil.peekScissorStack(graphics);
 
 		ScreenRectangle bounds = boundsFromMaxPoints(x0, y0, x1, y1, graphics.pose(), scissorArea);
@@ -43,7 +43,7 @@ public record BaseRenderState(
 		);
 	}
 
-	public static BaseRenderState create(GuiGraphicsExtractor graphics, @Nullable Identifier texture) {
+	public static BaseRenderState create(GuiGraphics graphics, @Nullable ResourceLocation texture) {
 		@Nullable ScreenRectangle scissorArea = PlatformClientUtil.peekScissorStack(graphics);
 
 		return new BaseRenderState(
@@ -54,7 +54,7 @@ public record BaseRenderState(
 		);
 	}
 
-	private static TextureSetup textureSetup(@Nullable Identifier textureId) {
+	private static TextureSetup textureSetup(@Nullable ResourceLocation textureId) {
 		if (textureId != null) {
 			var texture = Minecraft.getInstance().getTextureManager().getTexture(textureId);
 			//? if >=26.4 {

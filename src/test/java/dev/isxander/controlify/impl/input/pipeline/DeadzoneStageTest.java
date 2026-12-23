@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.input.pipeline;
 import dev.isxander.controlify.impl.input.mapping.DeadzoneGroup;
 import dev.isxander.controlify.impl.input.signal.PhysicalInputSignal;
 import dev.isxander.controlify.impl.input.signal.PhysicalSignal;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -20,10 +20,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DeadzoneStageTest {
-	private static final Identifier UP = id("axis/right_stick_up");
-	private static final Identifier DOWN = id("axis/right_stick_down");
-	private static final Identifier LEFT = id("axis/right_stick_left");
-	private static final Identifier RIGHT = id("axis/right_stick_right");
+	private static final ResourceLocation UP = id("axis/right_stick_up");
+	private static final ResourceLocation DOWN = id("axis/right_stick_down");
+	private static final ResourceLocation LEFT = id("axis/right_stick_left");
+	private static final ResourceLocation RIGHT = id("axis/right_stick_right");
 
 	@Test
 	void movementInsideRadialDeadzoneNeverActuatesButtons() {
@@ -98,7 +98,7 @@ class DeadzoneStageTest {
 	void changedDeadzoneAppliesOnNextFrameWithoutAxisMovement() {
 		float[] threshold = {0.5f};
 		var stage = stage(0.5f);
-		stage.setDeadzoneSupplier(_ -> threshold[0]);
+		stage.setDeadzoneSupplier(unused -> threshold[0]);
 		List<PhysicalSignal> output = new ArrayList<>();
 		stage.onEvent(new PhysicalInputSignal.AxisMoved(1, UP, 0.4f), output::add);
 		output.clear();
@@ -116,11 +116,11 @@ class DeadzoneStageTest {
 				new DeadzoneGroup.Dimension(UP, DOWN),
 				new DeadzoneGroup.Dimension(LEFT, RIGHT)
 		))));
-		stage.setDeadzoneSupplier(_ -> threshold);
+		stage.setDeadzoneSupplier(unused2 -> threshold);
 		return stage;
 	}
 
-	private static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath("controlify", path);
+	private static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath("controlify", path);
 	}
 }

@@ -13,7 +13,7 @@ import dev.isxander.controlify.api.ingame.look.LookSource;
 import dev.isxander.controlify.api.controller.Controller;
 import dev.isxander.controlify.api.controller.gyro.GyroComponent;
 import dev.isxander.controlify.example.settings.BoatSettings;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.Boat;
 
 import static dev.isxander.controlify.example.ExampleMod.id;
 
@@ -34,7 +34,7 @@ public class TiltSteeringLook implements LookSource {
 
 	@Override
 	public void contribute(LookContext ctx, LookOutput out) {
-		if (!(ctx.player().getVehicle() instanceof AbstractBoat)) {
+		if (!(ctx.player().getVehicle() instanceof Boat)) {
 			return;
 		}
 		this.controller.gyro().flatMap(GyroComponent::gravity).ifPresent(up -> {

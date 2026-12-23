@@ -10,7 +10,7 @@ import dev.isxander.controlify.api.action.ActionBinding;
 import dev.isxander.controlify.api.action.ActionLayerMode;
 import dev.isxander.controlify.api.input.LogicalInput;
 import dev.isxander.controlify.impl.action.activator.PulseLeafConfig;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -74,11 +74,11 @@ class BindingConflictsTest {
 	}
 
 	private static ActionLayer layer(String name, ActionLayerMode mode, String... requires) {
-		return new ActionLayer(id(name), mode, _ -> true,
+		return new ActionLayer(id(name), mode, unused -> true,
 				Set.copyOf(java.util.Arrays.stream(requires).map(BindingConflictsTest::id).toList()));
 	}
 
-	private static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath("test", path);
+	private static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath("test", path);
 	}
 }

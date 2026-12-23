@@ -10,7 +10,7 @@ import dev.isxander.controlify.impl.platform.network.C2SNetworkApi;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModLoadingContext;
@@ -22,20 +22,20 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class C2SNetworkApiNeoforge implements C2SNetworkApi {
-	private final Map<Identifier, PacketListener<?>> packetListeners = new HashMap<>();
+	private final Map<ResourceLocation, PacketListener<?>> packetListeners = new HashMap<>();
 
 	@Override
-	public <T> void sendPacket(Identifier channel, T packet) {
+	public <T> void sendPacket(ResourceLocation channel, T packet) {
 		ClientPacketDistributor.sendToServer(this.createPayload(channel, packet));
 	}
 
 	@Override
-	public <T> CustomPacketPayload createPayload(Identifier channel, T packet) {
+	public <T> CustomPacketPayload createPayload(ResourceLocation channel, T packet) {
 		return new NeoforgePacketWrapper<>(channel, packet);
 	}
 
 	@Override
-	public <T> void listenForPacket(Identifier channel, PacketListener<T> listener) {
+	public <T> void listenForPacket(ResourceLocation channel, PacketListener<T> listener) {
 		PacketListener<T> existingListener = this.getPacketListener(channel);
 		PacketListener<T> chainedListener = (payload, sender) -> {
 			existingListener.listen(payload, sender);
@@ -45,7 +45,7 @@ public class C2SNetworkApiNeoforge implements C2SNetworkApi {
 	}
 
 	@Override
-	public <T> void registerPacket(Identifier channel, StreamCodec<FriendlyByteBuf, T> payloadCodec) {
+	public <T> void registerPacket(ResourceLocation channel, StreamCodec<FriendlyByteBuf, T> payloadCodec) {
 		var type = NeoforgePacketWrapper.<T>createType(channel);
 		var packetCodec = NeoforgePacketWrapper.wrapCodec(channel, payloadCodec);
 
@@ -61,7 +61,7 @@ public class C2SNetworkApiNeoforge implements C2SNetworkApi {
 	}
 
 	@SuppressWarnings("unchecked")
-	private <T> PacketListener<T> getPacketListener(Identifier channel) {
+	private <T> PacketListener<T> getPacketListener(ResourceLocation channel) {
 		return (PacketListener<T>) this.packetListeners.getOrDefault(channel, (payload, sender) -> {});
 	}
 

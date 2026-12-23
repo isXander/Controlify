@@ -10,7 +10,7 @@ import dev.isxander.controlify.api.action.ActionAccessor;
 import dev.isxander.controlify.api.action.ActionSpec;
 import dev.isxander.controlify.api.action.ActionSpecRegistry;
 import dev.isxander.controlify.impl.utils.event.EventBus;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 import java.util.*;
@@ -39,7 +39,7 @@ public class ActionSpecRegistryImpl implements ActionSpecRegistry {
 		return new ActionAccessorImpl(actionSpec.id());
 	}
 
-	public Optional<ActionSpec> getSpec(Identifier actionId) {
+	public Optional<ActionSpec> getSpec(ResourceLocation actionId) {
 		return this.registeredSpecs.stream().filter(spec -> spec.id().equals(actionId)).findAny();
 	}
 

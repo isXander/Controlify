@@ -7,7 +7,7 @@
 package dev.isxander.controlify.impl.contextual;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashMap;
@@ -17,10 +17,10 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public record FactDefinition(
-		Identifier id,
+		ResourceLocation id,
 		ContextualPredicate predicate
 ) {
-	public static final Codec<List<FactDefinition>> LIST_CODEC = Codec.unboundedMap(Identifier.CODEC, ContextualPredicate.CODEC)
+	public static final Codec<List<FactDefinition>> LIST_CODEC = Codec.unboundedMap(ResourceLocation.CODEC, ContextualPredicate.CODEC)
 			.xmap(
 					map -> map.entrySet().stream()
 							.map(entry -> new FactDefinition(entry.getKey(), entry.getValue()))
@@ -46,7 +46,7 @@ public record FactDefinition(
 		return new FactDefinition(id(), predicate().replaceFact(id(), lower.predicate()));
 	}
 
-	public static Map<Identifier, FactDefinition> toMap(List<FactDefinition> list) {
+	public static Map<ResourceLocation, FactDefinition> toMap(List<FactDefinition> list) {
 		return list.stream()
 				.collect(Collectors.toMap(
 						FactDefinition::id,

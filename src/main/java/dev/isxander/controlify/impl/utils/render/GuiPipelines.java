@@ -13,7 +13,6 @@ package dev.isxander.controlify.impl.utils.render;
 import net.minecraft.client.renderer.RenderPipelines;
 *///?} else {
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import net.minecraft.client.renderer.RenderPipelines;
 //?}
 
 /// The GUI pipelines Controlify draws with, under one name on every Minecraft version.

@@ -16,7 +16,7 @@ import dev.isxander.controlify.impl.controllermanager.ControllerManager;
 import dev.isxander.controlify.impl.platform.Environment;
 import dev.isxander.controlify.impl.platform.main.PlatformMainUtil;
 import net.minecraft.SharedConstants;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -68,10 +68,10 @@ public class DebugDump {
 					dump.line("Input Component:").pushIndent();
 					dump.line("Definitely gamepad: ", input.isGamepad());
 					dump.line("Available inputs:").pushIndent();
-					for (Identifier button : input.physicalButtons()) {
+					for (ResourceLocation button : input.physicalButtons()) {
 						dump.line("BTN ", button);
 					}
-					for (Identifier axis : input.physicalAxes()) {
+					for (ResourceLocation axis : input.physicalAxes()) {
 						dump.line("AXS ", axis);
 					}
 					dump.popIndent(); // available inputs

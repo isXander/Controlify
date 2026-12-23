@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.platform.client;
 import dev.isxander.controlify.impl.platform.client.events.*;
 import dev.isxander.controlify.impl.platform.client.resource.ControlifyReloadListener;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -17,7 +17,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,16 +37,16 @@ public interface PlatformClientUtilImpl {
 
 	void registerAssetReloadListener(ControlifyReloadListener reloadListener);
 
-	void registerBuiltinResourcePack(Identifier id, Component displayName);
+	void registerBuiltinResourcePack(ResourceLocation id, Component displayName);
 
-	void addHudLayer(Identifier id, HudRenderLayer renderLayer);
+	void addHudLayer(ResourceLocation id, HudRenderLayer renderLayer);
 
 	void registerPostScreenRender(ScreenRenderEvent event);
 
 	Collection<KeyMapping> getModdedKeyMappings();
 
 	<I, O> void setupClientsideHandshake(
-			Identifier handshakeId,
+			ResourceLocation handshakeId,
 			StreamCodec<FriendlyByteBuf, I> clientBoundCodec,
 			StreamCodec<FriendlyByteBuf, O> serverBoundCodec,
 			Function<I, O> handshakeHandler
@@ -54,9 +54,9 @@ public interface PlatformClientUtilImpl {
 
 	CreativeTabHelper createCreativeTabHelper(CreativeModeInventoryScreen creativeScreen);
 
-	@Nullable ScreenRectangle peekScissorStack(GuiGraphicsExtractor graphics);
+	@Nullable ScreenRectangle peekScissorStack(GuiGraphics graphics);
 
-	void submitGuiElement(GuiGraphicsExtractor graphics, GuiElementRenderState guiElement);
+	void submitGuiElement(GuiGraphics graphics, GuiElementRenderState guiElement);
 
 	<T> boolean isInWithLocalFallback(TagKey<T> tagKey, Holder<T> holder);
 }

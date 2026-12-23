@@ -9,7 +9,7 @@ package dev.isxander.controlify.api.action;
 import dev.isxander.controlify.api.controller.Controller;
 import dev.isxander.controlify.impl.action.ActionSpecBuilderImpl;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Comparator;
@@ -36,11 +36,11 @@ import java.util.function.Predicate;
 ///                     will be created for the given controller, the only difference is that it is not visible
 ///                     to the user
 public record ActionSpec(
-		Identifier id,
+		ResourceLocation id,
 		Component name,
 		Component description,
 		Component category,
-		Set<Identifier> layers,
+		Set<ResourceLocation> layers,
 		Predicate<Controller> shouldExpose
 ) implements Comparable<ActionSpec> {
 	@ApiStatus.Internal

@@ -6,17 +6,17 @@
  */
 package dev.isxander.controlify.impl.controller;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public abstract class ControllerComponent {
-	private final Identifier id;
+	private final ResourceLocation id;
 	private ControllerImpl controller;
 
-	public ControllerComponent(Identifier id) {
+	public ControllerComponent(ResourceLocation id) {
 		this.id = id;
 	}
 
-	public final Identifier id() {
+	public final ResourceLocation id() {
 		return this.id;
 	}
 

@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.feedback;
 import com.google.gson.JsonParser;
 import dev.isxander.controlify.impl.platform.client.resource.SimpleControlifyReloadListener;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -41,7 +41,7 @@ import java.util.concurrent.Executor;
 /// file, replacements apply first, then removals, then additions. See [FeedbackGroups] for
 /// how membership and ordering are resolved.
 public final class FeedbackGroupManager implements SimpleControlifyReloadListener<FeedbackGroups> {
-	private static final Identifier DEFINITIONS = CUtil.rl("controller/feedback/groups.json");
+	private static final ResourceLocation DEFINITIONS = CUtil.rl("controller/feedback/groups.json");
 
 	private static final FeedbackGroups.Reporter REPORTER = new FeedbackGroups.Reporter() {
 		@Override
@@ -83,7 +83,7 @@ public final class FeedbackGroupManager implements SimpleControlifyReloadListene
 	}
 
 	@Override
-	public Identifier getReloadId() {
+	public ResourceLocation getReloadId() {
 		return CUtil.rl("feedback_groups");
 	}
 }

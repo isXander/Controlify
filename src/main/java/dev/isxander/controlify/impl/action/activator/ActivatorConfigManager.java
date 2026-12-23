@@ -16,7 +16,7 @@ import dev.isxander.controlify.impl.action.proxy.ActionProxyManagerImpl;
 import dev.isxander.controlify.impl.controller.input.InputComponentImpl;
 import dev.isxander.controlify.impl.platform.client.resource.SimpleControlifyReloadListener;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -27,18 +27,18 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
-public class ActivatorConfigManager implements SimpleControlifyReloadListener<Map<Identifier, ActivatorConfig<?>>> {
-	private static final Identifier DEFINITIONS = CUtil.rl("controller/activators.json");
-	private static final Codec<Map<Identifier, ActivatorConfig<?>>> CODEC = Codec.unboundedMap(Identifier.CODEC, ActivatorConfig.CODEC);
+public class ActivatorConfigManager implements SimpleControlifyReloadListener<Map<ResourceLocation, ActivatorConfig<?>>> {
+	private static final ResourceLocation DEFINITIONS = CUtil.rl("controller/activators.json");
+	private static final Codec<Map<ResourceLocation, ActivatorConfig<?>>> CODEC = Codec.unboundedMap(ResourceLocation.CODEC, ActivatorConfig.CODEC);
 
 	private static final ActivatorConfig<?> FALLBACK =
 			new CompoundActivator.Config(List.of());
 	/// Mod key mappings are usually pressed, but players may move them to a hold to share a button.
 	private static final ActivatorConfig<?> PROXY_ACTIVATOR = SpanLeafConfig.DEFAULT;
 
-	private volatile Map<Identifier, ActivatorConfig<?>> configsByAction = Map.of();
+	private volatile Map<ResourceLocation, ActivatorConfig<?>> configsByAction = Map.of();
 
-	public ActivatorConfig<?> getConfig(Identifier actionId) {
+	public ActivatorConfig<?> getConfig(ResourceLocation actionId) {
 		return configsByAction.getOrDefault(
 				actionId,
 				ActionProxyManagerImpl.INSTANCE.isKeyMappingProxy(actionId) ? PROXY_ACTIVATOR : FALLBACK
@@ -46,9 +46,9 @@ public class ActivatorConfigManager implements SimpleControlifyReloadListener<Ma
 	}
 
 	@Override
-	public CompletableFuture<Map<Identifier, ActivatorConfig<?>>> load(ResourceManager manager, Executor executor) {
+	public CompletableFuture<Map<ResourceLocation, ActivatorConfig<?>>> load(ResourceManager manager, Executor executor) {
 		return CompletableFuture.supplyAsync(() -> {
-			Map<Identifier, ActivatorConfig<?>> mappings = new HashMap<>();
+			Map<ResourceLocation, ActivatorConfig<?>> mappings = new HashMap<>();
 
 			// Resource stacks are returned from lowest to highest priority, so later
 			// packs overwrite individual actions from earlier packs.
@@ -72,7 +72,7 @@ public class ActivatorConfigManager implements SimpleControlifyReloadListener<Ma
 	}
 
 	@Override
-	public CompletableFuture<Void> apply(Map<Identifier, ActivatorConfig<?>> data, ResourceManager manager, Executor executor) {
+	public CompletableFuture<Void> apply(Map<ResourceLocation, ActivatorConfig<?>> data, ResourceManager manager, Executor executor) {
 		return CompletableFuture.runAsync(() -> {
 			configsByAction = data;
 			Controlify.instance().getControllerManager().ifPresent(controllerManager -> {
@@ -84,7 +84,7 @@ public class ActivatorConfigManager implements SimpleControlifyReloadListener<Ma
 	}
 
 	@Override
-	public Identifier getReloadId() {
+	public ResourceLocation getReloadId() {
 		return CUtil.rl("activators");
 	}
 }

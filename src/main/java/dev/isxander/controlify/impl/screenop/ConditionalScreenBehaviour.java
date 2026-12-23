@@ -8,7 +8,7 @@ package dev.isxander.controlify.impl.screenop;
 
 import dev.isxander.controlify.api.controller.Controller;
 import dev.isxander.controlify.api.screenop.*;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -61,9 +61,9 @@ public final class ConditionalScreenBehaviour implements ScreenBehaviour {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, float tickDelta, Controller controller, Runnable next) {
+	public void render(GuiGraphics graphics, float tickDelta, Controller controller, Runnable next) {
 		if (enabled.getAsBoolean()) {
-			behaviour.extractRenderState(graphics, tickDelta, controller, next);
+			behaviour.render(graphics, tickDelta, controller, next);
 		} else {
 			next.run();
 		}

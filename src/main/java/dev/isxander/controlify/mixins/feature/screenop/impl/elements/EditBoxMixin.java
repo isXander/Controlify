@@ -20,7 +20,7 @@ import dev.isxander.controlify.impl.gui.keyboard.KeyboardOverlayScreen;
 import dev.isxander.controlify.impl.screenop.ScreenContextImpl;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
@@ -85,14 +85,14 @@ public abstract class EditBoxMixin extends AbstractWidget {
 	@Expression("this.hint != null")
 	@Inject(method = "extractWidgetRenderState", at = @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 0))
 	private void extractKeyboardHintText(
-			GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/,
+			GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/,
 			CallbackInfo ci,
 			@Local(name = "color") int color,
 			@Local(name = "drawX") int drawX,
 			@Share("show_keyboard") LocalBooleanRef showKeyboardRef
 	) {
 		if (showKeyboardRef.get()) {
-			graphics.text(font, CommonKeyboardHints.OPEN_KEYBOARD.getComponent(), drawX, textY, color);
+			graphics.drawString(font, CommonKeyboardHints.OPEN_KEYBOARD.getComponent(), drawX, textY, color);
 		}
 	}
 

@@ -134,7 +134,7 @@ public class Controlify implements ControlifyApi {
 		this.config = new ConfigManager(
 				PlatformMainUtil.getConfigDir()
 		);
-		PlatformClientUtil.registerClientStopping(_ -> {
+		PlatformClientUtil.registerClientStopping(unused -> {
 			this.getControllerCoordinator().ifPresent(ControllerCoordinator::close);
 			this.config.close();
 		});
@@ -200,11 +200,11 @@ public class Controlify implements ControlifyApi {
 			policy.set(ServerPolicy.fromBoolean(packet.allowed()));
 		});
 
-		PlatformClientUtil.registerClientDisconnected(_ -> {
+		PlatformClientUtil.registerClientDisconnected(unused2 -> {
 			DebugLog.log("Disconnected from server, resetting server policies");
 			ServerPolicies.unsetAll();
 		});
-		PlatformClientUtil.registerClientTagsUpdated(_ -> {
+		PlatformClientUtil.registerClientTagsUpdated(unused3 -> {
 			ContextualDomains.INSTANCE.invalidateResolvedFactGraphs();
 			RuleSetManager.GUIDE_RULES.invalidateResolvedRuleEngines();
 			RuleSetManager.TRIGGER_EFFECT_RULES.invalidateResolvedRuleEngines();
@@ -272,7 +272,7 @@ public class Controlify implements ControlifyApi {
 		if (!this.controllerCoordinator.initialize()) {
 			return;
 		}
-		PlatformClientUtil.registerClientTickStarted(_ -> this.fixedUpdate());
+		PlatformClientUtil.registerClientTickStarted(unused4 -> this.fixedUpdate());
 
 		discoverControllers();
 

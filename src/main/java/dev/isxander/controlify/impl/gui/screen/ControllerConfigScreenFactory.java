@@ -54,7 +54,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -262,10 +262,10 @@ public class ControllerConfigScreenFactory {
 				.orElse(null);
 
 		ControllerType type = connected != null ? connected.info().type() : null;
-		Identifier typeId = type != null
+		ResourceLocation typeId = type != null
 				? type.id()
 				: device != null ? device.controllerType : ControllerType.DEFAULT.id();
-		Identifier sprite = type != null ? type.getIconSprite() : typeId.withPrefix("controllers/");
+		ResourceLocation sprite = type != null ? type.getIconSprite() : typeId.withPrefix("controllers/");
 
 		builder.customImage(new ControllerSpriteImageRenderer(sprite));
 		builder.text(Component.translatable("controlify.gui.controller_selection.info.uid", uid).withStyle(ChatFormatting.GRAY));
@@ -547,7 +547,7 @@ public class ControllerConfigScreenFactory {
 		group.option(LabelOption.create(Component.translatable("controlify.gui.stickdrift_warning").withStyle(ChatFormatting.RED)));
 
 		for (DeadzoneGroup deadzoneGroup : input.controllerMapping().deadzones().values()) {
-			Identifier groupName = deadzoneGroup.name();
+			ResourceLocation groupName = deadzoneGroup.name();
 			Component name = Component.translatable("controlify.deadzone_group." + groupName.getNamespace() + "." + groupName.getPath());
 
 			AtomicReference<Option<Float>> deadzoneRef = new AtomicReference<>();
@@ -733,10 +733,10 @@ public class ControllerConfigScreenFactory {
 				.build());
 
 		// master first: it applies on top of every group
-		List<Identifier> strengthIds = new ArrayList<>();
+		List<ResourceLocation> strengthIds = new ArrayList<>();
 		strengthIds.add(FeedbackGroup.MASTER_STRENGTH);
 		Controlify.instance().feedbackGroupManager().groups().all().forEach(group -> strengthIds.add(group.id()));
-		for (Identifier strengthId : strengthIds) {
+		for (ResourceLocation strengthId : strengthIds) {
 			var option = Option.<Float>createBuilder()
 					.name(Component.translatable("controlify.vibration_strength." + strengthId.getNamespace() + "." + strengthId.getPath()))
 					.description(OptionDescription.createBuilder()
@@ -859,7 +859,7 @@ public class ControllerConfigScreenFactory {
 				.available(gyro.enabled)
 				.build()));
 		controller.flatMap(ControllerImpl::capSense).ifPresent(capSense -> {
-			for (Identifier sensor : capSense.sensors().stream().sorted().toList()) {
+			for (ResourceLocation sensor : capSense.sensors().stream().sorted().toList()) {
 				activationGroup.option(dependent(dependents, Option.<Boolean>createBuilder()
 						.name(Component.translatableWithFallback(
 								"controlify.gui.gyro_touch_activator." + sensor.getPath().replace('/', '.'),
@@ -1126,7 +1126,7 @@ public class ControllerConfigScreenFactory {
 
 	/// One heading per binding, naming its gesture, followed by each of its conflicts, most severe first.
 	private List<Component> describeBindings(
-			OptionActionPair pair, List<BindingConflicts.Conflict> conflicts, Map<Identifier, OptionActionPair> byAction
+			OptionActionPair pair, List<BindingConflicts.Conflict> conflicts, Map<ResourceLocation, OptionActionPair> byAction
 	) {
 		List<Component> lines = new ArrayList<>();
 		List<ActionBinding> bindings = pair.option().pendingValue();
@@ -1156,7 +1156,7 @@ public class ControllerConfigScreenFactory {
 				.getComponentFromBinding(fontNamespace(pair), binding, pair.action().activatorConfig().displayGesture(binding));
 	}
 
-	private static Identifier fontNamespace(OptionActionPair pair) {
+	private static ResourceLocation fontNamespace(OptionActionPair pair) {
 		ControllerImpl controller = ((BindController) pair.option().controller()).controller;
 		return controller == null ? ControllerType.DEFAULT.id() : controller.info().type().id();
 	}
@@ -1181,7 +1181,7 @@ public class ControllerConfigScreenFactory {
 	}
 
 	private Option.Builder<List<ActionBinding>> createActionOpt(Action action, StateManager<List<ActionBinding>> state, @Nullable ControllerImpl controller) {
-		Identifier fontNamespace = controller == null
+		ResourceLocation fontNamespace = controller == null
 				? ControllerType.DEFAULT.id()
 				: controller.info().type().id();
 		ActivatorConfig<?> activator = ((ActionImpl) action).activatorConfig();
@@ -1227,7 +1227,7 @@ public class ControllerConfigScreenFactory {
 				});
 	}
 
-	private static Identifier screenshot(String filename) {
+	private static ResourceLocation screenshot(String filename) {
 		return CUtil.rl("textures/screenshots/" + filename);
 	}
 
@@ -1247,8 +1247,8 @@ public class ControllerConfigScreenFactory {
 	private final class BindingOptions {
 		private final ProfileSettings settings;
 		private final @Nullable ControllerImpl controller;
-		private final Map<Identifier, ActionImpl> actions = new LinkedHashMap<>();
-		private final Map<Identifier, StateManager<List<ActionBinding>>> states = new HashMap<>();
+		private final Map<ResourceLocation, ActionImpl> actions = new LinkedHashMap<>();
+		private final Map<ResourceLocation, StateManager<List<ActionBinding>>> states = new HashMap<>();
 		private final List<OptionActionPair> options = new ArrayList<>();
 
 		BindingOptions(ProfileSettings settings, Optional<ControllerImpl> controller) {
@@ -1302,7 +1302,7 @@ public class ControllerConfigScreenFactory {
 		}
 
 		private StateManager<List<ActionBinding>> state(ActionImpl action) {
-			return this.states.computeIfAbsent(action.spec().id(), _ -> StateManager.createSimple(
+			return this.states.computeIfAbsent(action.spec().id(), unused -> StateManager.createSimple(
 					action.defaultBindings(),
 					action::bindings,
 					bindings -> {
@@ -1319,7 +1319,7 @@ public class ControllerConfigScreenFactory {
 
 		void updateConflicts() {
 			// one entry per action, however many options show it
-			Map<Identifier, OptionActionPair> byAction = new LinkedHashMap<>();
+			Map<ResourceLocation, OptionActionPair> byAction = new LinkedHashMap<>();
 			for (OptionActionPair pair : this.options) {
 				byAction.putIfAbsent(pair.action().spec().id(), pair);
 			}
@@ -1329,12 +1329,12 @@ public class ControllerConfigScreenFactory {
 						pair.option().pendingValue(), pair.action().activatorConfig()));
 			}
 
-			Map<Identifier, BindingConflicts.Kind[]> worst = new HashMap<>();
-			Map<Identifier, List<BindingConflicts.Conflict>> byId = new HashMap<>();
+			Map<ResourceLocation, BindingConflicts.Kind[]> worst = new HashMap<>();
+			Map<ResourceLocation, List<BindingConflicts.Conflict>> byId = new HashMap<>();
 			for (BindingConflicts.Conflict conflict : BindingConflicts.find(entries, ActionLayerRegistryImpl.INSTANCE.getOrderedContexts())) {
-				byId.computeIfAbsent(conflict.action(), _ -> new ArrayList<>()).add(conflict);
+				byId.computeIfAbsent(conflict.action(), unused2 -> new ArrayList<>()).add(conflict);
 				if (conflict.bindingIndex() < BindController.SLOTS) {
-					var kinds = worst.computeIfAbsent(conflict.action(), _ -> new BindingConflicts.Kind[BindController.SLOTS]);
+					var kinds = worst.computeIfAbsent(conflict.action(), unused3 -> new BindingConflicts.Kind[BindController.SLOTS]);
 					BindingConflicts.Kind current = kinds[conflict.bindingIndex()];
 					// Kinds are declared most severe first.
 					if (current == null || conflict.kind().ordinal() < current.ordinal()) {
@@ -1343,7 +1343,7 @@ public class ControllerConfigScreenFactory {
 				}
 			}
 			for (OptionActionPair pair : this.options) {
-				Identifier id = pair.action().spec().id();
+				ResourceLocation id = pair.action().spec().id();
 				((BindController) pair.option().controller()).setConflicts(
 						worst.getOrDefault(id, new BindingConflicts.Kind[BindController.SLOTS]),
 						describeBindings(pair, byId.getOrDefault(id, List.of()), byAction));

@@ -6,7 +6,7 @@
  */
 package dev.isxander.controlify.impl.gui.screen;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -14,14 +14,14 @@ import java.util.LinkedHashSet;
 import java.util.List;
 
 final class RadialMenuEditModel {
-	private final List<Identifier> actions;
-	private @Nullable Identifier carried;
+	private final List<ResourceLocation> actions;
+	private @Nullable ResourceLocation carried;
 
-	RadialMenuEditModel(List<Identifier> actions) {
+	RadialMenuEditModel(List<ResourceLocation> actions) {
 		this.actions = new ArrayList<>(new LinkedHashSet<>(actions));
 	}
 
-	List<Identifier> actions() {
+	List<ResourceLocation> actions() {
 		return List.copyOf(actions);
 	}
 
@@ -29,7 +29,7 @@ final class RadialMenuEditModel {
 		return carried != null;
 	}
 
-	@Nullable Identifier carried() {
+	@Nullable ResourceLocation carried() {
 		return carried;
 	}
 
@@ -37,7 +37,7 @@ final class RadialMenuEditModel {
 		return carried != null && actions.contains(carried);
 	}
 
-	void pickUp(Identifier id) {
+	void pickUp(ResourceLocation id) {
 		if (carried != null) throw new IllegalStateException("Already carrying a radial action");
 		carried = id;
 	}

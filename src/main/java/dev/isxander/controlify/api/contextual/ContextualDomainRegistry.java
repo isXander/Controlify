@@ -6,7 +6,7 @@
  */
 package dev.isxander.controlify.api.contextual;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.ApiStatus;
 
 /// Supplied during ContextualEvents.REGISTER_DOMAINS for registering custom domains
@@ -15,7 +15,7 @@ import org.jetbrains.annotations.ApiStatus;
 public interface ContextualDomainRegistry {
 	/// Register during ContextualEvents.REGISTER_DOMAINS, before initial resource loading.
 	/// Throws when registration is closed or the domain identifier is already registered.
-	<C extends Context> ContextualDomain<C> register(Identifier domainId);
+	<C extends Context> ContextualDomain<C> register(ResourceLocation domainId);
 
 	/// Register during ContextualEvents.REGISTER_DOMAINS, before initial resource loading.
 	/// Throws when registration is closed or the domain identifier is already registered.
@@ -25,5 +25,5 @@ public interface ContextualDomainRegistry {
 	/// var domain = this.register(domaianId);
 	/// domain.registerContributor(contributor);
 	/// ```
-	<C extends Context> ContextualDomain<C> register(Identifier domainId, ContextualStateContributor<? super C> contributor);
+	<C extends Context> ContextualDomain<C> register(ResourceLocation domainId, ContextualStateContributor<? super C> contributor);
 }

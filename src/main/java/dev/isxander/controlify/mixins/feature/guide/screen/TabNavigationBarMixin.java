@@ -13,7 +13,7 @@ import dev.isxander.controlify.impl.action.ControlifyActions;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.TabButton;
 import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.network.chat.Component;
@@ -34,7 +34,7 @@ public class TabNavigationBarMixin {
 	//?} else {
 	@Inject(method = "extractRenderState", at = @At("RETURN"))
 	//?}
-	private void renderControllerButtonOverlay(GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/, CallbackInfo ci) {
+	private void renderControllerButtonOverlay(GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/, CallbackInfo ci) {
 		if (Controlify.instance().currentInputMode().isController()) {
 			Controlify.instance().getCurrentController().ifPresent(c -> {
 				if (c.settings().generic.guide.showScreenGuides) {
@@ -44,7 +44,7 @@ public class TabNavigationBarMixin {
 		}
 	}
 
-	@Unique private void renderControllerButtonOverlay(GuiGraphicsExtractor graphics, ControllerImpl controller) {
+	@Unique private void renderControllerButtonOverlay(GuiGraphics graphics, ControllerImpl controller) {
 		if (tabButtons.size() <= 1) {
 			return; // no controls necessary
 		}
@@ -56,9 +56,9 @@ public class TabNavigationBarMixin {
 
 		Component prevTabText = ActionGlyphs.action(ControlifyActions.GUI_PREV_TAB.actionId());
 		int prevTabTextWidth = font.width(prevTabText);
-		graphics.text(font, prevTabText, firstTab.getX() - 2 - prevTabTextWidth, firstTab.getY() / 2 + font.lineHeight / 2, 0xFFFFFFFF);
+		graphics.drawString(font, prevTabText, firstTab.getX() - 2 - prevTabTextWidth, firstTab.getY() / 2 + font.lineHeight / 2, 0xFFFFFFFF);
 
 		Component nextTabText = ActionGlyphs.action(ControlifyActions.GUI_NEXT_TAB.actionId());
-		graphics.text(font, nextTabText, lastTab.getX() + lastTab.getWidth() + 2, lastTab.getY() / 2 + font.lineHeight / 2, 0xFFFFFFFF);
+		graphics.drawString(font, nextTabText, lastTab.getX() + lastTab.getWidth() + 2, lastTab.getY() / 2 + font.lineHeight / 2, 0xFFFFFFFF);
 	}
 }

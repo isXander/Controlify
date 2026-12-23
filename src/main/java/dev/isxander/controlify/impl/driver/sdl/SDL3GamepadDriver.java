@@ -18,7 +18,7 @@ import dev.isxander.controlify.impl.input.signal.PhysicalInputSignal;
 import dev.isxander.controlify.api.utils.event.EventSource;
 import dev.isxander.controlify.impl.utils.log.ControlifyLogger;
 import dev.isxander.sdl.*;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.nio.ByteBuffer;
 import java.util.Objects;
@@ -34,9 +34,9 @@ public class SDL3GamepadDriver extends SDLCommonDriver<SdlGamepadHandle> {
 	private InputComponentImpl inputComponent;
 	private TouchpadComponent touchpadComponent;
 
-	private final Set<Identifier> supportedButtons;
-	private final Set<Identifier> supportedAxes;
-	private final Set<Identifier> supportedCapSensors;
+	private final Set<ResourceLocation> supportedButtons;
+	private final Set<ResourceLocation> supportedAxes;
+	private final Set<ResourceLocation> supportedCapSensors;
 
 	private boolean seededCapSense;
 
@@ -111,7 +111,7 @@ public class SDL3GamepadDriver extends SDLCommonDriver<SdlGamepadHandle> {
 		if (!this.seededCapSense && event instanceof SDLControllerEvent.Frame frame) {
 			this.seededCapSense = true;
 			for (int i = 0; i < SDL_GAMEPAD_CAPSENSE_COUNT; i++) {
-				Identifier id = SDLInputConversions.getGamepadCapSense(i);
+				ResourceLocation id = SDLInputConversions.getGamepadCapSense(i);
 				if (id != null && this.supportedCapSensors.contains(id)
 						&& this.sdl.gamepad().SDL_GetGamepadCapSense(this.ptrController, i)) {
 					this.inputPipeline.accept(new PhysicalInputSignal.CapSenseChanged(frame.timeNanos(), id, true));

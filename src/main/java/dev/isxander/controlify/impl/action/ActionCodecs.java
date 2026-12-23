@@ -15,7 +15,7 @@ import dev.isxander.controlify.api.action.ActionBinding;
 import dev.isxander.controlify.api.action.Gesture;
 import dev.isxander.controlify.api.input.LogicalInput;
 import dev.isxander.controlify.impl.utils.codec.CExtraCodecs;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 import java.util.Map;
@@ -26,15 +26,15 @@ import java.util.Set;
 public final class ActionCodecs {
 
 	public static final Codec<ActionAccessor> ACCESSOR =
-			Identifier.CODEC.xmap(ActionAccessorImpl::new, ActionAccessor::actionId);
+			ResourceLocation.CODEC.xmap(ActionAccessorImpl::new, ActionAccessor::actionId);
 
 	private static final Codec<LogicalInput.Single> LOGICAL_INPUT_SINGLE =
-			Identifier.CODEC.xmap(LogicalInput.Single::new, LogicalInput.Single::physicalInput);
+			ResourceLocation.CODEC.xmap(LogicalInput.Single::new, LogicalInput.Single::physicalInput);
 
 	private static final Codec<LogicalInput.ModifiedChord> LOGICAL_INPUT_MODIFIED_CHORD =
-			RecordCodecBuilder.<Map.Entry<Set<Identifier>, Identifier>>create(instance -> instance.group(
-					CExtraCodecs.set(Identifier.CODEC).fieldOf("modifiers").forGetter(Map.Entry::getKey),
-					Identifier.CODEC.fieldOf("trigger").forGetter(Map.Entry::getValue)
+			RecordCodecBuilder.<Map.Entry<Set<ResourceLocation>, ResourceLocation>>create(instance -> instance.group(
+					CExtraCodecs.set(ResourceLocation.CODEC).fieldOf("modifiers").forGetter(Map.Entry::getKey),
+					ResourceLocation.CODEC.fieldOf("trigger").forGetter(Map.Entry::getValue)
 			).apply(instance, Map::entry)).flatXmap(
 					entry -> LogicalInput.ModifiedChord.validate(entry.getKey(), entry.getValue())
 							.<DataResult<LogicalInput.ModifiedChord>>map(error -> DataResult.error(() -> error))
@@ -46,8 +46,8 @@ public final class ActionCodecs {
 			CExtraCodecs.fuzzy(
 					List.of(LOGICAL_INPUT_SINGLE, LOGICAL_INPUT_MODIFIED_CHORD),
 					input -> switch (input) {
-						case LogicalInput.Single _ -> LOGICAL_INPUT_SINGLE;
-						case LogicalInput.ModifiedChord _ -> LOGICAL_INPUT_MODIFIED_CHORD;
+						case LogicalInput.Single unused -> LOGICAL_INPUT_SINGLE;
+						case LogicalInput.ModifiedChord unused2 -> LOGICAL_INPUT_MODIFIED_CHORD;
 					}
 			);
 

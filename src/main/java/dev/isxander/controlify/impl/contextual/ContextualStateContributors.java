@@ -10,12 +10,12 @@ import dev.isxander.controlify.api.contextual.*;
 import dev.isxander.controlify.mixins.feature.guide.ingame.EntityAccessor;
 import dev.isxander.controlify.mixins.feature.guide.ingame.PlayerAccessor;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -25,23 +25,23 @@ import net.minecraft.world.phys.Vec2;
 import java.util.Locale;
 
 public final class ContextualStateContributors {
-	private static final Identifier SLOT_SELF = CUtil.rl("self");
-	private static final Identifier SLOT_HIT_RESULT = CUtil.rl("hit_result");
-	private static final Identifier SLOT_MAIN_HAND = CUtil.rl("main_hand");
-	private static final Identifier SLOT_OFF_HAND = CUtil.rl("off_hand");
-	private static final Identifier SLOT_ACTIVE_ITEM = CUtil.rl("active_item");
-	private static final Identifier FACT_MAIN_HAND_IS_BLOCK_ITEM = CUtil.rl("main_hand_is_block_item");
-	private static final Identifier FACT_OFF_HAND_IS_BLOCK_ITEM = CUtil.rl("off_hand_is_block_item");
-	private static final Identifier FACT_FISHING_HOOK_CAST = CUtil.rl("fishing_hook_cast");
-	private static final Identifier FACT_ON_CLIMBABLE = CUtil.rl("on_climbable");
+	private static final ResourceLocation SLOT_SELF = CUtil.rl("self");
+	private static final ResourceLocation SLOT_HIT_RESULT = CUtil.rl("hit_result");
+	private static final ResourceLocation SLOT_MAIN_HAND = CUtil.rl("main_hand");
+	private static final ResourceLocation SLOT_OFF_HAND = CUtil.rl("off_hand");
+	private static final ResourceLocation SLOT_ACTIVE_ITEM = CUtil.rl("active_item");
+	private static final ResourceLocation FACT_MAIN_HAND_IS_BLOCK_ITEM = CUtil.rl("main_hand_is_block_item");
+	private static final ResourceLocation FACT_OFF_HAND_IS_BLOCK_ITEM = CUtil.rl("off_hand_is_block_item");
+	private static final ResourceLocation FACT_FISHING_HOOK_CAST = CUtil.rl("fishing_hook_cast");
+	private static final ResourceLocation FACT_ON_CLIMBABLE = CUtil.rl("on_climbable");
 	/// Standing on a block that slows movement, like soul sand or honey.
-	private static final Identifier FACT_ON_SLOW_BLOCK = CUtil.rl("on_slow_block");
+	private static final ResourceLocation FACT_ON_SLOW_BLOCK = CUtil.rl("on_slow_block");
 	/// Looking at a block that has its own use behaviour, like a chest, door or cauldron.
-	private static final Identifier FACT_LOOKING_AT_INTERACTABLE_BLOCK = CUtil.rl("looking_at_interactable_block");
+	private static final ResourceLocation FACT_LOOKING_AT_INTERACTABLE_BLOCK = CUtil.rl("looking_at_interactable_block");
 
-	private static final Identifier SLOT_HOVERING_SLOT = CUtil.rl("hovering_slot");
-	private static final Identifier SLOT_HOLDING_ITEM = CUtil.rl("holding_item");
-	private static final Identifier SLOT_BUNDLE_SELECTED = CUtil.rl("bundle_selected");
+	private static final ResourceLocation SLOT_HOVERING_SLOT = CUtil.rl("hovering_slot");
+	private static final ResourceLocation SLOT_HOLDING_ITEM = CUtil.rl("holding_item");
+	private static final ResourceLocation SLOT_BUNDLE_SELECTED = CUtil.rl("bundle_selected");
 
 	public static final ContextualStateContributor<Context> COMMON = (context, sink) -> {
 		sink.contributeFact(
@@ -170,8 +170,8 @@ public final class ContextualStateContributors {
 		contributeUseAnimation(sink, stack.getUseAnimation());
 	}
 
-	public static void contributeUseAnimation(ContextualStateSink sink, ItemUseAnimation current) {
-		for (ItemUseAnimation animation : ItemUseAnimation.values()) {
+	public static void contributeUseAnimation(ContextualStateSink sink, UseAnim current) {
+		for (UseAnim animation : UseAnim.values()) {
 			sink.contributeFact(
 					CUtil.rl("use_animation/" + animation.name().toLowerCase(Locale.ROOT)),
 					animation == current

@@ -31,7 +31,7 @@ public interface EventStage<I, O> {
 	}
 
 	default EventSink<I> discardDownstream() {
-		return this.bind(_ -> {});
+		return this.bind(unused -> {});
 	}
 
 	static <T> UnaryEventStage<T> identity() {

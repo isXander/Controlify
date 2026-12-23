@@ -11,7 +11,7 @@ import dev.isxander.controlify.api.action.ActionSpecBuilder;
 import dev.isxander.controlify.api.controller.Controller;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.lang3.Validate;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -20,15 +20,15 @@ import java.util.*;
 import java.util.function.Predicate;
 
 public class ActionSpecBuilderImpl implements ActionSpecBuilder {
-	private @Nullable Identifier id;
+	private @Nullable ResourceLocation id;
 	private @Nullable Component name;
 	private @Nullable Component description;
 	private @Nullable Component category;
-	private final Set<Identifier> layers = new TreeSet<>();
-	private Predicate<Controller> shouldExpose = _ -> true;
+	private final Set<ResourceLocation> layers = new TreeSet<>();
+	private Predicate<Controller> shouldExpose = unused -> true;
 
 	@Override
-	public @NonNull ActionSpecBuilder id(@NonNull Identifier id) {
+	public @NonNull ActionSpecBuilder id(@NonNull ResourceLocation id) {
 		this.id = id;
 		return this;
 	}
@@ -52,7 +52,7 @@ public class ActionSpecBuilderImpl implements ActionSpecBuilder {
 	}
 
 	@Override
-	public @NonNull ActionSpecBuilder layer(Identifier @NonNull ... layers) {
+	public @NonNull ActionSpecBuilder layer(ResourceLocation @NonNull ... layers) {
 		this.layers.addAll(List.of(layers));
 		return this;
 	}

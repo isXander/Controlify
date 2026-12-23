@@ -11,7 +11,7 @@ import dev.isxander.controlify.api.feedback.FeedbackEvent;
 import dev.isxander.controlify.api.feedback.FeedbackRegistry;
 import dev.isxander.controlify.impl.utils.CUtil;
 import dev.isxander.controlify.impl.utils.event.EventBus;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
@@ -25,7 +25,7 @@ import java.util.Objects;
 /// keeps its params typed.
 public final class FeedbackRegistryImpl implements FeedbackRegistry {
 	/// The effect id a feedback rule uses to stop the rules below it, so they play nothing.
-	public static final Identifier NONE = CUtil.rl("none");
+	public static final ResourceLocation NONE = CUtil.rl("none");
 
 	/// Loading this holder does not construct the registry.
 	public static final class Events {
@@ -37,9 +37,9 @@ public final class FeedbackRegistryImpl implements FeedbackRegistry {
 
 	public static final FeedbackRegistryImpl INSTANCE = new FeedbackRegistryImpl();
 
-	private final Map<Identifier, FeedbackEvent<?>> events = new LinkedHashMap<>();
-	private final Map<Identifier, CodeEffect> codeEffects = new HashMap<>();
-	private volatile Map<Identifier, ? extends FeedbackEffect<Object>> dataEffects = Map.of();
+	private final Map<ResourceLocation, FeedbackEvent<?>> events = new LinkedHashMap<>();
+	private final Map<ResourceLocation, CodeEffect> codeEffects = new HashMap<>();
+	private volatile Map<ResourceLocation, ? extends FeedbackEffect<Object>> dataEffects = Map.of();
 	private boolean locked;
 
 	public FeedbackRegistryImpl() {
@@ -66,7 +66,7 @@ public final class FeedbackRegistryImpl implements FeedbackRegistry {
 	}
 
 	@Override
-	public synchronized <P> void registerEffect(@NonNull Identifier effectId, @NonNull FeedbackEvent<P> event, @NonNull FeedbackEffect<? super P> effect) {
+	public synchronized <P> void registerEffect(@NonNull ResourceLocation effectId, @NonNull FeedbackEvent<P> event, @NonNull FeedbackEffect<? super P> effect) {
 		this.requireUnlocked();
 		if (this.codeEffects.putIfAbsent(effectId, codeEffect(effectId, event, effect)) != null) {
 			throw new IllegalStateException("Feedback effect already registered: " + effectId);
@@ -74,18 +74,18 @@ public final class FeedbackRegistryImpl implements FeedbackRegistry {
 	}
 
 	@Override
-	public synchronized <P> void replaceEffect(@NonNull Identifier effectId, @NonNull FeedbackEvent<P> event, @NonNull FeedbackEffect<? super P> effect) {
+	public synchronized <P> void replaceEffect(@NonNull ResourceLocation effectId, @NonNull FeedbackEvent<P> event, @NonNull FeedbackEffect<? super P> effect) {
 		this.requireUnlocked();
 		this.codeEffects.put(effectId, codeEffect(effectId, event, effect));
 	}
 
 	/// Replaces all resource-pack data effects. Called when resources reload.
-	public void setDataEffects(Map<Identifier, ? extends FeedbackEffect<Object>> effects) {
+	public void setDataEffects(Map<ResourceLocation, ? extends FeedbackEffect<Object>> effects) {
 		this.dataEffects = Map.copyOf(effects);
 	}
 
 	/// @return the effect with this id that can play for `eventId`, or null
-	public synchronized @Nullable FeedbackEffect<Object> find(Identifier effectId, Identifier eventId) {
+	public synchronized @Nullable FeedbackEffect<Object> find(ResourceLocation effectId, ResourceLocation eventId) {
 		FeedbackEffect<Object> data = this.dataEffects.get(effectId);
 		if (data != null) {
 			return data;
@@ -106,11 +106,11 @@ public final class FeedbackRegistryImpl implements FeedbackRegistry {
 	}
 
 	/// @return the data effect with this id, or null
-	public @Nullable FeedbackEffect<Object> findData(Identifier effectId) {
+	public @Nullable FeedbackEffect<Object> findData(ResourceLocation effectId) {
 		return this.dataEffects.get(effectId);
 	}
 
-	public synchronized Map<Identifier, FeedbackEvent<?>> events() {
+	public synchronized Map<ResourceLocation, FeedbackEvent<?>> events() {
 		return Map.copyOf(this.events);
 	}
 
@@ -121,7 +121,7 @@ public final class FeedbackRegistryImpl implements FeedbackRegistry {
 	}
 
 	@SuppressWarnings("unchecked")
-	private static <P> CodeEffect codeEffect(Identifier effectId, FeedbackEvent<P> event, FeedbackEffect<? super P> effect) {
+	private static <P> CodeEffect codeEffect(ResourceLocation effectId, FeedbackEvent<P> event, FeedbackEffect<? super P> effect) {
 		Objects.requireNonNull(effectId, "effectId");
 		Objects.requireNonNull(event, "event");
 		Objects.requireNonNull(effect, "effect");
@@ -132,6 +132,6 @@ public final class FeedbackRegistryImpl implements FeedbackRegistry {
 		return new CodeEffect(event.id(), (FeedbackEffect<Object>) effect);
 	}
 
-	private record CodeEffect(Identifier eventId, FeedbackEffect<Object> effect) {
+	private record CodeEffect(ResourceLocation eventId, FeedbackEffect<Object> effect) {
 	}
 }

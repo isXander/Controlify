@@ -21,7 +21,7 @@ import dev.isxander.controlify.impl.input.signal.PhysicalSensorSignal;
 import dev.isxander.controlify.impl.input.signal.PhysicalSignal;
 import dev.isxander.controlify.impl.utils.CUtil;
 import dev.isxander.controlify.api.utils.event.EventSource;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2f;
 import org.joml.Vector2fc;
@@ -33,7 +33,7 @@ import java.util.Optional;
 import java.util.List;
 
 public class GyroComponentImpl extends ControllerComponent implements GyroComponent {
-	public static final Identifier ID = CUtil.rl("gyro");
+	public static final ResourceLocation ID = CUtil.rl("gyro");
 	private final InputPipeline inputPipeline;
 	private @Nullable EventSource.Subscription calibrationSubscription;
 	private @Nullable EventSource.Subscription sensorSubscription;
@@ -88,7 +88,7 @@ public class GyroComponentImpl extends ControllerComponent implements GyroCompon
 			this.gyroState = new Vector3f();
 			this.lookDelta = new Vector2f();
 		}
-		if (signal instanceof PhysicalSensorSignal(long timeNanos, _, SensorType sensorType, float x, float y, float z)) {
+		if (signal instanceof PhysicalSensorSignal(long timeNanos, var unused, SensorType sensorType, float x, float y, float z)) {
 			if (sensorType == SensorType.GYROSCOPE) {
 				this.updateBiasCalibration(timeNanos, x, y, z);
 			} else if (sensorType == SensorType.ACCELEROMETER) {
@@ -110,7 +110,7 @@ public class GyroComponentImpl extends ControllerComponent implements GyroCompon
 	}
 
 	private void onSignal(LogicalSignal signal) {
-		if (signal instanceof LogicalSignal.SensorInterval(_, _, SensorType sensorType, float x, float y, float z)
+		if (signal instanceof LogicalSignal.SensorInterval(var unused2, var unused3, SensorType sensorType, float x, float y, float z)
 				&& sensorType == SensorType.GYROSCOPE) {
 			// The pipeline has already calibrated, filtered and integrated these values into radians.
 			this.gyroState = new Vector3f(x, y, z);

@@ -22,14 +22,14 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
-import net.fabricmc.fabric.api.networking.v1.FriendlyByteBufs;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
-import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
+import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
 import net.fabricmc.fabric.api.tag.client.v1.ClientTags;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -37,7 +37,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.tags.TagKey;
 import org.jetbrains.annotations.Nullable;
@@ -84,12 +84,12 @@ public class FabricPlatformClientImpl implements PlatformClientUtilImpl {
 	}
 
 	@Override
-	public void registerBuiltinResourcePack(Identifier id, Component displayName) {
+	public void registerBuiltinResourcePack(ResourceLocation id, Component displayName) {
 		ResourceLoader.registerBuiltinPack(
 				id,
 				FabricLoader.getInstance().getModContainer("controlify").orElseThrow(),
 				displayName,
-				PackActivationType.NORMAL
+				ResourcePackActivationType.NORMAL
 		);
 	}
 
@@ -101,7 +101,7 @@ public class FabricPlatformClientImpl implements PlatformClientUtilImpl {
 				event.onRender(screen, graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
 			});
 			*///?} else {
-			ScreenEvents.afterExtract(screen).register((_, graphics, mouseX, mouseY, tickDelta) -> {
+			ScreenEvents.afterExtract(screen).register((unused, graphics, mouseX, mouseY, tickDelta) -> {
 				event.onRender(screen, graphics, mouseX, mouseY, tickDelta);
 			});
 			//?}
@@ -109,7 +109,7 @@ public class FabricPlatformClientImpl implements PlatformClientUtilImpl {
 	}
 
 	@Override
-	public void addHudLayer(Identifier id, HudRenderLayer renderLayer) {
+	public void addHudLayer(ResourceLocation id, HudRenderLayer renderLayer) {
 		//? if >=26.4 {
 		//HudElementRegistry.addLast(id, graphics -> renderLayer.render(graphics, graphics.deltaTracker()));
 		//?} else {
@@ -123,12 +123,12 @@ public class FabricPlatformClientImpl implements PlatformClientUtilImpl {
 	}
 
 	@Override
-	public <I, O> void setupClientsideHandshake(Identifier handshakeId, StreamCodec<FriendlyByteBuf, I> clientBoundCodec, StreamCodec<FriendlyByteBuf, O> serverBoundCodec, Function<I, O> handshakeHandler) {
+	public <I, O> void setupClientsideHandshake(ResourceLocation handshakeId, StreamCodec<FriendlyByteBuf, I> clientBoundCodec, StreamCodec<FriendlyByteBuf, O> serverBoundCodec, Function<I, O> handshakeHandler) {
 		ClientLoginNetworking.registerGlobalReceiver(handshakeId, (client, handler, buf, listenerAdder) -> {
 			I decodedInput = clientBoundCodec.decode(buf);
 			O decodedOutput = handshakeHandler.apply(decodedInput);
 
-			FriendlyByteBuf encodedOutput = FriendlyByteBufs.create();
+			FriendlyByteBuf encodedOutput = PacketByteBufs.create();
 			serverBoundCodec.encode(encodedOutput, decodedOutput);
 
 			return CompletableFuture.completedFuture(encodedOutput);
@@ -141,12 +141,12 @@ public class FabricPlatformClientImpl implements PlatformClientUtilImpl {
 	}
 
 	@Override
-	public @Nullable ScreenRectangle peekScissorStack(GuiGraphicsExtractor graphics) {
+	public @Nullable ScreenRectangle peekScissorStack(GuiGraphics graphics) {
 		return graphics.scissorStack.peek();
 	}
 
 	@Override
-	public void submitGuiElement(GuiGraphicsExtractor graphics, GuiElementRenderState guiElement) {
+	public void submitGuiElement(GuiGraphics graphics, GuiElementRenderState guiElement) {
 		graphics.guiRenderState.addGuiElement(guiElement);
 	}
 

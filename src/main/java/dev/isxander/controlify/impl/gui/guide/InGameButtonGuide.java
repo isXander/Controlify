@@ -13,7 +13,7 @@ import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.api.contextual.InGameContext;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 public class InGameButtonGuide {
 	private final ControllerImpl controller;
@@ -26,7 +26,7 @@ public class InGameButtonGuide {
 		this.guideInstance = ContextualDomains.INSTANCE.inGame().createGuideInstance(minecraft.font);
 	}
 
-	public void extractRenderState(GuiGraphicsExtractor graphics, float tickDelta) {
+	public void render(GuiGraphics graphics, float tickDelta) {
 		boolean debugOpen = minecraft.getDebugOverlay().showDebugScreen();
 		//? if >=26.2 {
 		//boolean hideGui = minecraft.gui.hud.isHidden();
@@ -37,7 +37,7 @@ public class InGameButtonGuide {
 		GenericControllerSettings.GuideSettings settings = controller.settings().generic.guide;
 
 		if (!debugOpen && !hideGui && !screenOpen && settings.showIngameGuide) {
-			this.guideInstance.extractRenderState(graphics, settings.ingameGuideBottom, true, settings.ingameGuiScale);
+			this.guideInstance.render(graphics, settings.ingameGuideBottom, true, settings.ingameGuiScale);
 		}
 	}
 

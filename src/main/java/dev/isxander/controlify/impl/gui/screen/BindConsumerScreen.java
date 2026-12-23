@@ -18,12 +18,12 @@ import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import dev.isxander.controlify.impl.screenop.ScreenRuntime;
 import dev.isxander.yacl3.api.utils.Dimension;
 import net.minecraft.client.gui.ComponentPath;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -100,7 +100,7 @@ public class BindConsumerScreen extends Screen {
 		return allowChords && chord.modifiers().stream().noneMatch(BindConsumerScreen::isStickAxis);
 	}
 
-	private static boolean isStickAxis(Identifier input) {
+	private static boolean isStickAxis(ResourceLocation input) {
 		return input.getPath().startsWith("axis/") && !input.getPath().endsWith("_trigger");
 	}
 
@@ -117,7 +117,7 @@ public class BindConsumerScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+	public void render(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
 		Dimension<Integer> dim = widgetToFocus.awaitingSlotDimension();
 
 		//? if >=26.4 {
@@ -136,11 +136,11 @@ public class BindConsumerScreen extends Screen {
 		graphics.fill(dim.xLimit(), dim.y(), width, height, 0x80000000);
 		graphics.fill(dim.x(), dim.yLimit(), dim.xLimit(), height, 0x80000000);
 
-		super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+		super.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 	}
 
 	@Override
-	public void extractBackground(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+	public void renderBackground(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
 		// do not render background
 	}
 

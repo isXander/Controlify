@@ -123,13 +123,13 @@ public final class TriggerEffectCodecs {
 	public static final Codec<DualsenseTriggerEffect> CODEC = TYPE_CODEC.dispatch(
 		"type",
 		effect -> switch (effect) {
-			case DualsenseTriggerEffect.Off _ -> TYPE_OFF;
-			case DualsenseTriggerEffect.Feedback _ -> TYPE_FEEDBACK;
-			case DualsenseTriggerEffect.Weapon _ -> TYPE_WEAPON;
-			case DualsenseTriggerEffect.Vibration _ -> TYPE_VIBRATION;
-			case DualsenseTriggerEffect.FeedbackMultiplePosition _ -> TYPE_FEEDBACK_MULTIPLE_POSITION;
-			case DualsenseTriggerEffect.FeedbackSlope _ -> TYPE_FEEDBACK_SLOPE;
-			case DualsenseTriggerEffect.VibrationMultiplePosition _ -> TYPE_VIBRATION_MULTIPLE_POSITION;
+			case DualsenseTriggerEffect.Off unused -> TYPE_OFF;
+			case DualsenseTriggerEffect.Feedback unused2 -> TYPE_FEEDBACK;
+			case DualsenseTriggerEffect.Weapon unused3 -> TYPE_WEAPON;
+			case DualsenseTriggerEffect.Vibration unused4 -> TYPE_VIBRATION;
+			case DualsenseTriggerEffect.FeedbackMultiplePosition unused5 -> TYPE_FEEDBACK_MULTIPLE_POSITION;
+			case DualsenseTriggerEffect.FeedbackSlope unused6 -> TYPE_FEEDBACK_SLOPE;
+			case DualsenseTriggerEffect.VibrationMultiplePosition unused7 -> TYPE_VIBRATION_MULTIPLE_POSITION;
 		},
 		TriggerEffectType::mapCodec
 	);

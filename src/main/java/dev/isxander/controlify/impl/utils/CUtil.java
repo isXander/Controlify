@@ -12,8 +12,8 @@ import dev.isxander.controlify.impl.utils.log.ControlifyLogger;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.TypedInstance;
-import net.minecraft.util.Util;
-import net.minecraft.resources.Identifier;
+import net.minecraft.Util;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import org.apache.commons.codec.binary.Hex;
@@ -31,8 +31,8 @@ import java.util.stream.Collectors;
 public class CUtil {
 	public static final ControlifyLogger LOGGER = ControlifyLogger.createMasterLogger(LoggerFactory.getLogger("Controlify"));
 
-	public static Identifier rl(String path) {
-		return Identifier.fromNamespaceAndPath("controlify", path);
+	public static ResourceLocation rl(String path) {
+		return ResourceLocation.fromNamespaceAndPath("controlify", path);
 	}
 
 	public static void openUri(String uri) {

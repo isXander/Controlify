@@ -11,7 +11,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.isxander.controlify.impl.action.ActionCodecs;
 import dev.isxander.controlify.impl.ingame.InputCurves;
 import dev.isxander.controlify.api.action.ActionBinding;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 import java.util.Map;
@@ -35,11 +35,11 @@ public record InputConfig(
 
 	/// Action -> its bindings, overriding the controller defaults. An empty list unbinds the action.
 	public record BindingsConfig(
-			Map<Identifier, List<ActionBinding>> bindings
+			Map<ResourceLocation, List<ActionBinding>> bindings
 	) {
 		public static final BindingsConfig EMPTY = new BindingsConfig(Map.of());
 
-		public static final Codec<BindingsConfig> CODEC = Codec.unboundedMap(Identifier.CODEC, ActionCodecs.BINDING.listOf())
+		public static final Codec<BindingsConfig> CODEC = Codec.unboundedMap(ResourceLocation.CODEC, ActionCodecs.BINDING.listOf())
 				.xmap(BindingsConfig::new, BindingsConfig::bindings);
 
 		public BindingsConfig {
@@ -57,7 +57,7 @@ public record InputConfig(
 		InputCurves lookInputCurve,
 		boolean isLCE,
 		float defaultDeadzone,
-		Map<Identifier, Float> deadzones
+		Map<ResourceLocation, Float> deadzones
 	) {
 		public static final Codec<SensitivityConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.FLOAT.fieldOf("horizontal").forGetter(SensitivityConfig::hLookSensitivity),
@@ -69,7 +69,7 @@ public record InputConfig(
 				InputCurves.CODEC.fieldOf("look_curve").forGetter(SensitivityConfig::lookInputCurve),
 				Codec.BOOL.fieldOf("is_lce").forGetter(SensitivityConfig::isLCE),
 				Codec.floatRange(0f, 1f).fieldOf("default_deadzone").forGetter(SensitivityConfig::defaultDeadzone),
-				Codec.unboundedMap(Identifier.CODEC, Codec.FLOAT).optionalFieldOf("deadzones", Map.of()).forGetter(SensitivityConfig::deadzones)
+				Codec.unboundedMap(ResourceLocation.CODEC, Codec.FLOAT).optionalFieldOf("deadzones", Map.of()).forGetter(SensitivityConfig::deadzones)
 		).apply(instance, SensitivityConfig::new));
 	}
 
@@ -92,11 +92,11 @@ public record InputConfig(
 	}
 
 	public record RadialMenuConfig(
-			List<Identifier> radialActions,
+			List<ResourceLocation> radialActions,
 			int radialButtonFocusTimeoutTicks
 	) {
 		public static final Codec<RadialMenuConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-				Identifier.CODEC.listOf().fieldOf("actions").forGetter(RadialMenuConfig::radialActions),
+				ResourceLocation.CODEC.listOf().fieldOf("actions").forGetter(RadialMenuConfig::radialActions),
 				Codec.INT.fieldOf("button_focus_timeout_ticks").forGetter(RadialMenuConfig::radialButtonFocusTimeoutTicks)
 		).apply(instance, RadialMenuConfig::new));
 	}

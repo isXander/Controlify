@@ -64,7 +64,7 @@ public class SDLNativesLoader {
 		Optional<Sdl> sdl = PlatformMainUtil.getModFileInputStream("controlify_natives", NATIVE_SDL_PATH)
 			.flatMap(path -> loadFromInputStream(sdlLoader, path));
 
-		sdl.ifPresent(_ -> LOGGER.log("Loaded SDL from controlify_natives"));
+		sdl.ifPresent(unused -> LOGGER.log("Loaded SDL from controlify_natives"));
 
 		return sdl;
 	}
@@ -93,7 +93,7 @@ public class SDLNativesLoader {
 		Optional<Sdl> sdl =  PlatformMainUtil.getModFileInputStream("controlify", NATIVE_SDL_PATH)
 			.flatMap(path -> loadFromInputStream(sdlLoader, path));
 
-		sdl.ifPresent(_ -> LOGGER.log("Loaded SDL from controlify"));
+		sdl.ifPresent(unused2 -> LOGGER.log("Loaded SDL from controlify"));
 
 		return sdl;
 	}
@@ -134,7 +134,7 @@ public class SDLNativesLoader {
 
 		try {
 			Optional<Sdl> sdl = Optional.ofNullable(sdlLoader.create());
-			sdl.ifPresent(_ -> LOGGER.log("Loaded SDL from system"));
+			sdl.ifPresent(unused3 -> LOGGER.log("Loaded SDL from system"));
 			return sdl;
 		} catch (UnsatisfiedLinkError e) {
 			LOGGER.warn("System did not provide SDL", e);

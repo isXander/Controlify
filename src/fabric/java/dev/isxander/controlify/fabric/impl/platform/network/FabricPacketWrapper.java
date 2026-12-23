@@ -10,14 +10,14 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 public class FabricPacketWrapper<T> {
 	public final CustomPacketPayload.Type<FabricPacketPayloadWrapper> type;
 
 	public FabricPacketWrapper(
-			Identifier channel,
+			ResourceLocation channel,
 			StreamCodec<FriendlyByteBuf, T> codec,
 			PayloadTypeRegistry<? extends FriendlyByteBuf> registry
 	) {

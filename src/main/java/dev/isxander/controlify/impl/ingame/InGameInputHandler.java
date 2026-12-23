@@ -24,7 +24,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -358,7 +358,7 @@ public class InGameInputHandler {
 		return !mouseNotGrabbed && !outOfFocus && !screenVisible && playerExists;
 	}
 
-	public static Vec2 getMoveVec(ClientInput input) {
+	public static Vec2 getMoveVec(Input input) {
 		return input.getMoveVector();
 	}
 

@@ -20,7 +20,7 @@ import dev.isxander.controlify.impl.input.pipeline.SensorAccumulatorStage;
 import dev.isxander.controlify.impl.input.signal.LogicalSignal;
 import dev.isxander.controlify.impl.input.signal.PhysicalInputSignal;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -35,9 +35,9 @@ class ActionDispatcherTest {
 	private static final PulseLeafConfig TAP_PULSE = new PulseLeafConfig(Gesture.TAP, false);
 	private static final LogicalInput SOUTH = new LogicalInput.Single(id("button/south"));
 	private static final LogicalInput EAST = new LogicalInput.Single(id("button/east"));
-	private static final Identifier A = id("button/south");
-	private static final Identifier LB = id("button/left_shoulder");
-	private static final Identifier RB = id("button/right_shoulder");
+	private static final ResourceLocation A = id("button/south");
+	private static final ResourceLocation LB = id("button/left_shoulder");
+	private static final ResourceLocation RB = id("button/right_shoulder");
 	private static final LogicalInput LB_SINGLE = new LogicalInput.Single(LB);
 	private static final LogicalInput LB_A = new LogicalInput.ModifiedChord(Set.of(LB), A);
 	private static final LogicalInput RB_A = new LogicalInput.ModifiedChord(Set.of(RB), A);
@@ -270,7 +270,7 @@ class ActionDispatcherTest {
 	@Test
 	void bindingsMergeIntoOneOutput() {
 		var spec = new ActionSpec(id("nav"), Component.empty(), Component.empty(), Component.empty(),
-				Set.of(BASE.id()), _ -> true);
+				Set.of(BASE.id()), unused -> true);
 		List<ActionBinding> bindings = List.of(ActionBinding.of(SOUTH), ActionBinding.of(EAST));
 		var span = new ActionImpl(spec, bindings, bindings, SpanLeafConfig.DEFAULT, this.dispatcher);
 		span.reset();
@@ -292,13 +292,13 @@ class ActionDispatcherTest {
 
 	private final PhysicalToLogicalStage stage = new PhysicalToLogicalStage(new SensorAccumulatorStage());
 
-	private void physical(long time, Identifier button, boolean pressed) {
+	private void physical(long time, ResourceLocation button, boolean pressed) {
 		this.stage.onEvent(new PhysicalInputSignal.ButtonChanged(time, button, pressed), this.dispatcher);
 	}
 
 	private ActionImpl action(String name, ActionLayer context, LogicalInput input, ActivatorConfig<?> activator) {
 		var spec = new ActionSpec(id(name), Component.empty(), Component.empty(), Component.empty(),
-				Set.of(context.id()), _ -> true);
+				Set.of(context.id()), unused2 -> true);
 		var action = new ActionImpl(spec, List.of(ActionBinding.of(input)), List.of(ActionBinding.of(input)), activator, this.dispatcher);
 		action.reset();
 		this.dispatcher.addAction(action);
@@ -318,10 +318,10 @@ class ActionDispatcherTest {
 	}
 
 	private static ActionLayer context(String name, ActionLayerMode mode) {
-		return new ActionLayer(id(name), mode, _ -> true);
+		return new ActionLayer(id(name), mode, unused3 -> true);
 	}
 
-	private static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath("test", path);
+	private static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath("test", path);
 	}
 }

@@ -18,7 +18,7 @@ import dev.isxander.controlify.impl.config.dto.profile.ProfileConfig;
 import dev.isxander.controlify.impl.config.settings.profile.ProfileSettings;
 import dev.isxander.controlify.impl.controller.gyro.GyroActivation;
 import dev.isxander.controlify.impl.controller.gyro.GyroSpace;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -218,8 +218,8 @@ class ConfigMigrationTest {
 		return ActionBinding.of(new LogicalInput.Single(id(path)));
 	}
 
-	private static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath("controlify", path);
+	private static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath("controlify", path);
 	}
 
 	private static JsonObject fix(JsonObject source, int version) throws IOException {

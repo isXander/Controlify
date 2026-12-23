@@ -6,7 +6,7 @@
  */
 package dev.isxander.controlify.impl.gui.keyboard;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Represents a keyboard layout with an associated ID.
@@ -16,5 +16,5 @@ import net.minecraft.resources.Identifier;
  * @param layout the keyboard layout
  * @param id     the resource location ID of the layout
  */
-public record KeyboardLayoutWithId(KeyboardLayout layout, Identifier id) {
+public record KeyboardLayoutWithId(KeyboardLayout layout, ResourceLocation id) {
 }

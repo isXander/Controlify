@@ -13,7 +13,7 @@ import dev.isxander.controlify.impl.controller.input.InputComponentImpl;
 import dev.isxander.controlify.api.utils.event.EventSource;
 import dev.isxander.controlify.impl.utils.log.ControlifyLogger;
 import dev.isxander.sdl.*;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.nio.ByteBuffer;
 import java.util.Set;
@@ -27,8 +27,8 @@ public class SDL3JoystickDriver extends SDLCommonDriver<SdlJoystickHandle> {
 	private InputComponentImpl inputComponent;
 
 	private final int numAxes, numButtons;
-	private final Set<Identifier> supportedAxes;
-	private final Set<Identifier> supportedButtons;
+	private final Set<ResourceLocation> supportedAxes;
+	private final Set<ResourceLocation> supportedButtons;
 
 	public SDL3JoystickDriver(Sdl sdl, SdlJoystickHandle ptrJoystick, EventSource<SDLControllerEvent> eventSource, SdlJoystickId jid, ControllerType type, ControlifyLogger logger) {
 		super(sdl, ptrJoystick, jid, eventSource, type, logger);

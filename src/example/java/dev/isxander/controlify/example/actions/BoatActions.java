@@ -18,8 +18,8 @@ import dev.isxander.controlify.example.Boats;
 import dev.isxander.controlify.example.feedback.BoatFeedback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.vehicle.Boat;
 
 import static dev.isxander.controlify.example.ExampleMod.id;
 
@@ -27,7 +27,7 @@ import static dev.isxander.controlify.example.ExampleMod.id;
 /// a horn (pulse), a boost (latch) and a throttle (continuous).
 public final class BoatActions {
 	// #region layer-id
-	public static final Identifier BOATING = id("boating");
+	public static final ResourceLocation BOATING = id("boating");
 	// #endregion layer-id
 
 	public static final Component CATEGORY = Component.translatable("examplemod.category.boating");
@@ -45,7 +45,7 @@ public final class BoatActions {
 		ActionEvents.REGISTER_LAYERS.subscribeForever(layers -> layers.layer(BOATING)
 				.mode(ActionLayerMode.OVERLAY)
 				.activeWhen(minecraft -> minecraft.player != null
-						&& minecraft.player.getVehicle() instanceof AbstractBoat)
+						&& minecraft.player.getVehicle() instanceof Boat)
 				.requires(BuiltinActionLayers.IN_GAME)
 				.above(BuiltinActionLayers.IN_GAME)
 				.below(BuiltinActionLayers.ANY_SCREEN)
@@ -75,7 +75,7 @@ public final class BoatActions {
 
 	// #region read
 	public static void tick(Minecraft minecraft) {
-		if (minecraft.player == null || !(minecraft.player.getVehicle() instanceof AbstractBoat boat)) {
+		if (minecraft.player == null || !(minecraft.player.getVehicle() instanceof Boat boat)) {
 			return;
 		}
 		Controller controller = ControlifyApi.get().getCurrentController().orElse(null);
@@ -105,7 +105,7 @@ public final class BoatActions {
 	// #region hint
 	/// Shows the horn's button when the player boards a boat, if they're playing with a controller.
 	public static void showHintOnBoarding(Minecraft minecraft) {
-		boolean boating = minecraft.player != null && minecraft.player.getVehicle() instanceof AbstractBoat;
+		boolean boating = minecraft.player != null && minecraft.player.getVehicle() instanceof Boat;
 		if (boating && !wasBoating && ControlifyApi.get().currentInputMode().isController()) {
 			// #region glyph
 			Component hint = Component.translatable("examplemod.hint.horn", ActionGlyphs.action(HORN));

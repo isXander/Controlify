@@ -10,7 +10,7 @@ import dev.isxander.controlify.api.action.ActionLayerMode;
 import dev.isxander.controlify.api.input.LogicalInput;
 import dev.isxander.controlify.impl.input.signal.LogicalSignal;
 import dev.isxander.controlify.api.utils.event.EventSink;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 import java.util.*;
@@ -35,7 +35,7 @@ public class ActionDispatcher implements EventSink<LogicalSignal> {
 
 	// Context ID -> Logical Input -> set of ActionImpl
 	// the same compiled binding can be registered for multiple layers and inputs
-	private final Map<Identifier, Map<LogicalInput, Set<ActionImpl>>> bindings = new HashMap<>();
+	private final Map<ResourceLocation, Map<LogicalInput, Set<ActionImpl>>> bindings = new HashMap<>();
 
 	/// Active layers, top to bottom.
 	private List<ActionLayer> currentContexts = List.of();
@@ -48,7 +48,7 @@ public class ActionDispatcher implements EventSink<LogicalSignal> {
 	/// Logical input -> actions that owned its last completed press, for its deferred {@link LogicalSignal.Tapped}.
 	private final Map<LogicalInput, Set<ActionImpl>> tapOwners = new HashMap<>();
 	/// Physical input -> the chord that claimed it.
-	private final Map<Identifier, LogicalInput> claims = new HashMap<>();
+	private final Map<ResourceLocation, LogicalInput> claims = new HashMap<>();
 	private final Map<LogicalInput, LogicalSignal.AxisMoved> continuousInputs = new HashMap<>();
 	private long lastSignalNanos;
 
@@ -57,9 +57,9 @@ public class ActionDispatcher implements EventSink<LogicalSignal> {
 			throw new IllegalArgumentException("This action has already been added");
 		}
 		for (var contextId : action.spec().layers()) {
-			var byInputMap = this.bindings.computeIfAbsent(contextId, _ -> new HashMap<>());
+			var byInputMap = this.bindings.computeIfAbsent(contextId, unused -> new HashMap<>());
 			for (LogicalInput input : action.boundInputs()) {
-				byInputMap.computeIfAbsent(input, _ -> new TreeSet<>()).add(action);
+				byInputMap.computeIfAbsent(input, unused2 -> new TreeSet<>()).add(action);
 			}
 		}
 		this.dispatchDirty = true;
@@ -135,8 +135,8 @@ public class ActionDispatcher implements EventSink<LogicalSignal> {
 			case LogicalSignal.AxisMoved axis -> this.processAxis(axis);
 			case LogicalSignal.ButtonPress press -> this.processPress(press);
 			case LogicalSignal.InputSignal gesture -> this.processGesture(gesture);
-			case LogicalSignal.SensorInterval _ -> {} // ignore sensor data
-			case LogicalSignal.MotionInterval _ -> {} // ignore motion data
+			case LogicalSignal.SensorInterval unused3 -> {} // ignore sensor data
+			case LogicalSignal.MotionInterval unused4 -> {} // ignore motion data
 		}
 	}
 
@@ -174,7 +174,7 @@ public class ActionDispatcher implements EventSink<LogicalSignal> {
 	}
 
 	private boolean isClaimedByOther(LogicalInput input) {
-		for (Identifier physical : input.physicalInputs()) {
+		for (ResourceLocation physical : input.physicalInputs()) {
 			LogicalInput claimer = this.claims.get(physical);
 			if (claimer != null && !claimer.equals(input)) {
 				return true;
@@ -184,7 +184,7 @@ public class ActionDispatcher implements EventSink<LogicalSignal> {
 	}
 
 	private void claim(LogicalInput chord) {
-		Set<Identifier> physical = chord.physicalInputs();
+		Set<ResourceLocation> physical = chord.physicalInputs();
 		physical.forEach(input -> this.claims.put(input, chord));
 
 		// The modifiers were pressed first, so their own presses may already be owned.
@@ -297,7 +297,7 @@ public class ActionDispatcher implements EventSink<LogicalSignal> {
 	/// Walks the layers from top to bottom, collecting the actions each input reaches.
 	static Map<LogicalInput, Set<ActionImpl>> resolveDispatch(
 			List<ActionLayer> contexts,
-			Map<Identifier, Map<LogicalInput, Set<ActionImpl>>> bindings
+			Map<ResourceLocation, Map<LogicalInput, Set<ActionImpl>>> bindings
 	) {
 		Map<LogicalInput, Set<ActionImpl>> dispatch = new HashMap<>();
 		Set<LogicalInput> consumed = new HashSet<>();
@@ -306,7 +306,7 @@ public class ActionDispatcher implements EventSink<LogicalSignal> {
 			Map<LogicalInput, Set<ActionImpl>> byInput = bindings.getOrDefault(context.id(), Map.of());
 			byInput.forEach((input, actions) -> {
 				if (!actions.isEmpty() && !consumed.contains(input)) {
-					dispatch.computeIfAbsent(input, _ -> new TreeSet<>()).addAll(actions);
+					dispatch.computeIfAbsent(input, unused5 -> new TreeSet<>()).addAll(actions);
 				}
 			});
 

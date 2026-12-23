@@ -12,7 +12,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.isxander.controlify.impl.Controlify;
-import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -34,11 +34,11 @@ public class LocalPlayerMixin {
 	 * since it does nto affect vanilla keyboard players.
 	 *
 	 * @param instance the receiver
-	 * @param original the original call to {@link ClientInput#hasForwardImpulse()}
+	 * @param original the original call to {@link Input#hasForwardImpulse()}
 	 * @return if the client input state satisfies sprinting
 	 */
-	@WrapOperation(method = "canStartSprinting", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/ClientInput;hasForwardImpulse()Z"))
-	private boolean requireSignificantImpulseToSprint(ClientInput instance, Operation<Boolean> original) {
+	@WrapOperation(method = "canStartSprinting", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/Input;hasForwardImpulse()Z"))
+	private boolean requireSignificantImpulseToSprint(Input instance, Operation<Boolean> original) {
 		if (Controlify.instance().currentInputMode().isController()
 				&& !Controlify.instance().config().getSettings().globalSettings().shouldUseKeyboardMovement()) {
 			return hasSignificantForwardImpulse(instance);
@@ -48,11 +48,11 @@ public class LocalPlayerMixin {
 	}
 
 	@Definition(id = "hasForwardImpulseLocal", local = @Local(type = boolean.class, name = "hasForwardImpulse"))
-	@Definition(id = "input", field = "Lnet/minecraft/client/player/LocalPlayer;input:Lnet/minecraft/client/player/ClientInput;")
-	@Definition(id = "hasForwardImpulse", method = "Lnet/minecraft/client/player/ClientInput;hasForwardImpulse()Z")
+	@Definition(id = "input", field = "Lnet/minecraft/client/player/LocalPlayer;input:Lnet/minecraft/client/player/Input;")
+	@Definition(id = "hasForwardImpulse", method = "Lnet/minecraft/client/player/Input;hasForwardImpulse()Z")
 	@Expression("hasForwardImpulseLocal = @(this.input.hasForwardImpulse())")
 	@WrapOperation(method = "aiStep", at = @At("MIXINEXTRAS:EXPRESSION"))
-	private boolean requireSignificantImpulseToDoubleTapSprint(ClientInput instance, Operation<Boolean> original) {
+	private boolean requireSignificantImpulseToDoubleTapSprint(Input instance, Operation<Boolean> original) {
 		if (Controlify.instance().currentInputMode().isController()
 				&& !Controlify.instance().config().getSettings().globalSettings().shouldUseKeyboardMovement()) {
 			return hasSignificantForwardImpulse(instance);
@@ -61,7 +61,7 @@ public class LocalPlayerMixin {
 		return original.call(instance);
 	}
 
-	@Unique private boolean hasSignificantForwardImpulse(ClientInput input) {
+	@Unique private boolean hasSignificantForwardImpulse(Input input) {
 		return input.getMoveVector().y >= 0.8f;
 	}
 }

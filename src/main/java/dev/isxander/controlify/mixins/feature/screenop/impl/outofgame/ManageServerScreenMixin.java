@@ -12,13 +12,13 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.isxander.controlify.impl.screenop.behaviours.vanilla.ServerAddressScreenAccess;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.ManageServerScreen;
+import net.minecraft.client.gui.screens.EditServerScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(ManageServerScreen.class)
+@Mixin(EditServerScreen.class)
 public class ManageServerScreenMixin implements ServerAddressScreenAccess {
 
 	@Shadow

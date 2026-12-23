@@ -10,12 +10,12 @@ import dev.isxander.controlify.impl.config.settings.profile.HDHapticSettings;
 import dev.isxander.controlify.impl.controller.ControllerComponent;
 import dev.isxander.controlify.impl.feedback.PcmSink;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /// Present on controllers whose haptic actuators are driven by an audio stream, such as the
 /// DualSense. The feedback engine's `PcmRenderer` synthesises into [#sink()].
 public class PcmHapticsComponent extends ControllerComponent {
-	public static final Identifier ID = CUtil.rl("pcm_haptics");
+	public static final ResourceLocation ID = CUtil.rl("pcm_haptics");
 
 	private final PcmSink sink;
 

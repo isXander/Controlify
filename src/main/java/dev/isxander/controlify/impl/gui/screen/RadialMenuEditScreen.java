@@ -23,7 +23,7 @@ import dev.isxander.controlify.impl.feedback.BuiltinFeedback;
 import dev.isxander.controlify.impl.feedback.FeedbackEventImpl;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -45,7 +45,7 @@ import net.minecraft.client.input.KeyEvent;
 import dev.isxander.controlify.impl.utils.render.GuiPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 import java.util.LinkedHashMap;
@@ -68,14 +68,14 @@ public class RadialMenuEditScreen extends Screen {
 	private final ControllerImpl controller;
 	private final RadialMenuEditModel model;
 	private final List<Action> candidates;
-	private final Map<Identifier, Action> candidatesById;
+	private final Map<ResourceLocation, Action> candidatesById;
 
 	private HeaderAndFooterLayout layout;
 	private ContainerEventHandler availableContainer;
 	private ContainerEventHandler equippedContainer;
-	private final Map<Identifier, ActionEntry> availableEntries = new LinkedHashMap<>();
-	private final Map<Identifier, ActionEntry> equippedEntries = new LinkedHashMap<>();
-	private Identifier focusAfterRebuild;
+	private final Map<ResourceLocation, ActionEntry> availableEntries = new LinkedHashMap<>();
+	private final Map<ResourceLocation, ActionEntry> equippedEntries = new LinkedHashMap<>();
+	private ResourceLocation focusAfterRebuild;
 	private int equippedInsertionIndex;
 
 	public RadialMenuEditScreen(Screen parent, ControllerImpl controller) {
@@ -116,7 +116,7 @@ public class RadialMenuEditScreen extends Screen {
 		layout.addToContents(columns, LayoutSettings::alignHorizontallyCenter);
 
 		LinearLayout footer = LinearLayout.horizontal();
-		Button done = footer.addChild(Button.builder(CommonComponents.GUI_DONE, _ -> commitAndClose())
+		Button done = footer.addChild(Button.builder(CommonComponents.GUI_DONE, unused -> commitAndClose())
 				.width(FOOTER_BUTTON_WIDTH)
 				.build());
 		dev.isxander.controlify.impl.screenop.ScreenContextImpl.get(this).buttonGuide().addGuideToButton(done, ControlifyActions.GUI_BACK, ButtonGuidePredicate.always());
@@ -185,7 +185,7 @@ public class RadialMenuEditScreen extends Screen {
 		int entryWidth = width - COLUMN_PADDING * 2;
 		LinearLayout content = LinearLayout.vertical().spacing(ROW_GAP);
 
-		List<Identifier> actions = model.actions();
+		List<ResourceLocation> actions = model.actions();
 		for (int index = 0; index < actions.size(); index++) {
 			if (index % 8 == 0) {
 				content.addChild(new SectionDivider(
@@ -195,7 +195,7 @@ public class RadialMenuEditScreen extends Screen {
 				));
 			}
 
-			Identifier id = actions.get(index);
+			ResourceLocation id = actions.get(index);
 			Action action = candidatesById.get(id);
 			Component name = action == null
 					? Component.translatable("controlify.radial_menu.editor.missing", id.toString()).withStyle(ChatFormatting.RED)
@@ -266,7 +266,7 @@ public class RadialMenuEditScreen extends Screen {
 		return scrollable;
 	}
 
-	private void activate(Identifier id, boolean equipped) {
+	private void activate(ResourceLocation id, boolean equipped) {
 		if (!model.isCarrying()) {
 			model.pickUp(id);
 			if (equipped) {
@@ -297,7 +297,7 @@ public class RadialMenuEditScreen extends Screen {
 	}
 
 	private boolean moveCarried(ScreenDirection direction) {
-		Identifier carried = model.carried();
+		ResourceLocation carried = model.carried();
 		if (carried == null) {
 			return false;
 		}
@@ -326,14 +326,14 @@ public class RadialMenuEditScreen extends Screen {
 	}
 
 	private void dropCarried() {
-		Identifier carried = model.carried();
+		ResourceLocation carried = model.carried();
 		model.drop();
 		focusAfterRebuild = carried;
 		rebuildWidgets();
 	}
 
 	private void finishUnequip() {
-		Identifier carried = model.carried();
+		ResourceLocation carried = model.carried();
 		model.unequipCarried();
 		model.drop();
 		focusAfterRebuild = carried;
@@ -341,7 +341,7 @@ public class RadialMenuEditScreen extends Screen {
 	}
 
 	private void finishAtEnd() {
-		Identifier carried = model.carried();
+		ResourceLocation carried = model.carried();
 		if (model.carriedIsEquipped()) {
 			model.moveCarriedTo(model.actions().size() - 1);
 		} else {
@@ -376,10 +376,10 @@ public class RadialMenuEditScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
-		super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, partialTick/*?}*/);
+	public void render(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
+		super.render(graphics/*? if <26.4 {*/, mouseX, mouseY, partialTick/*?}*/);
 
-		Identifier headerTexture = minecraft.level == null ? Screen.HEADER_SEPARATOR : MenuTextures.INWORLD_HEADER_SEPARATOR;
+		ResourceLocation headerTexture = minecraft.level == null ? Screen.HEADER_SEPARATOR : MenuTextures.INWORLD_HEADER_SEPARATOR;
 		graphics.blit(
 				GuiPipelines.GUI_TEXTURED,
 				headerTexture,
@@ -388,7 +388,7 @@ public class RadialMenuEditScreen extends Screen {
 				width, 2,
 				32, 2
 		);
-		Identifier footerTexture = minecraft.level == null ? Screen.FOOTER_SEPARATOR : MenuTextures.INWORLD_FOOTER_SEPARATOR;
+		ResourceLocation footerTexture = minecraft.level == null ? Screen.FOOTER_SEPARATOR : MenuTextures.INWORLD_FOOTER_SEPARATOR;
 		graphics.blit(
 				GuiPipelines.GUI_TEXTURED,
 				footerTexture,
@@ -432,7 +432,7 @@ public class RadialMenuEditScreen extends Screen {
 	}
 
 	private void commitAndClose() {
-		List<Identifier> configured = controller.settings().input.radialMenu.radialActions;
+		List<ResourceLocation> configured = controller.settings().input.radialMenu.radialActions;
 		if (!configured.equals(model.actions())) {
 			configured.clear();
 			configured.addAll(model.actions());
@@ -462,8 +462,8 @@ public class RadialMenuEditScreen extends Screen {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(
-				@NonNull GuiGraphicsExtractor graphics
+		protected void renderWidget(
+				@NonNull GuiGraphics graphics
 				//? if <26.4
 				, int mouseX, int mouseY, float partialTick
 		) {
@@ -474,8 +474,8 @@ public class RadialMenuEditScreen extends Screen {
 					getMessage().copy().withStyle(ChatFormatting.BOLD),
 					getWidth() - countWidth - 24
 			);
-			graphics.text(font, heading, getX() + 2, textY, 0xFFFFFFFF);
-			graphics.text(font, countLabel, getRight() - countWidth - 2, textY, 0xFF909090);
+			graphics.drawString(font, heading, getX() + 2, textY, 0xFFFFFFFF);
+			graphics.drawString(font, countLabel, getRight() - countWidth - 2, textY, 0xFF909090);
 			graphics.fill(getX(), getBottom() - 3, getRight(), getBottom() - 2, 0x88555555);
 			graphics.fill(getX(), getBottom() - 3, getX() + Math.min(40, getWidth()), getBottom() - 2, 0xFFFFAA00);
 		}
@@ -494,8 +494,8 @@ public class RadialMenuEditScreen extends Screen {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(
-				@NonNull GuiGraphicsExtractor graphics
+		protected void renderWidget(
+				@NonNull GuiGraphics graphics
 				//? if <26.4
 				, int mouseX, int mouseY, float partialTick
 		) {
@@ -509,7 +509,7 @@ public class RadialMenuEditScreen extends Screen {
 				graphics.fill(getX(), getY() + 1, getRight(), getBottom() - 1, 0x88303030);
 				graphics.fill(getX() + 1, getY() + 2, getX() + 3, getBottom() - 2, 0xFFFFCC44);
 			}
-			graphics.text(font, label, getX() + 5, textY, focused ? 0xFFFFFFFF : 0xFFFFAA00);
+			graphics.drawString(font, label, getX() + 5, textY, focused ? 0xFFFFFFFF : 0xFFFFAA00);
 			graphics.fill(
 					getX() + textWidth + 12,
 					lineY,
@@ -532,12 +532,12 @@ public class RadialMenuEditScreen extends Screen {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(
-				@NonNull GuiGraphicsExtractor graphics
+		protected void renderWidget(
+				@NonNull GuiGraphics graphics
 				//? if <26.4
 				, int mouseX, int mouseY, float partialTick
 		) {
-			graphics.centeredText(
+			graphics.drawCenteredString(
 					font,
 					trim(getMessage(), getWidth() - 16),
 					getX() + getWidth() / 2,
@@ -552,12 +552,12 @@ public class RadialMenuEditScreen extends Screen {
 	}
 
 	private class ActionEntry extends AbstractButton {
-		private final Identifier id;
+		private final ResourceLocation id;
 		private final boolean equipped;
 		private final int position;
 		private final RadialIcon icon;
 
-		private ActionEntry(Identifier id, Component name, boolean equipped, int position, int width) {
+		private ActionEntry(ResourceLocation id, Component name, boolean equipped, int position, int width) {
 			super(0, 0, width, ACTION_HEIGHT, name);
 			this.id = id;
 			this.equipped = equipped;
@@ -575,7 +575,7 @@ public class RadialMenuEditScreen extends Screen {
 		}
 
 		@Override
-		protected void extractContents(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
+		protected void extractContents(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
 			boolean columnFocused = getFocused() == (equipped ? equippedContainer : availableContainer);
 			boolean focused = isFocused() && columnFocused;
 			boolean carried = Objects.equals(id, model.carried());
@@ -587,7 +587,7 @@ public class RadialMenuEditScreen extends Screen {
 					: focused ? 0xFFFFFFFF : isHovered() ? 0xFFAAAAAA : 0xFF555555;
 
 			graphics.fill(getX() + 1, getY() + 1, getRight() - 1, getBottom() - 1, background);
-			graphics.outline(getX(), getY(), getWidth(), getHeight(), border);
+			graphics.renderOutline(getX(), getY(), getWidth(), getHeight(), border);
 			if (carried) {
 				graphics.fill(getX() + 2, getY() + 2, getX() + 5, getBottom() - 2, 0xFFFFCC44);
 			} else if (equipped) {
@@ -599,11 +599,11 @@ public class RadialMenuEditScreen extends Screen {
 			int rightPadding = equipped ? 27 : 8;
 			int textY = getY() + (getHeight() - font.lineHeight) / 2;
 			int textColor = carried ? 0xFFFFDD66 : 0xFFFFFFFF;
-			graphics.text(font, trim(getMessage(), getRight() - textX - rightPadding), textX, textY, textColor);
+			graphics.drawString(font, trim(getMessage(), getRight() - textX - rightPadding), textX, textY, textColor);
 
 			if (equipped) {
 				String slot = Integer.toString(position % 8 + 1);
-				graphics.text(font, slot, getRight() - font.width(slot) - 8, textY, 0xFF888888);
+				graphics.drawString(font, slot, getRight() - font.width(slot) - 8, textY, 0xFF888888);
 			}
 		}
 
@@ -629,7 +629,7 @@ public class RadialMenuEditScreen extends Screen {
 		}
 
 		@Override
-		protected void extractContents(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
+		protected void extractContents(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float partialTick/*?}*/) {
 			boolean columnFocused = getFocused() == (equipped ? equippedContainer : availableContainer);
 			boolean focused = isFocused() && columnFocused;
 			int background = focused
@@ -637,8 +637,8 @@ public class RadialMenuEditScreen extends Screen {
 					: isHovered() ? 0xAA252525 : 0x66101010;
 			int border = focused ? 0xFFFFFFFF : isHovered() ? 0xFFAAAAAA : 0xFF777777;
 			graphics.fill(getX() + 1, getY() + 1, getRight() - 1, getBottom() - 1, background);
-			graphics.outline(getX(), getY(), getWidth(), getHeight(), border);
-			graphics.centeredText(
+			graphics.renderOutline(getX(), getY(), getWidth(), getHeight(), border);
+			graphics.drawCenteredString(
 					font,
 					trim(getMessage(), getWidth() - 16),
 					getX() + getWidth() / 2,

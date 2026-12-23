@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.input.mapping;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,11 +17,11 @@ import java.util.Optional;
 /// A set of axes that share one radial deadzone.
 /// Each dimension is a signed physical axis split into two mutually exclusive half-axes.
 public record DeadzoneGroup(
-		Identifier name,
+		ResourceLocation name,
 		List<Dimension> dimensions
 ) {
 	public static final Codec<DeadzoneGroup> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			Identifier.CODEC.fieldOf("name").forGetter(DeadzoneGroup::name),
+			ResourceLocation.CODEC.fieldOf("name").forGetter(DeadzoneGroup::name),
 			Dimension.CODEC.listOf()
 					.validate(dimensions -> hasDuplicateAxes(dimensions)
 							? DataResult.error(() -> "A deadzone group must not contain an axis more than once")
@@ -37,18 +37,18 @@ public record DeadzoneGroup(
 	}
 
 	private static boolean hasDuplicateAxes(List<Dimension> dimensions) {
-		List<Identifier> axes = axesOf(dimensions);
+		List<ResourceLocation> axes = axesOf(dimensions);
 		return axes.size() != axes.stream().distinct().count();
 	}
 
 	/// Every half-axis in this group, in dimension order: positive then negative for each dimension.
-	public List<Identifier> axes() {
+	public List<ResourceLocation> axes() {
 		return axesOf(this.dimensions);
 	}
 
-	private static List<Identifier> axesOf(List<Dimension> dimensions) {
+	private static List<ResourceLocation> axesOf(List<Dimension> dimensions) {
 		return dimensions.stream()
-				.<Identifier>mapMulti((dimension, sink) -> {
+				.<ResourceLocation>mapMulti((dimension, sink) -> {
 					sink.accept(dimension.positive());
 					dimension.negative().ifPresent(sink);
 				})
@@ -57,13 +57,13 @@ public record DeadzoneGroup(
 
 	/// @param positive the half-axis for the positive direction
 	/// @param negative the opposing half-axis, if this dimension is signed
-	public record Dimension(Identifier positive, Optional<Identifier> negative) {
+	public record Dimension(ResourceLocation positive, Optional<ResourceLocation> negative) {
 		public static final Codec<Dimension> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-				Identifier.CODEC.fieldOf("positive").forGetter(Dimension::positive),
-				Identifier.CODEC.optionalFieldOf("negative").forGetter(Dimension::negative)
+				ResourceLocation.CODEC.fieldOf("positive").forGetter(Dimension::positive),
+				ResourceLocation.CODEC.optionalFieldOf("negative").forGetter(Dimension::negative)
 		).apply(instance, Dimension::new));
 
-		public Dimension(Identifier positive, Identifier negative) {
+		public Dimension(ResourceLocation positive, ResourceLocation negative) {
 			this(positive, Optional.of(negative));
 		}
 	}

@@ -17,8 +17,8 @@ import dev.isxander.controlify.impl.hid.HIDID;
 import dev.isxander.controlify.impl.platform.client.resource.SimpleControlifyReloadListener;
 import dev.isxander.controlify.impl.utils.CUtil;
 import dev.isxander.controlify.impl.utils.JsonTreeParser;
-import net.minecraft.util.Util;
-import net.minecraft.resources.Identifier;
+import net.minecraft.Util;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.quiltmc.parsers.json.JsonReader;
@@ -33,7 +33,7 @@ public class ControllerTypeManager implements SimpleControlifyReloadListener<Con
 
 	private Map<HIDID, ControllerType> typeMap = new HashMap<>();
 
-	public static final Identifier ID = CUtil.rl("controller_type");
+	public static final ResourceLocation ID = CUtil.rl("controller_type");
 
 	private static final Codec<ControllerTypeEntry> ENTRY_CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.list(HIDID.CODEC)
@@ -117,7 +117,7 @@ public class ControllerTypeManager implements SimpleControlifyReloadListener<Con
 	}
 
 	@Override
-	public Identifier getReloadId() {
+	public ResourceLocation getReloadId() {
 		return ID;
 	}
 

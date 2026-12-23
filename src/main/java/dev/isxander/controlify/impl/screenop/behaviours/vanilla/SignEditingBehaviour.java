@@ -19,7 +19,7 @@ import dev.isxander.controlify.impl.screenop.ScreenWidgets;
 import dev.isxander.controlify.impl.utils.LazyComponentDims;
 import dev.isxander.controlify.impl.utils.PrecomputedComponentDims;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.network.chat.CommonComponents;
@@ -81,7 +81,7 @@ public final class SignEditingBehaviour implements ScreenBehaviour {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, float tickDelta, Controller input, Runnable next) {
+	public void render(GuiGraphics graphics, float tickDelta, Controller input, Runnable next) {
 		var controller = (ControllerImpl) input;
 		var config = controller.settings().generic;
 		KeyboardWidget keyboardWidget = access.controlify$getKeyboard();
@@ -92,7 +92,7 @@ public final class SignEditingBehaviour implements ScreenBehaviour {
 				int x = keyboardWidget.getRight() - hint.getWidth() - 2;
 				int y = keyboardWidget.getY() - hint.getHeight();
 
-				graphics.text(minecraft.font, hint.getComponent(), x, y, 0xFFFFFFFF, true);
+				graphics.drawString(minecraft.font, hint.getComponent(), x, y, 0xFFFFFFFF, true);
 			}
 
 			if (config.keyboard.hintSignLine && this.signLineHintLines != null) {
@@ -101,7 +101,7 @@ public final class SignEditingBehaviour implements ScreenBehaviour {
 					int lineWidth = line.width();
 					FormattedCharSequence lineText = line.component();
 
-					graphics.text(minecraft.font, lineText, this.screen.width - 1 - lineWidth, y, 0xFFFFFFFF, true);
+					graphics.drawString(minecraft.font, lineText, this.screen.width - 1 - lineWidth, y, 0xFFFFFFFF, true);
 
 					y += minecraft.font.lineHeight;
 				}

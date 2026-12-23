@@ -7,7 +7,7 @@
 package dev.isxander.controlify.api.feedback;
 
 import dev.isxander.controlify.impl.feedback.FeedbackEventImpl;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;
@@ -28,7 +28,7 @@ import org.jspecify.annotations.Nullable;
 /// @param <P> the type the emit site passes its game-derived numbers in
 @ApiStatus.NonExtendable
 public interface FeedbackEvent<P> {
-	Identifier id();
+	ResourceLocation id();
 
 	/// One-shot. The effects to play are chosen once; the playbacks are then committed.
 	void fire(@Nullable P params);
@@ -56,7 +56,7 @@ public interface FeedbackEvent<P> {
 	}
 
 	/// Starts building an event. Declaring a [Builder#param] fixes the params type.
-	static Builder builder(Identifier id) {
+	static Builder builder(ResourceLocation id) {
 		return FeedbackEventImpl.builder(id);
 	}
 

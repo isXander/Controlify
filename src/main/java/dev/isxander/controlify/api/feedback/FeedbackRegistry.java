@@ -6,7 +6,7 @@
  */
 package dev.isxander.controlify.api.feedback;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.ApiStatus;
 
 /// Where addons register their own events and code effects. See [FeedbackEvents#REGISTER].
@@ -25,7 +25,7 @@ public interface FeedbackRegistry {
 	/// and other ids for the variants that rules choose.
 	///
 	/// @throws IllegalStateException if a code effect already has that id; use [#replaceEffect]
-	<P> void registerEffect(Identifier effectId, FeedbackEvent<P> event, FeedbackEffect<? super P> effect);
+	<P> void registerEffect(ResourceLocation effectId, FeedbackEvent<P> event, FeedbackEffect<? super P> effect);
 
 	/// Registers the default code effect of `event`.
 	default <P> void registerEffect(FeedbackEvent<P> event, FeedbackEffect<? super P> effect) {
@@ -33,5 +33,5 @@ public interface FeedbackRegistry {
 	}
 
 	/// Like [#registerEffect], but replaces any code effect already registered with that id.
-	<P> void replaceEffect(Identifier effectId, FeedbackEvent<P> event, FeedbackEffect<? super P> effect);
+	<P> void replaceEffect(ResourceLocation effectId, FeedbackEvent<P> event, FeedbackEffect<? super P> effect);
 }

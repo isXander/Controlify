@@ -15,7 +15,7 @@ import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import dev.isxander.controlify.impl.utils.event.EventBus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 import dev.isxander.controlify.impl.utils.CUtil;
@@ -41,8 +41,8 @@ public final class ActionLayerRegistryImpl implements ActionLayerRegistry {
 
 	public static final ActionLayerRegistryImpl INSTANCE = new ActionLayerRegistryImpl();
 
-	private final Map<Identifier, ActionLayer> contexts = new HashMap<>();
-	private final Map<Identifier, LayerOrdering.Placement> placements = new HashMap<>();
+	private final Map<ResourceLocation, ActionLayer> contexts = new HashMap<>();
+	private final Map<ResourceLocation, LayerOrdering.Placement> placements = new HashMap<>();
 	/// Top to bottom; populated when registration closes.
 	private List<ActionLayer> orderedContexts = List.of();
 	private boolean locked;
@@ -51,7 +51,7 @@ public final class ActionLayerRegistryImpl implements ActionLayerRegistry {
 	}
 
 	@Override
-	public @NonNull Builder layer(@NonNull Identifier id) {
+	public @NonNull Builder layer(@NonNull ResourceLocation id) {
 		return new BuilderImpl(Objects.requireNonNull(id));
 	}
 
@@ -104,7 +104,7 @@ public final class ActionLayerRegistryImpl implements ActionLayerRegistry {
 			throw new IllegalStateException("Action layers must be registered before evaluating them");
 		}
 		List<ActionLayer> active = new ArrayList<>(this.orderedContexts.size());
-		Map<Identifier, Boolean> evaluated = new HashMap<>();
+		Map<ResourceLocation, Boolean> evaluated = new HashMap<>();
 		for (ActionLayer context : this.orderedContexts) {
 			if (this.isActive(context, minecraft, evaluated)) {
 				active.add(context);
@@ -114,7 +114,7 @@ public final class ActionLayerRegistryImpl implements ActionLayerRegistry {
 	}
 
 	/// A layer is only active while every layer it requires is.
-	private boolean isActive(ActionLayer context, Minecraft minecraft, Map<Identifier, Boolean> evaluated) {
+	private boolean isActive(ActionLayer context, Minecraft minecraft, Map<ResourceLocation, Boolean> evaluated) {
 		Boolean known = evaluated.get(context.id());
 		if (known != null) {
 			return known;
@@ -122,7 +122,7 @@ public final class ActionLayerRegistryImpl implements ActionLayerRegistry {
 		// Layers requiring each other in a cycle are never active.
 		evaluated.put(context.id(), false);
 		boolean active = context.isActive().test(minecraft);
-		for (Identifier requiredId : context.requires()) {
+		for (ResourceLocation requiredId : context.requires()) {
 			if (!active) {
 				break;
 			}
@@ -149,15 +149,15 @@ public final class ActionLayerRegistryImpl implements ActionLayerRegistry {
 	}
 
 	private final class BuilderImpl implements Builder {
-		private final Identifier id;
+		private final ResourceLocation id;
 		private ActionLayerMode mode = ActionLayerMode.OVERLAY;
 		private @Nullable Predicate<Minecraft> isActive;
-		private final Set<Identifier> requires = new LinkedHashSet<>();
-		private final Set<Identifier> above = new LinkedHashSet<>();
-		private final Set<Identifier> below = new LinkedHashSet<>();
+		private final Set<ResourceLocation> requires = new LinkedHashSet<>();
+		private final Set<ResourceLocation> above = new LinkedHashSet<>();
+		private final Set<ResourceLocation> below = new LinkedHashSet<>();
 		private boolean top, bottom;
 
-		private BuilderImpl(Identifier id) {
+		private BuilderImpl(ResourceLocation id) {
 			this.id = id;
 		}
 
@@ -174,19 +174,19 @@ public final class ActionLayerRegistryImpl implements ActionLayerRegistry {
 		}
 
 		@Override
-		public @NonNull Builder requires(@NonNull Identifier other) {
+		public @NonNull Builder requires(@NonNull ResourceLocation other) {
 			this.requires.add(Objects.requireNonNull(other));
 			return this;
 		}
 
 		@Override
-		public @NonNull Builder above(@NonNull Identifier other) {
+		public @NonNull Builder above(@NonNull ResourceLocation other) {
 			this.above.add(Objects.requireNonNull(other));
 			return this;
 		}
 
 		@Override
-		public @NonNull Builder below(@NonNull Identifier other) {
+		public @NonNull Builder below(@NonNull ResourceLocation other) {
 			this.below.add(Objects.requireNonNull(other));
 			return this;
 		}
@@ -204,7 +204,7 @@ public final class ActionLayerRegistryImpl implements ActionLayerRegistry {
 		}
 
 		@Override
-		public @NonNull Identifier register() {
+		public @NonNull ResourceLocation register() {
 			ActionLayerRegistryImpl registry = ActionLayerRegistryImpl.this;
 			if (registry.locked) {
 				throw new IllegalStateException("Action context registration has closed");

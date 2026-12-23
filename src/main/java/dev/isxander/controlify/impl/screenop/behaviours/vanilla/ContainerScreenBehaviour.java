@@ -19,10 +19,10 @@ import dev.isxander.controlify.impl.gui.guide.GuideRenderer;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import dev.isxander.controlify.mixins.feature.guide.screen.AbstractContainerScreenAccessor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.ItemSlotMouseAction;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import org.jetbrains.annotations.Nullable;
 
@@ -63,22 +63,22 @@ public final class ContainerScreenBehaviour implements ScreenBehaviour {
 				return;
 			}
 			if (ControlifyActions.INV_SELECT.on(controller).pulse().consumeAllPulses()) {
-				access.controlify$clickSlot(slot, slot.index, 0, ContainerInput.PICKUP);
+				access.controlify$clickSlot(slot, slot.index, 0, ClickType.PICKUP);
 				context.playNavigationHaptic(controller);
 			}
 			boolean slotHasItem = slot.hasItem();
 			while (MinecraftUtil.getScreen() == screen && ControlifyActions.INV_QUICK_MOVE.on(controller).pulse().consumePulse()) {
-				access.controlify$clickSlot(slot, slot.index, 0, ContainerInput.QUICK_MOVE);
+				access.controlify$clickSlot(slot, slot.index, 0, ClickType.QUICK_MOVE);
 				context.playNavigationHaptic(controller);
 				slotActionTaken |= slotHasItem;
 			}
 			if (ControlifyActions.INV_TAKE_HALF.on(controller).pulse().consumeAllPulses()) {
-				access.controlify$clickSlot(slot, slot.index, 1, ContainerInput.PICKUP);
+				access.controlify$clickSlot(slot, slot.index, 1, ClickType.PICKUP);
 				context.playNavigationHaptic(controller);
 			}
 			if (ControlifyActions.INV_SWAP_OFFHAND.on(controller).pulse().consumeAllPulses()
 					&& screen.getMenu().getCarried().isEmpty()) {
-				access.controlify$clickSlot(slot, slot.index, 40, ContainerInput.SWAP);
+				access.controlify$clickSlot(slot, slot.index, 40, ClickType.SWAP);
 				context.playNavigationHaptic(controller);
 			}
 		} else {
@@ -88,7 +88,7 @@ public final class ContainerScreenBehaviour implements ScreenBehaviour {
 			// Quick move shares a button with drop: a quick move this tick must not also drop the carried stack.
 			boolean drop = ControlifyActions.DROP_INVENTORY.on(controller).pulse().consumeAllPulses();
 			if (drop && !slotActionTaken) {
-				access.controlify$clickSlot(null, -999, 0, ContainerInput.PICKUP);
+				access.controlify$clickSlot(null, -999, 0, ClickType.PICKUP);
 				context.playNavigationHaptic(controller);
 			}
 		}
@@ -96,7 +96,7 @@ public final class ContainerScreenBehaviour implements ScreenBehaviour {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, float tickDelta, Controller controller, Runnable next) {
+	public void render(GuiGraphics graphics, float tickDelta, Controller controller, Runnable next) {
 		next.run();
 		if (MinecraftUtil.getScreen() != screen || !context.inputMode().isController()) {
 			return;
@@ -120,9 +120,9 @@ public final class ContainerScreenBehaviour implements ScreenBehaviour {
 		));
 		guideRenderer.setGuiScale(settings.screenGuiScale);
 		//? if >=26.4 {
-		//guideRenderer.extractRenderState(graphics);
+		//guideRenderer.render(graphics);
 		//?} else {
-		guideRenderer.extractRenderState(graphics, (int) mouse.getCurrentX(tickDelta), (int) mouse.getCurrentY(tickDelta), tickDelta);
+		guideRenderer.render(graphics, (int) mouse.getCurrentX(tickDelta), (int) mouse.getCurrentY(tickDelta), tickDelta);
 		//?}
 	}
 
@@ -142,7 +142,7 @@ public final class ContainerScreenBehaviour implements ScreenBehaviour {
 
 		boolean controlify$hasClickedOutside(double mouseX, double mouseY);
 
-		void controlify$clickSlot(@Nullable Slot slot, int slotId, int button, ContainerInput input);
+		void controlify$clickSlot(@Nullable Slot slot, int slotId, int button, ClickType input);
 
 		boolean controlify$handleItemSlotActions(ControllerImpl controller);
 	}

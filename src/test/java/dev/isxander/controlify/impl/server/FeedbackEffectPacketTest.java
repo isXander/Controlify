@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.server;
 import dev.isxander.controlify.impl.server.packets.FeedbackEffectPacket;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -21,8 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class FeedbackEffectPacketTest {
-	private static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath("controlify_test", path);
+	private static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath("controlify_test", path);
 	}
 
 	private static FeedbackEffectPacket roundTrip(FeedbackEffectPacket packet) {

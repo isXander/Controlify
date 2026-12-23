@@ -13,7 +13,7 @@ import dev.isxander.controlify.impl.feedback.FeedbackTestSupport.TestServices;
 import dev.isxander.controlify.impl.feedback.data.ColorGradient;
 import dev.isxander.controlify.impl.feedback.data.DataFeedbackEffect;
 import dev.isxander.controlify.impl.utils.ColorSpaces;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -115,7 +115,7 @@ class FeedbackLightTest {
 
 	@Test
 	void firedEffectsDrawOverHeldOnes() {
-		Identifier water = id("water"), damage = id("damage");
+		ResourceLocation water = id("water"), damage = id("damage");
 		this.services.effects.put(water, light(0x0000ff));
 		this.services.effects.put(damage, light(0xff0000));
 
@@ -129,7 +129,7 @@ class FeedbackLightTest {
 
 	@Test
 	void aHigherRankDrawsOverAnyTrigger() {
-		Identifier water = id("water"), damage = id("damage");
+		ResourceLocation water = id("water"), damage = id("damage");
 		this.services.effects.put(water, light(0x0000ff));
 		this.services.effects.put(damage, light(0xff0000));
 		this.services.ranks.put(water, 1);

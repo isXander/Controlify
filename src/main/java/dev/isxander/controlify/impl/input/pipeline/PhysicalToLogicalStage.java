@@ -13,7 +13,7 @@ import dev.isxander.controlify.impl.input.signal.PhysicalSensorSignal;
 import dev.isxander.controlify.impl.input.signal.PhysicalSignal;
 import dev.isxander.controlify.api.utils.event.EventSink;
 import dev.isxander.controlify.api.utils.event.EventStage;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
@@ -48,9 +48,9 @@ public class PhysicalToLogicalStage implements EventStage<PhysicalSignal, Logica
 	private GestureTimings timings;
 
 	// Press order lets an older held button become the latest modifier again when a newer one is released.
-	private final LinkedHashSet<Identifier> pressedButtons = new LinkedHashSet<>();
+	private final LinkedHashSet<ResourceLocation> pressedButtons = new LinkedHashSet<>();
 	private final Map<LogicalInput, ButtonState> activeButtons = new LinkedHashMap<>();
-	private final Map<Identifier, Float> axisValues = new HashMap<>();
+	private final Map<ResourceLocation, Float> axisValues = new HashMap<>();
 
 	public PhysicalToLogicalStage(SensorAccumulatorStage sensorAccumulatorStage) {
 		this(sensorAccumulatorStage, GestureTimings.DEFAULT);
@@ -112,16 +112,16 @@ public class PhysicalToLogicalStage implements EventStage<PhysicalSignal, Logica
 				this.sensorAccumulatorStage.onEvent(sensorSignal, downstream);
 				this.motionStage.onEvent(sensorSignal, downstream);
 			}
-			case PhysicalInputSignal.ButtonChanged(long timeNanos, Identifier input, boolean state) ->
+			case PhysicalInputSignal.ButtonChanged(long timeNanos, ResourceLocation input, boolean state) ->
 					this.onButton(timeNanos, input, state, downstream);
-			case PhysicalInputSignal.AxisMoved(long timeNanos, Identifier input, float value) ->
+			case PhysicalInputSignal.AxisMoved(long timeNanos, ResourceLocation input, float value) ->
 					this.onAxis(timeNanos, input, value, downstream);
 			// touch sensors are device state, not bindable inputs
-			case PhysicalInputSignal.CapSenseChanged _ -> {}
+			case PhysicalInputSignal.CapSenseChanged unused -> {}
 		}
 	}
 
-	private void onButton(long time, Identifier input, boolean pressed, EventSink<? super LogicalSignal> downstream) {
+	private void onButton(long time, ResourceLocation input, boolean pressed, EventSink<? super LogicalSignal> downstream) {
 		if (this.pressedButtons.contains(input) == pressed) {
 			// Duplicate edges must not restart gesture timers or change modifier priority.
 			return;
@@ -174,7 +174,7 @@ public class PhysicalToLogicalStage implements EventStage<PhysicalSignal, Logica
 		}
 	}
 
-	private void onAxis(long time, Identifier input, float value, EventSink<? super LogicalSignal> downstream) {
+	private void onAxis(long time, ResourceLocation input, float value, EventSink<? super LogicalSignal> downstream) {
 		// Domain expansion supplies button edges for axis gestures; raw values only need continuous deltas here.
 		float previous = this.axisValues.getOrDefault(input, 0.0f);
 		if (value == previous) {
@@ -189,11 +189,11 @@ public class PhysicalToLogicalStage implements EventStage<PhysicalSignal, Logica
 	}
 
 	/// @return every chord the trigger forms with held buttons, most specific first
-	private List<LogicalInput.ModifiedChord> recogniseChords(Identifier trigger) {
+	private List<LogicalInput.ModifiedChord> recogniseChords(ResourceLocation trigger) {
 		if (this.pressedButtons.isEmpty()) {
 			return List.of();
 		}
-		List<Identifier> heldByRecency = new ArrayList<>(this.pressedButtons).reversed();
+		List<ResourceLocation> heldByRecency = new ArrayList<>(this.pressedButtons).reversed();
 		List<LogicalInput.ModifiedChord> chords = new ArrayList<>();
 		int maxModifiers = Math.min(LogicalInput.ModifiedChord.MAX_MODIFIERS, heldByRecency.size());
 		for (int size = maxModifiers; size >= 1; size--) {
@@ -205,8 +205,8 @@ public class PhysicalToLogicalStage implements EventStage<PhysicalSignal, Logica
 
 	/// Emits combinations in lexicographic order of recency, so more recent modifiers come first.
 	private static void collectCombinations(
-			List<Identifier> items, int size, int from,
-			List<Identifier> current, Consumer<List<Identifier>> output
+			List<ResourceLocation> items, int size, int from,
+			List<ResourceLocation> current, Consumer<List<ResourceLocation>> output
 	) {
 		if (current.size() == size) {
 			output.accept(current);

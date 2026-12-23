@@ -27,7 +27,7 @@ import dev.isxander.controlify.impl.input.mapping.ControllerMapping;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.util.PlaceholderLookupProvider;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DynamicTest;
@@ -60,11 +60,11 @@ class ResourceFormatsTest {
 
 	private static final List<Format> FORMATS = List.of(
 			new Format("activators", "assets/*/controller/activators.json",
-					Codec.unboundedMap(Identifier.CODEC, ActivatorConfig.CODEC)),
+					Codec.unboundedMap(ResourceLocation.CODEC, ActivatorConfig.CODEC)),
 			new Format("default binds", "assets/*/controller/default_bind/**.json",
 					DefaultBindManager.ControllerDefault.CODEC),
 			new Format("radial icons", "assets/*/controller/radial_icons.json",
-					Codec.unboundedMap(Identifier.CODEC, RadialIcon.CODEC)),
+					Codec.unboundedMap(ResourceLocation.CODEC, RadialIcon.CODEC)),
 			new Format("feedback effect", "assets/*/controller/feedback/effect/**.json",
 					DataFeedbackEffect.CODEC),
 			new Format("keyboard layout", "assets/*/controller/keyboard_layout/**.json",

@@ -22,13 +22,13 @@ import dev.isxander.controlify.impl.utils.CUtil;
 import dev.isxander.controlify.impl.utils.ColorUtils;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import dev.isxander.controlify.impl.utils.render.RenderUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import dev.isxander.controlify.impl.utils.render.GuiPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 import java.util.HashSet;
@@ -42,12 +42,12 @@ public class ControllerMappingMakerScreen extends Screen implements DontInterrup
 	private static final float AXIS_RELEASE_THRESHOLD = 0.25f;
 
 	private final ControllerImpl controller;
-	private final Map<Identifier, MappingEntry> capturedMappings = new LinkedHashMap<>();
-	private final Set<Identifier> activeInputs = new HashSet<>();
+	private final Map<ResourceLocation, MappingEntry> capturedMappings = new LinkedHashMap<>();
+	private final Set<ResourceLocation> activeInputs = new HashSet<>();
 	/// Axes whose first reading was already past the press threshold (e.g. triggers resting at -1),
 	/// so they are at rest rather than pressed until they have moved back below the release threshold.
-	private final Set<Identifier> seenAxes = new HashSet<>();
-	private final Set<Identifier> restingAxes = new HashSet<>();
+	private final Set<ResourceLocation> seenAxes = new HashSet<>();
+	private final Set<ResourceLocation> restingAxes = new HashSet<>();
 	private EventSource.Subscription inputSubscription;
 	private final ControllerMapping.Builder mappingBuilder = new ControllerMapping.Builder();
 
@@ -158,7 +158,7 @@ public class ControllerMappingMakerScreen extends Screen implements DontInterrup
 	}
 
 	private void onPhysicalSignal(PhysicalSignal signal) {
-		Identifier input;
+		ResourceLocation input;
 		MapType inputType;
 		boolean pressed;
 		switch (signal) {
@@ -203,7 +203,7 @@ public class ControllerMappingMakerScreen extends Screen implements DontInterrup
 			return;
 		}
 
-		Identifier output = this.currentStage.originInput();
+		ResourceLocation output = this.currentStage.originInput();
 		MappingEntry mapping = switch (inputType) {
 			case BUTTON -> switch (this.currentStage.outputType()) {
 				case BUTTON -> new MappingEntry.FromButton.ToButton(input, output, false);
@@ -265,12 +265,12 @@ public class ControllerMappingMakerScreen extends Screen implements DontInterrup
 	}
 
 	@Override
-	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
-		super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+	public void render(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+		super.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 
-		graphics.centeredText(font, Component.translatable("controlify.gui.mapping_maker.title"), width / 2, 15, 0xFFFFFFFF);
+		graphics.drawCenteredString(font, Component.translatable("controlify.gui.mapping_maker.title"), width / 2, 15, 0xFFFFFFFF);
 
-		graphics.centeredText(
+		graphics.drawCenteredString(
 				font,
 				currentStage == null ? Component.translatable("controlify.gui.mapping_maker.please_wait") : currentStage.name(),
 				width / 2, height - 20,
@@ -289,7 +289,7 @@ public class ControllerMappingMakerScreen extends Screen implements DontInterrup
 		float colour = currentStage != null && currentStage.isSatisfied() ? 0.46f : 1f;
 
 		if (currentStage != null && currentStage.background() != null) {
-			Identifier texture = currentStage.background();
+			ResourceLocation texture = currentStage.background();
 			int color = ColorUtils.grey(colour, 1f);
 			graphics.blit(
 					GuiPipelines.GUI_TEXTURED,
@@ -303,7 +303,7 @@ public class ControllerMappingMakerScreen extends Screen implements DontInterrup
 		}
 
 		if (currentStage == null || !currentStage.isSatisfied()) {
-			Identifier texture = currentStage != null ? currentStage.foreground() : CUtil.rl("textures/gui/controllerdiagram/faceview.png");
+			ResourceLocation texture = currentStage != null ? currentStage.foreground() : CUtil.rl("textures/gui/controllerdiagram/faceview.png");
 			int color = ColorUtils.grey(colour, 1f);
 			graphics.blit(
 					GuiPipelines.GUI_TEXTURED,
@@ -333,14 +333,14 @@ public class ControllerMappingMakerScreen extends Screen implements DontInterrup
 	}
 
 	public static class MappingStage {
-		private final Identifier originInput;
+		private final ResourceLocation originInput;
 		private final MapType outputType;
 		private final Component name;
-		private final Identifier foreground;
-		private final Identifier background;
+		private final ResourceLocation foreground;
+		private final ResourceLocation background;
 		private boolean satisfied;
 
-		public MappingStage(Identifier originInput, MapType outputType, Component name, String foreground, String background) {
+		public MappingStage(ResourceLocation originInput, MapType outputType, Component name, String foreground, String background) {
 			this.originInput = originInput;
 			this.outputType = outputType;
 			this.name = name;
@@ -357,7 +357,7 @@ public class ControllerMappingMakerScreen extends Screen implements DontInterrup
 			this.satisfied = false;
 		}
 
-		public Identifier originInput() {
+		public ResourceLocation originInput() {
 			return originInput;
 		}
 
@@ -369,11 +369,11 @@ public class ControllerMappingMakerScreen extends Screen implements DontInterrup
 			return name;
 		}
 
-		public Identifier foreground() {
+		public ResourceLocation foreground() {
 			return foreground;
 		}
 
-		public Identifier background() {
+		public ResourceLocation background() {
 			return background;
 		}
 

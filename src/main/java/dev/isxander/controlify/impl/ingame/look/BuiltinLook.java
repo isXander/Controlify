@@ -9,13 +9,13 @@ package dev.isxander.controlify.impl.ingame.look;
 import dev.isxander.controlify.api.controller.Controller;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /// Controlify's own look sources.
 public final class BuiltinLook {
-	public static final Identifier STICK = CUtil.rl("stick");
-	public static final Identifier FLICK_STICK = CUtil.rl("flick_stick");
-	public static final Identifier GYRO = CUtil.rl("gyro");
+	public static final ResourceLocation STICK = CUtil.rl("stick");
+	public static final ResourceLocation FLICK_STICK = CUtil.rl("flick_stick");
+	public static final ResourceLocation GYRO = CUtil.rl("gyro");
 
 	static void register(LookRegistryImpl registry) {
 		registry.registerSource(STICK, controller -> new StickLook(impl(controller)));

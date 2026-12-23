@@ -7,7 +7,7 @@
 package dev.isxander.controlify.impl.contextual;
 
 import dev.isxander.controlify.api.contextual.ContextualStateSink;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
@@ -20,10 +20,10 @@ import java.util.Map;
 import java.util.Objects;
 
 public final class ContextualStateAccumulator implements ContextualStateSink {
-	private final Map<Identifier, Boolean> facts = new LinkedHashMap<>();
-	private final Map<Identifier, ItemInstance> items = new LinkedHashMap<>();
-	private final Map<Identifier, BlockInWorld> blocks = new LinkedHashMap<>();
-	private final Map<Identifier, Entity> entities = new LinkedHashMap<>();
+	private final Map<ResourceLocation, Boolean> facts = new LinkedHashMap<>();
+	private final Map<ResourceLocation, ItemInstance> items = new LinkedHashMap<>();
+	private final Map<ResourceLocation, BlockInWorld> blocks = new LinkedHashMap<>();
+	private final Map<ResourceLocation, Entity> entities = new LinkedHashMap<>();
 
 	public ContextualStateAccumulator() {
 	}
@@ -36,12 +36,12 @@ public final class ContextualStateAccumulator implements ContextualStateSink {
 	}
 
 	@Override
-	public void contributeFact(@NonNull Identifier id, boolean value) {
+	public void contributeFact(@NonNull ResourceLocation id, boolean value) {
 		this.facts.put(Objects.requireNonNull(id, "id"), value);
 	}
 
 	@Override
-	public void contributeItem(@NonNull Identifier slot, @Nullable ItemInstance item) {
+	public void contributeItem(@NonNull ResourceLocation slot, @Nullable ItemInstance item) {
 		if (item == null) {
 			return;
 		}
@@ -49,7 +49,7 @@ public final class ContextualStateAccumulator implements ContextualStateSink {
 	}
 
 	@Override
-	public void contributeBlock(@NonNull Identifier slot, @Nullable BlockInWorld block) {
+	public void contributeBlock(@NonNull ResourceLocation slot, @Nullable BlockInWorld block) {
 		if (block == null) {
 			return;
 		}
@@ -57,7 +57,7 @@ public final class ContextualStateAccumulator implements ContextualStateSink {
 	}
 
 	@Override
-	public void contributeEntity(@NonNull Identifier slot, @Nullable Entity entity) {
+	public void contributeEntity(@NonNull ResourceLocation slot, @Nullable Entity entity) {
 		if (entity == null) {
 			return;
 		}

@@ -10,7 +10,7 @@ import dev.isxander.controlify.api.feedback.Band;
 import dev.isxander.controlify.api.feedback.FeedbackEffect;
 import dev.isxander.controlify.api.feedback.FeedbackEvent;
 import dev.isxander.controlify.api.feedback.Site;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -27,8 +27,8 @@ final class FeedbackTestSupport {
 	private FeedbackTestSupport() {
 	}
 
-	static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath("controlify_test", path);
+	static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath("controlify_test", path);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -62,16 +62,16 @@ final class FeedbackTestSupport {
 	/// Services with every input controllable by the test.
 	static final class TestServices implements FeedbackServices {
 		/// Effects by id, playable for any event.
-		final Map<Identifier, FeedbackEffect<Object>> effects = new HashMap<>();
+		final Map<ResourceLocation, FeedbackEffect<Object>> effects = new HashMap<>();
 		/// Gain by effect id.
-		final Map<Identifier, Float> gains = new HashMap<>();
+		final Map<ResourceLocation, Float> gains = new HashMap<>();
 		/// Group rank by effect id.
-		final Map<Identifier, Integer> ranks = new HashMap<>();
+		final Map<ResourceLocation, Integer> ranks = new HashMap<>();
 		/// Maps an event id to the effect ids its rules select; absent means it plays its own id.
-		final Map<Identifier, List<Identifier>> selections = new HashMap<>();
+		final Map<ResourceLocation, List<ResourceLocation>> selections = new HashMap<>();
 
 		@Override
-		public Mixing mixing(Identifier effectId, FeedbackGroup fallback) {
+		public Mixing mixing(ResourceLocation effectId, FeedbackGroup fallback) {
 			return new Mixing(this.gains.getOrDefault(effectId, 1f), this.ranks.getOrDefault(effectId, 0));
 		}
 
@@ -91,12 +91,12 @@ final class FeedbackTestSupport {
 		}
 
 		@Override
-		public List<Identifier> select(FeedbackEventImpl<?> event) {
+		public List<ResourceLocation> select(FeedbackEventImpl<?> event) {
 			return this.selections.getOrDefault(event.id(), List.of(event.id()));
 		}
 
 		@Override
-		public @Nullable FeedbackEffect<Object> findEffect(Identifier effectId, Identifier eventId) {
+		public @Nullable FeedbackEffect<Object> findEffect(ResourceLocation effectId, ResourceLocation eventId) {
 			return this.effects.get(effectId);
 		}
 	}

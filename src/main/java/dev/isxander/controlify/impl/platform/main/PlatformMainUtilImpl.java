@@ -16,7 +16,7 @@ import dev.isxander.controlify.impl.platform.network.S2CNetworkApi;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.io.function.IOSupplier;
 
 import java.io.InputStream;
@@ -47,14 +47,14 @@ public interface PlatformMainUtilImpl {
 	void applyToControlifyEntrypoint(Consumer<ControlifyEntrypoint> entrypointConsumer);
 
 	<I, O> void setupServersideHandshake(
-			Identifier handshakeId,
+			ResourceLocation handshakeId,
 			StreamCodec<FriendlyByteBuf, I> serverBoundCodec,
 			StreamCodec<FriendlyByteBuf, O> clientBoundCodec,
 			Supplier<O> packetCreator,
 			HandshakeCompletionEvent<I> completionEvent
 	);
 
-	<T> Supplier<T> deferredRegister(Registry<T> registry, Identifier id, Supplier<? extends T> registrant);
+	<T> Supplier<T> deferredRegister(Registry<T> registry, ResourceLocation id, Supplier<? extends T> registrant);
 
 	C2SNetworkApi c2sNetworkApi();
 

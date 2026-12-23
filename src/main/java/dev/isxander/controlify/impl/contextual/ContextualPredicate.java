@@ -18,7 +18,7 @@ import dev.isxander.controlify.impl.utils.predicates.ClientPredicateUtils;
 import net.minecraft.advancements.criterion.*;
 //?}
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Collection;
 import java.util.List;
@@ -34,22 +34,22 @@ public sealed interface ContextualPredicate {
 		return CExtraCodecs.fuzzy(
 				List.of(Fact.CODEC, Item.CODEC, Block.CODEC, Entity.CODEC, compoundCodec, Static.CODEC),
 				predicate -> switch (predicate) {
-					case Fact _ -> Fact.CODEC;
-					case Item _ -> Item.CODEC;
-					case Block _ -> Block.CODEC;
-					case Entity _ -> Entity.CODEC;
-					case Compound _ -> compoundCodec;
-					case Static _ -> Static.CODEC;
+					case Fact unused -> Fact.CODEC;
+					case Item unused2 -> Item.CODEC;
+					case Block unused3 -> Block.CODEC;
+					case Entity unused4 -> Entity.CODEC;
+					case Compound unused5 -> compoundCodec;
+					case Static unused6 -> Static.CODEC;
 				}
 		);
 	});
 
-	Set<Identifier> factDependencies();
+	Set<ResourceLocation> factDependencies();
 
 	boolean matches(ContextualState state);
 
 	/// Returns this predicate with every reference to `fact` swapped for `replacement`.
-	default ContextualPredicate replaceFact(Identifier fact, ContextualPredicate replacement) {
+	default ContextualPredicate replaceFact(ResourceLocation fact, ContextualPredicate replacement) {
 		return this;
 	}
 
@@ -92,7 +92,7 @@ public sealed interface ContextualPredicate {
 		}
 
 		@Override
-		public ContextualPredicate replaceFact(Identifier fact, ContextualPredicate replacement) {
+		public ContextualPredicate replaceFact(ResourceLocation fact, ContextualPredicate replacement) {
 			return new Compound(
 					replaceFact(this.allOf, fact, replacement),
 					replaceFact(this.noneOf, fact, replacement),
@@ -102,7 +102,7 @@ public sealed interface ContextualPredicate {
 
 		private static Optional<Set<ContextualPredicate>> replaceFact(
 				Optional<Set<ContextualPredicate>> predicates,
-				Identifier fact,
+				ResourceLocation fact,
 				ContextualPredicate replacement
 		) {
 			return predicates.map(set -> set.stream()
@@ -111,7 +111,7 @@ public sealed interface ContextualPredicate {
 		}
 
 		@Override
-		public Set<Identifier> factDependencies() {
+		public Set<ResourceLocation> factDependencies() {
 			return Stream.concat(Stream.concat(this.allOf.stream(), this.noneOf.stream()), this.anyOf.stream())
 					.flatMap(Collection::stream)
 					.flatMap(predicate -> predicate.factDependencies().stream())
@@ -119,12 +119,12 @@ public sealed interface ContextualPredicate {
 		}
 	}
 
-	record Fact(Identifier fact) implements ContextualPredicate {
+	record Fact(ResourceLocation fact) implements ContextualPredicate {
 		private static final Codec<Fact> FULL_CODEC = RecordCodecBuilder.create(instance -> instance.group(
-				Identifier.CODEC.fieldOf("fact").forGetter(Fact::fact)
+				ResourceLocation.CODEC.fieldOf("fact").forGetter(Fact::fact)
 		).apply(instance, Fact::new));
 
-		private static final Codec<Fact> COMPACT_CODEC = Identifier.CODEC.xmap(Fact::new, Fact::fact);
+		private static final Codec<Fact> COMPACT_CODEC = ResourceLocation.CODEC.xmap(Fact::new, Fact::fact);
 
 		private static final Codec<Fact> CODEC = FULL_CODEC.withAlternative(COMPACT_CODEC);
 
@@ -134,19 +134,19 @@ public sealed interface ContextualPredicate {
 		}
 
 		@Override
-		public ContextualPredicate replaceFact(Identifier fact, ContextualPredicate replacement) {
+		public ContextualPredicate replaceFact(ResourceLocation fact, ContextualPredicate replacement) {
 			return fact().equals(fact) ? replacement : this;
 		}
 
 		@Override
-		public Set<Identifier> factDependencies() {
+		public Set<ResourceLocation> factDependencies() {
 			return Set.of(fact());
 		}
 	}
 
-	record Item(Identifier slot, ItemPredicate item) implements ContextualPredicate {
+	record Item(ResourceLocation slot, ItemPredicate item) implements ContextualPredicate {
 		private static final Codec<Item> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-				Identifier.CODEC.fieldOf("slot").forGetter(Item::slot),
+				ResourceLocation.CODEC.fieldOf("slot").forGetter(Item::slot),
 				ItemPredicate.CODEC.fieldOf("item").forGetter(Item::item)
 		).apply(instance, Item::new));
 
@@ -160,14 +160,14 @@ public sealed interface ContextualPredicate {
 		}
 
 		@Override
-		public Set<Identifier> factDependencies() {
+		public Set<ResourceLocation> factDependencies() {
 			return Set.of();
 		}
 	}
 
-	record Block(Identifier slot, BlockPredicate block) implements ContextualPredicate {
+	record Block(ResourceLocation slot, BlockPredicate block) implements ContextualPredicate {
 		private static final Codec<Block> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-				Identifier.CODEC.fieldOf("slot").forGetter(Block::slot),
+				ResourceLocation.CODEC.fieldOf("slot").forGetter(Block::slot),
 				BlockPredicate.CODEC.fieldOf("block").forGetter(Block::block)
 		).apply(instance, Block::new));
 
@@ -181,14 +181,14 @@ public sealed interface ContextualPredicate {
 		}
 
 		@Override
-		public Set<Identifier> factDependencies() {
+		public Set<ResourceLocation> factDependencies() {
 			return Set.of();
 		}
 	}
 
-	record Entity(Identifier slot, ClientEntityPredicate entity) implements ContextualPredicate {
+	record Entity(ResourceLocation slot, ClientEntityPredicate entity) implements ContextualPredicate {
 		private static final Codec<Entity> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-				Identifier.CODEC.fieldOf("slot").forGetter(Entity::slot),
+				ResourceLocation.CODEC.fieldOf("slot").forGetter(Entity::slot),
 				ClientEntityPredicate.CODEC.fieldOf("entity").forGetter(Entity::entity)
 		).apply(instance, Entity::new));
 
@@ -202,7 +202,7 @@ public sealed interface ContextualPredicate {
 		}
 
 		@Override
-		public Set<Identifier> factDependencies() {
+		public Set<ResourceLocation> factDependencies() {
 			return Set.of();
 		}
 	}
@@ -216,7 +216,7 @@ public sealed interface ContextualPredicate {
 		}
 
 		@Override
-		public Set<Identifier> factDependencies() {
+		public Set<ResourceLocation> factDependencies() {
 			return Set.of();
 		}
 	}

@@ -11,7 +11,7 @@ import dev.isxander.controlify.impl.utils.CUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -30,12 +30,12 @@ import java.util.function.Supplier;
 /// @param groups the groups the effect is mixed as, or empty to use the ones resource packs give it
 /// @param params named values the effect can read with `scale`
 public record FeedbackEffectPacket(
-		Identifier effect,
+		ResourceLocation effect,
 		@Nullable Origin origin,
-		List<Identifier> groups,
+		List<ResourceLocation> groups,
 		Map<String, Float> params
 ) {
-	public static final Identifier CHANNEL = CUtil.rl("play_feedback");
+	public static final ResourceLocation CHANNEL = CUtil.rl("play_feedback");
 
 	/// Bounds on what a packet can ask the client to allocate.
 	public static final int MAX_GROUPS = 16;
@@ -85,7 +85,7 @@ public record FeedbackEffectPacket(
 				});
 			},
 			buf -> {
-				Identifier effect = buf.readIdentifier();
+				ResourceLocation effect = buf.readIdentifier();
 
 				Origin origin = switch (buf.readByte()) {
 					case 0 -> null;
@@ -98,7 +98,7 @@ public record FeedbackEffectPacket(
 				if (groupCount < 0 || groupCount > MAX_GROUPS) {
 					throw new IllegalArgumentException("Too many feedback groups: " + groupCount);
 				}
-				List<Identifier> groups = new ArrayList<>(groupCount);
+				List<ResourceLocation> groups = new ArrayList<>(groupCount);
 				for (int i = 0; i < groupCount; i++) {
 					groups.add(buf.readIdentifier());
 				}

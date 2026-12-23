@@ -14,7 +14,7 @@ import dev.isxander.controlify.api.action.ActionAccessor;
 import dev.isxander.controlify.impl.action.ActionCodecs;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 
@@ -60,7 +60,7 @@ public record GuideRule(
 	}
 
 	public record Key(
-			Identifier action,
+			ResourceLocation action,
 			GuideLocation location
 	) {}
 }

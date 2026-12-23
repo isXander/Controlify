@@ -23,7 +23,7 @@ import dev.isxander.controlify.impl.screenop.ScreenContextImpl;
 import dev.isxander.controlify.impl.utils.CUtil;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -39,7 +39,7 @@ import net.minecraft.client.gui.screens.Screen;
 import dev.isxander.controlify.impl.utils.render.GuiPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -140,10 +140,10 @@ public class ControlifySettingsScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
-		super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+	public void render(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+		super.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 
-		Identifier texture = minecraft.level == null ? Screen.FOOTER_SEPARATOR : MenuTextures.INWORLD_FOOTER_SEPARATOR;
+		ResourceLocation texture = minecraft.level == null ? Screen.FOOTER_SEPARATOR : MenuTextures.INWORLD_FOOTER_SEPARATOR;
 		graphics.blit(
 				GuiPipelines.GUI_TEXTURED,
 				texture,
@@ -155,10 +155,10 @@ public class ControlifySettingsScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
-		super.extractBackground(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+	public void renderBackground(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+		super.renderBackground(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 
-		Identifier texture = minecraft.level == null
+		ResourceLocation texture = minecraft.level == null
 				? MenuTextures.MENU_LIST_BACKGROUND
 				: MenuTextures.INWORLD_MENU_LIST_BACKGROUND;
 
@@ -196,13 +196,13 @@ public class ControlifySettingsScreen extends Screen {
 		}
 
 		@Override
-		public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+		public void render(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
 			graphics.fill(
 					this.x, this.y,
 					this.x + this.width, this.y + this.height,
 					0x55000000
 			);
-			graphics.outline(x, y, width, height, 0x5AFFFFFF);
+			graphics.renderOutline(x, y, width, height, 0x5AFFFFFF);
 		}
 
 		@Override
@@ -217,7 +217,7 @@ public class ControlifySettingsScreen extends Screen {
 	}
 
 	private class ProfileSlotEntry extends SlotEntry {
-		private static final Identifier KEYBOARD_MOUSE_SPRITE = CUtil.rl("keyboard_mouse");
+		private static final ResourceLocation KEYBOARD_MOUSE_SPRITE = CUtil.rl("keyboard_mouse");
 
 		private final int profileIndex;
 
@@ -230,7 +230,7 @@ public class ControlifySettingsScreen extends Screen {
 		private final ImmutableList<? extends GuiEventListener> children;
 		private Component displayedProfileName = Component.empty();
 		private Component displayedControllerName = Component.empty();
-		private Identifier displayedControllerIcon = KEYBOARD_MOUSE_SPRITE;
+		private ResourceLocation displayedControllerIcon = KEYBOARD_MOUSE_SPRITE;
 		private boolean displayedControllerConnected = true;
 
 		public ProfileSlotEntry(
@@ -273,16 +273,16 @@ public class ControlifySettingsScreen extends Screen {
 		}
 
 		@Override
-		public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
-			super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+		public void render(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+			super.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 
 			updateProfileInfo(false);
 
-			this.settingsButton.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
-			this.swapProfileButton.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
-			this.profileNameText.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
-			this.controllerNameText.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
-			this.controllerIcon.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+			this.settingsButton.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+			this.swapProfileButton.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+			this.profileNameText.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+			this.controllerNameText.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+			this.controllerIcon.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 		}
 
 		private void onSettingsButtonPressed() {
@@ -307,7 +307,7 @@ public class ControlifySettingsScreen extends Screen {
 
 			Optional<ControllerImpl> controller = this.getController(profileSettings);
 			Component controllerName;
-			Identifier controllerIcon;
+			ResourceLocation controllerIcon;
 			boolean controllerConnected;
 			if (controller.isPresent()) {
 				ControllerImpl entity = controller.get();
@@ -350,7 +350,7 @@ public class ControlifySettingsScreen extends Screen {
 			FrameLayout.centerInRectangle(this.gridLayout, x, y, width, height);
 		}
 
-		private void updateIcon(Identifier iconSprite) {
+		private void updateIcon(ResourceLocation iconSprite) {
 			this.controllerIcon.updateResource(iconSprite);
 		}
 
@@ -433,12 +433,12 @@ public class ControlifySettingsScreen extends Screen {
 		}
 
 		@Override
-		public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
-			super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+		public void render(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+			super.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 
-			this.adText.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
-			this.adButton.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
-			this.disableAdButton.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+			this.adText.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+			this.adButton.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+			this.disableAdButton.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 		}
 
 		@Override

@@ -6,7 +6,7 @@
  */
 package dev.isxander.controlify.api.ingame.look;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.ApiStatus;
 
 /// Where addons register look sources and scalers. See [LookEvents#REGISTER].
@@ -14,8 +14,8 @@ import org.jetbrains.annotations.ApiStatus;
 @ApiStatus.NonExtendable
 public interface LookRegistry {
 	/// @throws IllegalStateException if registration has closed or the id is already a source
-	void registerSource(Identifier id, LookSourceFactory factory);
+	void registerSource(ResourceLocation id, LookSourceFactory factory);
 
 	/// @throws IllegalStateException if registration has closed or the id is already a scaler
-	void registerScaler(Identifier id, LookScalerFactory factory);
+	void registerScaler(ResourceLocation id, LookScalerFactory factory);
 }

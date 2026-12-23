@@ -6,7 +6,7 @@
  */
 package dev.isxander.controlify.impl.action;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.util.LinkedHashMap;
@@ -17,14 +17,14 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class LayerOrderingTest {
-	private static final Identifier A = id("a");
-	private static final Identifier B = id("b");
-	private static final Identifier C = id("c");
-	private static final Identifier D = id("d");
+	private static final ResourceLocation A = id("a");
+	private static final ResourceLocation B = id("b");
+	private static final ResourceLocation C = id("c");
+	private static final ResourceLocation D = id("d");
 
 	@Test
 	void relativePlacementsMayReferenceLaterRegistrations() {
-		Map<Identifier, LayerOrdering.Placement> placements = new LinkedHashMap<>();
+		Map<ResourceLocation, LayerOrdering.Placement> placements = new LinkedHashMap<>();
 		placements.put(A, below(C));
 		placements.put(B, above(A));
 		placements.put(C, top());
@@ -34,7 +34,7 @@ class LayerOrderingTest {
 
 	@Test
 	void topAndBottomBracketEverythingElse() {
-		Map<Identifier, LayerOrdering.Placement> placements = new LinkedHashMap<>();
+		Map<ResourceLocation, LayerOrdering.Placement> placements = new LinkedHashMap<>();
 		placements.put(A, bottom());
 		placements.put(B, top());
 		placements.put(C, above(D));
@@ -45,7 +45,7 @@ class LayerOrderingTest {
 
 	@Test
 	void unrelatedContextsAreOrderedById() {
-		Map<Identifier, LayerOrdering.Placement> placements = new LinkedHashMap<>();
+		Map<ResourceLocation, LayerOrdering.Placement> placements = new LinkedHashMap<>();
 		placements.put(D, top());
 		placements.put(C, top());
 		placements.put(B, top());
@@ -54,17 +54,17 @@ class LayerOrderingTest {
 	}
 
 
-	private static List<Identifier> sort(Map<Identifier, LayerOrdering.Placement> placements) {
+	private static List<ResourceLocation> sort(Map<ResourceLocation, LayerOrdering.Placement> placements) {
 		return LayerOrdering.sort(placements, warning -> {
 			throw new AssertionError(warning);
 		});
 	}
 
-	private static LayerOrdering.Placement above(Identifier other) {
+	private static LayerOrdering.Placement above(ResourceLocation other) {
 		return new LayerOrdering.Placement(Set.of(other), Set.of(), false, false);
 	}
 
-	private static LayerOrdering.Placement below(Identifier other) {
+	private static LayerOrdering.Placement below(ResourceLocation other) {
 		return new LayerOrdering.Placement(Set.of(), Set.of(other), false, false);
 	}
 
@@ -76,7 +76,7 @@ class LayerOrderingTest {
 		return new LayerOrdering.Placement(Set.of(), Set.of(), false, true);
 	}
 
-	private static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath("test", path);
+	private static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath("test", path);
 	}
 }

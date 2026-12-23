@@ -12,7 +12,7 @@ import dev.isxander.controlify.impl.input.signal.PhysicalInputSignal;
 import dev.isxander.controlify.impl.input.signal.PhysicalSignal;
 import dev.isxander.controlify.api.utils.event.EventSink;
 import dev.isxander.controlify.api.utils.event.UnaryEventStage;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Map;
@@ -20,7 +20,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class MappingStage implements UnaryEventStage<PhysicalSignal> {
-	private Map<Identifier, MappingEntry> mappingByInput;
+	private Map<ResourceLocation, MappingEntry> mappingByInput;
 
 	public MappingStage(ControllerMapping mapping) {
 		this.setControllerMapping(mapping);

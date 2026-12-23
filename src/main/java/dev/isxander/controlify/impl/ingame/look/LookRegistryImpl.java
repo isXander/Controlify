@@ -13,7 +13,7 @@ import dev.isxander.controlify.api.ingame.look.LookScalerFactory;
 import dev.isxander.controlify.api.ingame.look.LookSource;
 import dev.isxander.controlify.api.ingame.look.LookSourceFactory;
 import dev.isxander.controlify.impl.utils.event.EventBus;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
@@ -35,8 +35,8 @@ public final class LookRegistryImpl implements LookRegistry {
 
 	public static final LookRegistryImpl INSTANCE = new LookRegistryImpl();
 
-	private final Map<Identifier, LookSourceFactory> sources = new LinkedHashMap<>();
-	private final Map<Identifier, LookScalerFactory> scalers = new LinkedHashMap<>();
+	private final Map<ResourceLocation, LookSourceFactory> sources = new LinkedHashMap<>();
+	private final Map<ResourceLocation, LookScalerFactory> scalers = new LinkedHashMap<>();
 	private boolean locked;
 
 	public LookRegistryImpl() {
@@ -54,7 +54,7 @@ public final class LookRegistryImpl implements LookRegistry {
 	}
 
 	@Override
-	public synchronized void registerSource(@NonNull Identifier id, @NonNull LookSourceFactory factory) {
+	public synchronized void registerSource(@NonNull ResourceLocation id, @NonNull LookSourceFactory factory) {
 		this.requireUnlocked();
 		Objects.requireNonNull(id, "id");
 		Objects.requireNonNull(factory, "factory");
@@ -64,7 +64,7 @@ public final class LookRegistryImpl implements LookRegistry {
 	}
 
 	@Override
-	public synchronized void registerScaler(@NonNull Identifier id, @NonNull LookScalerFactory factory) {
+	public synchronized void registerScaler(@NonNull ResourceLocation id, @NonNull LookScalerFactory factory) {
 		this.requireUnlocked();
 		Objects.requireNonNull(id, "id");
 		Objects.requireNonNull(factory, "factory");

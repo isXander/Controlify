@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.gui.controllers;
 import dev.isxander.yacl3.gui.image.ImageRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -26,7 +26,7 @@ public class BindingInfoImageRenderer implements ImageRenderer {
 	}
 
 	@Override
-	public int render(GuiGraphicsExtractor graphics, int x, int y, int renderWidth, float tickDelta) {
+	public int render(GuiGraphics graphics, int x, int y, int renderWidth, float tickDelta) {
 		Font font = Minecraft.getInstance().font;
 		int height = 0;
 
@@ -39,7 +39,7 @@ public class BindingInfoImageRenderer implements ImageRenderer {
 			Component line = lines.get(i);
 
 			for (FormattedCharSequence wrapped : font.split(line, renderWidth)) {
-				graphics.text(font, wrapped, x, y + height, -1, true);
+				graphics.drawString(font, wrapped, x, y + height, -1, true);
 				height += font.lineHeight + 2;
 			}
 		}

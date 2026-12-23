@@ -13,7 +13,7 @@ import dev.isxander.controlify.impl.action.ControlifyActions;
 import dev.isxander.controlify.impl.config.settings.profile.InputSettings;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.utils.ControllerUtils;
-import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.UseAnim;
 import org.joml.Vector2d;
 import org.jspecify.annotations.NonNull;
 
@@ -64,12 +64,12 @@ public final class StickLook implements LookSource {
 		}
 
 		if (settings.sensitivity.reduceAimingSensitivity) {
-			ItemUseAnimation animation = ctx.player().getUseItem().getUseAnimation();
+			UseAnim animation = ctx.player().getUseItem().getUseAnimation();
 			float aimMultiplier = !AimingItems.isAiming(animation)
 					? 1f
 					: settings.sensitivity.isLCE
 							? 0.15f
-							: animation == ItemUseAnimation.SPYGLASS ? 0.2f : 0.6f;
+							: animation == UseAnim.SPYGLASS ? 0.2f : 0.6f;
 			impulse.mul(aimMultiplier);
 		}
 

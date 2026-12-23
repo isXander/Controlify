@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.feedback;
 import dev.isxander.controlify.api.feedback.FeedbackEffect;
 import dev.isxander.controlify.impl.feedback.data.DataFeedbackEffect;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,7 +29,7 @@ import java.util.function.Supplier;
 /// layer or drop outputs (light, limited voices) favour the higher-priority ones.
 public final class FeedbackEngine {
 	/// The event that ambient effects play for. Its playbacks draw below other held ones.
-	static final Identifier AMBIENT_EVENT = Identifier.fromNamespaceAndPath("controlify", "ambient");
+	static final ResourceLocation AMBIENT_EVENT = ResourceLocation.fromNamespaceAndPath("controlify", "ambient");
 
 	/// Lowest priority first: by the rank of the playback's groups, then fired over held over
 	/// ambient, then newer over older.
@@ -55,7 +55,7 @@ public final class FeedbackEngine {
 	private final List<PlaybackImpl> playbacks = new ArrayList<>();
 	/// The held playbacks of each event, by effect id. An event can hold several effects at
 	/// once, one for each rule that matches.
-	private final Map<Identifier, Map<Identifier, PlaybackImpl>> holds = new HashMap<>();
+	private final Map<ResourceLocation, Map<ResourceLocation, PlaybackImpl>> holds = new HashMap<>();
 
 	private final MixedFrame scratch = new MixedFrame();
 	private final MixedFrame mixed = new MixedFrame();
@@ -78,7 +78,7 @@ public final class FeedbackEngine {
 	/// @param pos    if not null, the playback is attenuated by distance from the camera to it
 	/// @param range  the falloff range in blocks, ignored without `pos`
 	public PlaybackImpl play(
-			Identifier id,
+			ResourceLocation id,
 			FeedbackGroup group,
 			FeedbackEffect<Object> effect,
 			@Nullable Supplier<Vec3> pos,
@@ -97,7 +97,7 @@ public final class FeedbackEngine {
 	/// @param pos    if not null, attenuates by distance to it; a supplier that returns null ends the playback
 	/// @return the playback, or null if there is no such effect
 	public @Nullable PlaybackImpl playEffect(
-			Identifier effectId,
+			ResourceLocation effectId,
 			List<FeedbackGroup> groups,
 			Map<String, Float> params,
 			@Nullable Supplier<Vec3> pos,
@@ -130,7 +130,7 @@ public final class FeedbackEngine {
 			return;
 		}
 
-		for (Identifier effectId : this.services.select(event)) {
+		for (ResourceLocation effectId : this.services.select(event)) {
 			FeedbackEffect<Object> effect = this.services.findEffect(effectId, event.id());
 			if (effect == null) {
 				continue;
@@ -152,8 +152,8 @@ public final class FeedbackEngine {
 	/// Holds every effect the event selects. An effect that stops being selected is released
 	/// while the others carry on, and one that becomes selected starts from its beginning.
 	public <P> void hold(FeedbackEventImpl<P> event, @Nullable P params, @Nullable Vec3 pos) {
-		List<Identifier> selected = this.services.select(event);
-		Map<Identifier, PlaybackImpl> held = this.holds.computeIfAbsent(event.id(), _ -> new HashMap<>());
+		List<ResourceLocation> selected = this.services.select(event);
+		Map<ResourceLocation, PlaybackImpl> held = this.holds.computeIfAbsent(event.id(), unused -> new HashMap<>());
 
 		held.entrySet().removeIf(entry -> {
 			if (selected.contains(entry.getKey())) {
@@ -163,7 +163,7 @@ public final class FeedbackEngine {
 			return true;
 		});
 
-		for (Identifier effectId : selected) {
+		for (ResourceLocation effectId : selected) {
 			PlaybackImpl playback = held.get(effectId);
 			if (playback == null) {
 				FeedbackEffect<Object> effect = this.services.findEffect(effectId, event.id());
@@ -180,7 +180,7 @@ public final class FeedbackEngine {
 
 	/// Ends a hold immediately instead of waiting for it to time out.
 	public void release(FeedbackEventImpl<?> event) {
-		Map<Identifier, PlaybackImpl> held = this.holds.remove(event.id());
+		Map<ResourceLocation, PlaybackImpl> held = this.holds.remove(event.id());
 		if (held != null) {
 			held.values().forEach(PlaybackImpl::release);
 		}
@@ -188,7 +188,7 @@ public final class FeedbackEngine {
 
 	private PlaybackImpl createPlayback(
 			FeedbackEventImpl<?> event,
-			Identifier effectId,
+			ResourceLocation effectId,
 			FeedbackEffect<Object> effect,
 			boolean held
 	) {

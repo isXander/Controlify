@@ -6,7 +6,7 @@
  */
 package dev.isxander.controlify.impl.action;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,7 +20,7 @@ import java.util.function.Consumer;
 /// Layers with no relation between them are ordered by id, so the result
 /// does not depend on registration (and therefore mod load) order.
 public final class LayerOrdering {
-	public record Placement(Set<Identifier> above, Set<Identifier> below, boolean top, boolean bottom) {
+	public record Placement(Set<ResourceLocation> above, Set<ResourceLocation> below, boolean top, boolean bottom) {
 		public Placement {
 			above = Set.copyOf(above);
 			below = Set.copyOf(below);
@@ -38,20 +38,20 @@ public final class LayerOrdering {
 	/// @param warn receives a message for each placement relative to an unregistered layer
 	/// @return the layer ids ordered from top to bottom
 	/// @throws IllegalStateException if the placements contradict each other
-	public static List<Identifier> sort(Map<Identifier, Placement> placements, Consumer<String> warn) {
+	public static List<ResourceLocation> sort(Map<ResourceLocation, Placement> placements, Consumer<String> warn) {
 		// edges point from a context to every context directly below it
-		Map<Identifier, Set<Identifier>> below = new HashMap<>();
-		Map<Identifier, Integer> aboveCount = new HashMap<>();
-		for (Identifier id : placements.keySet()) {
+		Map<ResourceLocation, Set<ResourceLocation>> below = new HashMap<>();
+		Map<ResourceLocation, Integer> aboveCount = new HashMap<>();
+		for (ResourceLocation id : placements.keySet()) {
 			below.put(id, new TreeSet<>());
 			aboveCount.put(id, 0);
 		}
 
 		placements.forEach((id, placement) -> {
-			for (Identifier other : placement.above()) {
+			for (ResourceLocation other : placement.above()) {
 				addEdge(below, id, other, id, warn);
 			}
-			for (Identifier other : placement.below()) {
+			for (ResourceLocation other : placement.below()) {
 				addEdge(below, other, id, id, warn);
 			}
 			if (placement.top() || placement.bottom()) {
@@ -67,18 +67,18 @@ public final class LayerOrdering {
 		});
 		below.values().forEach(set -> set.forEach(lower -> aboveCount.merge(lower, 1, Integer::sum)));
 
-		TreeSet<Identifier> ready = new TreeSet<>();
+		TreeSet<ResourceLocation> ready = new TreeSet<>();
 		aboveCount.forEach((id, count) -> {
 			if (count == 0) {
 				ready.add(id);
 			}
 		});
 
-		List<Identifier> order = new ArrayList<>(placements.size());
+		List<ResourceLocation> order = new ArrayList<>(placements.size());
 		while (!ready.isEmpty()) {
-			Identifier next = ready.pollFirst();
+			ResourceLocation next = ready.pollFirst();
 			order.add(next);
-			for (Identifier lower : below.get(next)) {
+			for (ResourceLocation lower : below.get(next)) {
 				if (aboveCount.merge(lower, -1, Integer::sum) == 0) {
 					ready.add(lower);
 				}
@@ -86,7 +86,7 @@ public final class LayerOrdering {
 		}
 
 		if (order.size() != placements.size()) {
-			List<Identifier> cyclic = placements.keySet().stream()
+			List<ResourceLocation> cyclic = placements.keySet().stream()
 					.filter(id -> !order.contains(id))
 					.sorted()
 					.toList();
@@ -96,12 +96,12 @@ public final class LayerOrdering {
 	}
 
 	private static void addEdge(
-			Map<Identifier, Set<Identifier>> below,
-			Identifier upper, Identifier lower,
-			Identifier declaredBy, Consumer<String> warn
+			Map<ResourceLocation, Set<ResourceLocation>> below,
+			ResourceLocation upper, ResourceLocation lower,
+			ResourceLocation declaredBy, Consumer<String> warn
 	) {
 		if (!below.containsKey(upper) || !below.containsKey(lower)) {
-			Identifier missing = below.containsKey(upper) ? lower : upper;
+			ResourceLocation missing = below.containsKey(upper) ? lower : upper;
 			warn.accept("Action layer " + declaredBy + " is placed relative to unregistered layer " + missing + "; ignoring");
 			return;
 		}

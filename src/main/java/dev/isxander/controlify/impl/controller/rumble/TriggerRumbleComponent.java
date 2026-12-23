@@ -9,13 +9,13 @@ package dev.isxander.controlify.impl.controller.rumble;
 import dev.isxander.controlify.impl.controller.rumble.TriggerRumbleState;
 import dev.isxander.controlify.impl.controller.ControllerComponent;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 
 public class TriggerRumbleComponent extends ControllerComponent {
-	public static final Identifier ID = CUtil.rl("trigger_rumble");
+	public static final ResourceLocation ID = CUtil.rl("trigger_rumble");
 
 	private TriggerRumbleState state = null;
 

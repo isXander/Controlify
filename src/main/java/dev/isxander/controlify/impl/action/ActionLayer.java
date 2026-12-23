@@ -8,7 +8,7 @@ package dev.isxander.controlify.impl.action;
 
 import dev.isxander.controlify.api.action.ActionLayerMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Set;
 import java.util.function.Predicate;
@@ -16,12 +16,12 @@ import java.util.function.Predicate;
 /// Internal layer definition; the public API exposes its identifier and registration parameters only.
 ///
 /// @param requires layers that are always active while this one is
-public record ActionLayer(Identifier id, ActionLayerMode mode, Predicate<Minecraft> isActive, Set<Identifier> requires) {
+public record ActionLayer(ResourceLocation id, ActionLayerMode mode, Predicate<Minecraft> isActive, Set<ResourceLocation> requires) {
 	public ActionLayer {
 		requires = Set.copyOf(requires);
 	}
 
-	public ActionLayer(Identifier id, ActionLayerMode mode, Predicate<Minecraft> isActive) {
+	public ActionLayer(ResourceLocation id, ActionLayerMode mode, Predicate<Minecraft> isActive) {
 		this(id, mode, isActive, Set.of());
 	}
 }

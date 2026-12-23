@@ -7,12 +7,12 @@
 package dev.isxander.controlify.impl.input.mapping;
 
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class GestureInputs {
 
 	private GestureInputs() {
 	}
 
-	public static final Identifier SHAKE = CUtil.rl("gesture/shake");
+	public static final ResourceLocation SHAKE = CUtil.rl("gesture/shake");
 }

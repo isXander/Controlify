@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.input.pipeline;
 import dev.isxander.controlify.api.input.LogicalInput;
 import dev.isxander.controlify.impl.input.signal.LogicalSignal;
 import dev.isxander.controlify.impl.input.signal.PhysicalInputSignal;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -19,10 +19,10 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class PhysicalToLogicalStageTest {
-	private static final Identifier A = id("a");
-	private static final Identifier B = id("b");
-	private static final Identifier C = id("c");
-	private static final Identifier D = id("d");
+	private static final ResourceLocation A = id("a");
+	private static final ResourceLocation B = id("b");
+	private static final ResourceLocation C = id("c");
+	private static final ResourceLocation D = id("d");
 
 	@Test
 	void pressEmitsChordCandidatesMostSpecificFirst() {
@@ -99,11 +99,11 @@ class PhysicalToLogicalStageTest {
 		return output.stream().filter(type::isInstance).count();
 	}
 
-	private static LogicalInput chord(Identifier trigger, Identifier... modifiers) {
+	private static LogicalInput chord(ResourceLocation trigger, ResourceLocation... modifiers) {
 		return new LogicalInput.ModifiedChord(Set.of(modifiers), trigger);
 	}
 
-	private static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath("test", path);
+	private static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath("test", path);
 	}
 }

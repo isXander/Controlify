@@ -12,7 +12,7 @@ import dev.isxander.controlify.impl.platform.client.events.ScreenRenderEvent;
 import dev.isxander.controlify.impl.platform.client.events.TickEvent;
 import dev.isxander.controlify.impl.platform.client.resource.ControlifyReloadListener;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -20,7 +20,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import org.jetbrains.annotations.Nullable;
 
@@ -54,7 +54,7 @@ public final class PlatformClientUtil {
 		IMPL.registerAssetReloadListener(reloadListener);
 	}
 
-	public static void registerBuiltinResourcePack(Identifier id, Component displayName) {
+	public static void registerBuiltinResourcePack(ResourceLocation id, Component displayName) {
 		IMPL.registerBuiltinResourcePack(id, displayName);
 	}
 
@@ -62,7 +62,7 @@ public final class PlatformClientUtil {
 		IMPL.registerPostScreenRender(event);
 	}
 
-	public static void addHudLayer(Identifier id, HudRenderLayer layer) {
+	public static void addHudLayer(ResourceLocation id, HudRenderLayer layer) {
 		IMPL.addHudLayer(id, layer);
 	}
 
@@ -71,7 +71,7 @@ public final class PlatformClientUtil {
 	}
 
 	public static <I, O> void setupClientsideHandshake(
-			Identifier handshakeId,
+			ResourceLocation handshakeId,
 			StreamCodec<FriendlyByteBuf, I> clientBoundCodec,
 			StreamCodec<FriendlyByteBuf, O> serverBoundCodec,
 			Function<I, O> handshakeHandler
@@ -83,11 +83,11 @@ public final class PlatformClientUtil {
 		return IMPL.createCreativeTabHelper(creativeScreen);
 	}
 
-	public static @Nullable ScreenRectangle peekScissorStack(GuiGraphicsExtractor graphics) {
+	public static @Nullable ScreenRectangle peekScissorStack(GuiGraphics graphics) {
 		return IMPL.peekScissorStack(graphics);
 	}
 
-	public static void submitGuiElement(GuiGraphicsExtractor graphics, GuiElementRenderState guiElement) {
+	public static void submitGuiElement(GuiGraphics graphics, GuiElementRenderState guiElement) {
 		IMPL.submitGuiElement(graphics, guiElement);
 	}
 

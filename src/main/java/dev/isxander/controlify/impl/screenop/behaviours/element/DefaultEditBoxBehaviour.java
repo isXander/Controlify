@@ -14,20 +14,20 @@ import dev.isxander.controlify.api.screenop.ElementKeyboardBehaviour;
 import dev.isxander.controlify.api.screenop.ScreenContext;
 import dev.isxander.controlify.impl.gui.keyboard.EditBoxInputTarget;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Optional;
 
 public final class DefaultEditBoxBehaviour implements ElementBehaviour {
 	private final EditBox editBox;
-	private final Identifier layout;
+	private final ResourceLocation layout;
 	private final InputTarget inputTarget;
 
 	public DefaultEditBoxBehaviour(EditBox editBox) {
 		this(editBox, KeyboardLayouts.SIMPLE, new EditBoxInputTarget(editBox));
 	}
 
-	public DefaultEditBoxBehaviour(EditBox editBox, Identifier layout, InputTarget inputTarget) {
+	public DefaultEditBoxBehaviour(EditBox editBox, ResourceLocation layout, InputTarget inputTarget) {
 		this.editBox = editBox;
 		this.layout = layout;
 		this.inputTarget = inputTarget;

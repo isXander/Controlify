@@ -24,7 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ExtraCodecs;
@@ -39,26 +39,26 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class InputFontMapper implements SimpleControlifyReloadListener<InputFontMapper.Preparations> {
-	private ImmutableMap<Identifier, FontMap> mappings = ImmutableMap.of();
+	private ImmutableMap<ResourceLocation, FontMap> mappings = ImmutableMap.of();
 	/// Never null: an empty map stands in until, or if, the default font mapping is missing.
 	private FontMap defaultFontMap = emptyFontMap();
 
 	/// One or more characters of the glyph set's font, rendered in sequence.
 	private static final Codec<String> GLYPHS_CODEC = ExtraCodecs.NON_EMPTY_STRING;
 
-	private static final Codec<Map<Identifier, String>> FONT_MAP_CODEC = Codec.unboundedMap(Identifier.CODEC, GLYPHS_CODEC);
+	private static final Codec<Map<ResourceLocation, String>> FONT_MAP_CODEC = Codec.unboundedMap(ResourceLocation.CODEC, GLYPHS_CODEC);
 
 	private static final FileToIdConverter fileToIdConverter = FileToIdConverter.json("controller/font_mapping");
 
 	@Override
 	public CompletableFuture<Preparations> load(ResourceManager manager, Executor executor) {
 		return CompletableFuture.supplyAsync(() -> {
-			Map<Identifier, Resource> mappingResources = fileToIdConverter.listMatchingResources(manager);
-			Map<Identifier, FontMap> mappings = mappingResources.entrySet().stream().flatMap(entry -> {
-				Identifier rl = entry.getKey();
+			Map<ResourceLocation, Resource> mappingResources = fileToIdConverter.listMatchingResources(manager);
+			Map<ResourceLocation, FontMap> mappings = mappingResources.entrySet().stream().flatMap(entry -> {
+				ResourceLocation rl = entry.getKey();
 				Resource resource = entry.getValue();
 
-				Identifier namespace = fileToIdConverter.fileToId(rl);
+				ResourceLocation namespace = fileToIdConverter.fileToId(rl);
 				try (BufferedReader reader = resource.openAsReader()) {
 					JsonElement element = JsonParser.parseReader(reader);
 					FontMap map = FONT_MAP_CODEC.parse(JsonOps.INSTANCE, element)
@@ -82,7 +82,7 @@ public class InputFontMapper implements SimpleControlifyReloadListener<InputFont
 	@Override
 	public CompletableFuture<Void> apply(Preparations data, ResourceManager manager, Executor executor) {
 		return CompletableFuture.runAsync(() -> {
-			ImmutableMap.Builder<Identifier, FontMap> builder = ImmutableMap.builder();
+			ImmutableMap.Builder<ResourceLocation, FontMap> builder = ImmutableMap.builder();
 			data.mappings().forEach(builder::put);
 			mappings = builder.build();
 			FontMap loadedDefault = mappings.get(ControllerType.DEFAULT.id());
@@ -97,12 +97,12 @@ public class InputFontMapper implements SimpleControlifyReloadListener<InputFont
 		return new FontMap(ControllerType.DEFAULT.id(), Map.of());
 	}
 
-	public FontMap getMappings(Identifier namespace) {
+	public FontMap getMappings(ResourceLocation namespace) {
 		return mappings.getOrDefault(namespace, defaultFontMap);
 	}
 
 	/// The action's binding as shown in prompts: see {@link ActionImpl#displayedBinding()}.
-	public MutableComponent getComponentFromAction(Identifier namespace, @Nullable Action action) {
+	public MutableComponent getComponentFromAction(ResourceLocation namespace, @Nullable Action action) {
 		// ActionImpl is the only implementation; null means the action doesn't exist for this controller
 		if (action instanceof ActionImpl impl) {
 			Optional<ActionBinding> binding = impl.displayedBinding();
@@ -115,7 +115,7 @@ public class InputFontMapper implements SimpleControlifyReloadListener<InputFont
 	}
 
 	/// The binding's input glyph followed by the badge for {@code gesture}, if it has one.
-	public MutableComponent getComponentFromBinding(Identifier namespace, @Nullable ActionBinding binding, Optional<Gesture> gesture) {
+	public MutableComponent getComponentFromBinding(ResourceLocation namespace, @Nullable ActionBinding binding, Optional<Gesture> gesture) {
 		if (binding == null) {
 			return getComponentFromInput(namespace, null);
 		}
@@ -134,7 +134,7 @@ public class InputFontMapper implements SimpleControlifyReloadListener<InputFont
 				.map(mapped -> createComponent(mapped.glyphs(), mapped.fontMap()));
 	}
 
-	public MutableComponent getComponentFromInput(Identifier namespace, @Nullable LogicalInput input) {
+	public MutableComponent getComponentFromInput(ResourceLocation namespace, @Nullable LogicalInput input) {
 		if (input == null) {
 			return Component.literal("<unbound>");
 		}
@@ -146,7 +146,7 @@ public class InputFontMapper implements SimpleControlifyReloadListener<InputFont
 				MutableComponent component = Component.empty();
 				boolean previousWasText = false;
 				boolean first = true;
-				for (Identifier modifier : modifiers) {
+				for (ResourceLocation modifier : modifiers) {
 					boolean text = findGlyphs(fontMap, modifier).isEmpty();
 					if (!first && (text || previousWasText)) {
 						component.append(plus());
@@ -166,14 +166,14 @@ public class InputFontMapper implements SimpleControlifyReloadListener<InputFont
 	}
 
 	/// The input's glyph, or a short text label for inputs no font mapping covers.
-	private MutableComponent inputComponent(FontMap fontMap, Identifier input) {
+	private MutableComponent inputComponent(FontMap fontMap, ResourceLocation input) {
 		return findGlyphs(fontMap, input)
 				.map(mapped -> createComponent(mapped.glyphs(), mapped.fontMap()))
 				.orElseGet(() -> Component.literal(fallbackLabel(input)).withStyle(style -> style.withFont(FontDescription.DEFAULT)));
 	}
 
 	/// `button/3` is `B3`, `axis/1/positive` is `A1+`, `axis/1/negative` is `A1-`, `hat/0/up` is `H0` plus an arrow.
-	static String fallbackLabel(Identifier input) {
+	static String fallbackLabel(ResourceLocation input) {
 		String[] parts = input.getPath().split("/");
 		try {
 			if (parts.length == 2 && parts[0].equals("button")) {
@@ -204,7 +204,7 @@ public class InputFontMapper implements SimpleControlifyReloadListener<InputFont
 				.withColor(0xFFFFFFFF)); // override color of font renderer so the glyph always renders properly
 	}
 
-	private Optional<MappedGlyphs> findGlyphs(FontMap fontMap, Identifier key) {
+	private Optional<MappedGlyphs> findGlyphs(FontMap fontMap, ResourceLocation key) {
 		String glyphs = fontMap.glyphs().get(key);
 		if (glyphs != null) {
 			return Optional.of(new MappedGlyphs(glyphs, fontMap));
@@ -220,13 +220,13 @@ public class InputFontMapper implements SimpleControlifyReloadListener<InputFont
 	}
 
 	@Override
-	public Identifier getReloadId() {
+	public ResourceLocation getReloadId() {
 		return CUtil.rl("font_mappings");
 	}
 
-	public record Preparations(Map<Identifier, FontMap> mappings) {
+	public record Preparations(Map<ResourceLocation, FontMap> mappings) {
 	}
-	public record FontMap(Identifier namespace, Map<Identifier, String> glyphs) {
+	public record FontMap(ResourceLocation namespace, Map<ResourceLocation, String> glyphs) {
 	}
 
 	private record MappedGlyphs(String glyphs, FontMap fontMap) {

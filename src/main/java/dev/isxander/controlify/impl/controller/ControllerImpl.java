@@ -35,7 +35,7 @@ import dev.isxander.controlify.impl.feedback.PcmRenderer;
 import dev.isxander.controlify.impl.feedback.SwitchingRenderer;
 import dev.isxander.controlify.impl.feedback.TriggerMotorRenderer;
 import dev.isxander.controlify.impl.utils.log.ControlifyLogger;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
@@ -52,7 +52,7 @@ public final class ControllerImpl implements Controller {
 	private final Driver driver;
 	private final ControlifyLogger logger;
 
-	private final Map<Identifier, ControllerComponent> components;
+	private final Map<ResourceLocation, ControllerComponent> components;
 	private final FeedbackEngine feedback;
 
 	private ProfileSettings settings;
@@ -84,7 +84,7 @@ public final class ControllerImpl implements Controller {
 				this.getAllComponents()
 						.keySet()
 						.stream()
-						.map(Identifier::toString)
+						.map(ResourceLocation::toString)
 						.collect(Collectors.joining(", "))
 		);
 	}
@@ -106,7 +106,7 @@ public final class ControllerImpl implements Controller {
 	}
 
 	@Override
-	public @NonNull Identifier typeId() {
+	public @NonNull ResourceLocation typeId() {
 		return this.info.type().id();
 	}
 
@@ -268,7 +268,7 @@ public final class ControllerImpl implements Controller {
 	}
 
 	@SuppressWarnings("unchecked")
-	private <T extends ControllerComponent> Optional<T> getComponent(Identifier id) {
+	private <T extends ControllerComponent> Optional<T> getComponent(ResourceLocation id) {
 		return Optional.ofNullable((T) this.components.get(id));
 	}
 
@@ -276,7 +276,7 @@ public final class ControllerImpl implements Controller {
 		return this.components.put(component.id(), component) != null;
 	}
 
-	public Map<Identifier, ControllerComponent> getAllComponents() {
+	public Map<ResourceLocation, ControllerComponent> getAllComponents() {
 		return Collections.unmodifiableMap(this.components);
 	}
 }

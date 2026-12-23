@@ -12,14 +12,14 @@ import dev.isxander.controlify.impl.config.settings.profile.DualsenseSettings;
 import dev.isxander.controlify.impl.controller.ControllerComponent;
 import dev.isxander.controlify.impl.driver.dualsense.DualsenseTriggerEffect;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 
 public class DualsenseComponentImpl extends ControllerComponent implements DualsenseComponent {
-	public static final Identifier ID = CUtil.rl("dualsense");
+	public static final ResourceLocation ID = CUtil.rl("dualsense");
 
 	private MicLightMode micLight = MicLightMode.OFF;
 

@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.feedback;
 import dev.isxander.controlify.impl.contextual.ContextualState;
 import dev.isxander.controlify.impl.contextual.FeedbackRule;
 import dev.isxander.controlify.impl.contextual.RuleEngine;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,9 +22,9 @@ public final class FeedbackSelection {
 	/// names `controlify:none` stops there: no rule below it plays. If no rule matches at all,
 	/// the event plays the effect with its own id, unless a rule for the event selects that
 	/// effect: then it only plays while such a rule matches.
-	public static List<Identifier> select(
-			RuleEngine<Identifier, FeedbackRule> rules,
-			Identifier eventId,
+	public static List<ResourceLocation> select(
+			RuleEngine<ResourceLocation, FeedbackRule> rules,
+			ResourceLocation eventId,
 			ContextualState state
 	) {
 		List<FeedbackRule> eventRules = rules.rules().stream()
@@ -35,14 +35,14 @@ public final class FeedbackSelection {
 
 	/// @param eventRules every rule for the event, matched or not
 	/// @param matched    the event's rules whose predicates matched, in rule order
-	static List<Identifier> effects(Identifier eventId, List<FeedbackRule> eventRules, List<FeedbackRule> matched) {
+	static List<ResourceLocation> effects(ResourceLocation eventId, List<FeedbackRule> eventRules, List<FeedbackRule> matched) {
 		if (matched.isEmpty()) {
 			// a rule that selects the event's own effect decides when it plays
 			boolean ownEffectHasRule = eventRules.stream().anyMatch(rule -> rule.effect().equals(eventId));
 			return ownEffectHasRule ? List.of() : List.of(eventId);
 		}
 
-		List<Identifier> effects = new ArrayList<>(matched.size());
+		List<ResourceLocation> effects = new ArrayList<>(matched.size());
 		for (FeedbackRule rule : matched) {
 			if (FeedbackRegistryImpl.NONE.equals(rule.effect())) {
 				break;
@@ -53,7 +53,7 @@ public final class FeedbackSelection {
 	}
 
 	/// Whether any rule is for this event, so state needs calculating to select its effects.
-	public static boolean hasRulesFor(RuleEngine<Identifier, FeedbackRule> rules, Identifier eventId) {
+	public static boolean hasRulesFor(RuleEngine<ResourceLocation, FeedbackRule> rules, ResourceLocation eventId) {
 		for (FeedbackRule rule : rules.rules()) {
 			if (rule.event().equals(eventId)) {
 				return true;

@@ -10,7 +10,7 @@ import dev.isxander.controlify.impl.input.signal.PhysicalInputSignal;
 import dev.isxander.controlify.impl.input.signal.PhysicalSignal;
 import dev.isxander.controlify.api.utils.event.EventSink;
 import dev.isxander.controlify.api.utils.event.UnaryEventStage;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 import java.util.HashSet;
@@ -22,7 +22,7 @@ import java.util.function.DoubleSupplier;
 /// - Expands axis moved events into button presses and releases when passing threshold.
 public class InputDomainExpansionStage implements UnaryEventStage<PhysicalSignal> {
 
-	private final Set<Identifier> pressedButtons;
+	private final Set<ResourceLocation> pressedButtons;
 	private DoubleSupplier actuation, release;
 	private final float pressedValue, releasedValue;
 
@@ -48,7 +48,7 @@ public class InputDomainExpansionStage implements UnaryEventStage<PhysicalSignal
 		downstream.accept(event);
 
 		switch (event) {
-			case PhysicalInputSignal.AxisMoved(long timeNanos, Identifier input, float value) -> {
+			case PhysicalInputSignal.AxisMoved(long timeNanos, ResourceLocation input, float value) -> {
 				if (value >= this.actuation.getAsDouble()) {
 					if (this.pressedButtons.add(input)) {
 						downstream.accept(new PhysicalInputSignal.ButtonChanged(timeNanos, input, true));
@@ -59,7 +59,7 @@ public class InputDomainExpansionStage implements UnaryEventStage<PhysicalSignal
 					}
 				}
 			}
-			case PhysicalInputSignal.ButtonChanged(long timeNanos, Identifier input, boolean state) -> {
+			case PhysicalInputSignal.ButtonChanged(long timeNanos, ResourceLocation input, boolean state) -> {
 				downstream.accept(new PhysicalInputSignal.AxisMoved(timeNanos, input, state ? pressedValue : releasedValue));
 			}
 			default -> {}

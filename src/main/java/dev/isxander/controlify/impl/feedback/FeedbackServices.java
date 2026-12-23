@@ -7,7 +7,7 @@
 package dev.isxander.controlify.impl.feedback;
 
 import dev.isxander.controlify.api.feedback.FeedbackEffect;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,7 +19,7 @@ public interface FeedbackServices {
 	///
 	/// @param effectId the effect playing
 	/// @param fallback the group to use if no resource pack assigns one
-	Mixing mixing(Identifier effectId, FeedbackGroup fallback);
+	Mixing mixing(ResourceLocation effectId, FeedbackGroup fallback);
 
 	/// How a playback is mixed when its groups are given explicitly, as for effects a server plays.
 	default Mixing mixing(List<FeedbackGroup> groups) {
@@ -36,7 +36,7 @@ public interface FeedbackServices {
 	///
 	/// @param effectId the effect playing
 	/// @param fallback the group to use if no resource pack assigns one
-	default boolean feltWhilePaused(Identifier effectId, FeedbackGroup fallback) {
+	default boolean feltWhilePaused(ResourceLocation effectId, FeedbackGroup fallback) {
 		return false;
 	}
 
@@ -51,9 +51,9 @@ public interface FeedbackServices {
 
 	/// The ids of the effects the event plays right now: one for every rule that matches, or
 	/// the event's own id if none do. See [FeedbackSelection#select].
-	List<Identifier> select(FeedbackEventImpl<?> event);
+	List<ResourceLocation> select(FeedbackEventImpl<?> event);
 
 	/// Finds the effect with this id that can play for `eventId`: a data effect, else a code
 	/// effect registered for that event.
-	@Nullable FeedbackEffect<Object> findEffect(Identifier effectId, Identifier eventId);
+	@Nullable FeedbackEffect<Object> findEffect(ResourceLocation effectId, ResourceLocation eventId);
 }

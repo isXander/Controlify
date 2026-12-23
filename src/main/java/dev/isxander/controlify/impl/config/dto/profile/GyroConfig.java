@@ -10,7 +10,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.isxander.controlify.impl.controller.gyro.GyroActivation;
 import dev.isxander.controlify.impl.controller.gyro.GyroSpace;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 
@@ -28,7 +28,7 @@ public record GyroConfig(
 		GyroActivation activation,
 		boolean activeWhileAiming,
 		float aimMultiplier,
-		List<Identifier> touchActivators,
+		List<ResourceLocation> touchActivators,
 		boolean invertPitch,
 		boolean invertYaw
 ) {
@@ -46,7 +46,7 @@ public record GyroConfig(
 			GyroActivation.CODEC.fieldOf("activation").forGetter(GyroConfig::activation),
 			Codec.BOOL.fieldOf("active_while_aiming").forGetter(GyroConfig::activeWhileAiming),
 			Codec.FLOAT.fieldOf("aim_multiplier").forGetter(GyroConfig::aimMultiplier),
-			Identifier.CODEC.listOf().fieldOf("touch_activators").forGetter(GyroConfig::touchActivators),
+			ResourceLocation.CODEC.listOf().fieldOf("touch_activators").forGetter(GyroConfig::touchActivators),
 			Codec.BOOL.fieldOf("invert_pitch").forGetter(GyroConfig::invertPitch),
 			Codec.BOOL.fieldOf("invert_yaw").forGetter(GyroConfig::invertYaw)
 	).apply(instance, GyroConfig::new));

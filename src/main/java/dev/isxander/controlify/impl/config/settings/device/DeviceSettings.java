@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.config.settings.device;
 import dev.isxander.controlify.impl.config.dto.device.DeviceConfig;
 import dev.isxander.controlify.impl.controllermanager.ControllerType;
 import dev.isxander.controlify.impl.input.mapping.ControllerMapping;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -17,7 +17,7 @@ import java.util.Optional;
 public class DeviceSettings {
 	public String name;
 	public long lastSeen;
-	public Identifier controllerType;
+	public ResourceLocation controllerType;
 	public final GyroCalibrationSettings gyroCalibration;
 	/// Controller must be re-initialized for a change in mapping to take effect.
 	public @Nullable ControllerMapping mapping;
@@ -33,7 +33,7 @@ public class DeviceSettings {
 	public DeviceSettings(
 			String name,
 			long lastSeen,
-			Identifier controllerType,
+			ResourceLocation controllerType,
 			GyroCalibrationSettings gyroCalibration,
 			@Nullable ControllerMapping mapping
 	) {

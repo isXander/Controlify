@@ -20,10 +20,10 @@ import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.gui.font.ComponentFontHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 import java.util.IdentityHashMap;
@@ -58,7 +58,7 @@ public class GuideInstanceImpl<C extends Context> implements GuideInstance<C> {
 		// each rule shows its first action the player can press right now, and competes with other rules for its place;
 		// an unbound action, or one whose every input a higher layer takes, can't be pressed
 		Map<GuideRule, Component> glyphs = new IdentityHashMap<>();
-		Identifier fontNamespace = controller.info().type().id();
+		ResourceLocation fontNamespace = controller.info().type().id();
 		List<GuideRule> guides = ruleEngine.evaluateKeyed(state, rule -> {
 			for (ActionAccessor accessor : rule.actions()) {
 				if (!(accessor.onOrNull(controller) instanceof ActionImpl action)) {
@@ -109,8 +109,8 @@ public class GuideInstanceImpl<C extends Context> implements GuideInstance<C> {
 	}
 
 	@Override
-	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, boolean bottomAligned, boolean textContrast, int guiScale) {
-		GuideRenderer.extractRenderState(
+	public void render(@NonNull GuiGraphics graphics, boolean bottomAligned, boolean textContrast, int guiScale) {
+		GuideRenderer.render(
 				graphics,
 				this,
 				Minecraft.getInstance(),

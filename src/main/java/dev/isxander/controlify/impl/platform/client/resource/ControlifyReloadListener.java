@@ -6,9 +6,9 @@
  */
 package dev.isxander.controlify.impl.platform.client.resource;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 
 public interface ControlifyReloadListener extends PreparableReloadListener {
-	Identifier getReloadId();
+	ResourceLocation getReloadId();
 }

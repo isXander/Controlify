@@ -11,7 +11,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.UseAnim;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -36,7 +36,7 @@ public abstract class LocalPlayerMixin extends LivingEntityMixin {
 	/// Which effect plays depends on selection rules over the `use_animation/*` facts of the in-game domain.
 	@Unique private void holdUseItemFeedback(ItemStack stack, int ticksUsed) {
 		float chargeProgress = 0f;
-		if (stack.getUseAnimation() == ItemUseAnimation.CROSSBOW) {
+		if (stack.getUseAnimation() == UseAnim.CROSSBOW) {
 			int chargeDuration = CrossbowItem.getChargeDuration(stack, (LocalPlayer) (Object) this);
 			// builds while charging and stops once the crossbow is ready
 			if (chargeDuration > 0 && ticksUsed < chargeDuration) {

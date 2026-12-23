@@ -7,7 +7,7 @@
 package dev.isxander.controlify.impl.utils.render;
 
 import dev.isxander.controlify.impl.platform.client.PlatformClientUtil;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -46,7 +46,7 @@ public interface CGuiElementRenderState extends GuiElementRenderState {
 		return baseState().bounds();
 	}
 
-	default void submit(GuiGraphicsExtractor graphics) {
+	default void submit(GuiGraphics graphics) {
 		PlatformClientUtil.submitGuiElement(graphics, this);
 	}
 }

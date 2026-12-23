@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.feedback;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -57,7 +57,7 @@ public final class FeedbackGroups {
 	}
 
 	/// The groups packs put each effect in.
-	private final Map<Identifier, Set<FeedbackGroup>> membership;
+	private final Map<ResourceLocation, Set<FeedbackGroup>> membership;
 	/// Every group packs defined. Never contains [FeedbackGroup#UNGROUPED].
 	private final List<FeedbackGroup> all;
 	private final Set<FeedbackGroup> allSet;
@@ -65,7 +65,7 @@ public final class FeedbackGroups {
 	private final Map<Key, Membership> cache = new ConcurrentHashMap<>();
 
 	private FeedbackGroups(
-			Map<Identifier, Set<FeedbackGroup>> membership,
+			Map<ResourceLocation, Set<FeedbackGroup>> membership,
 			Set<FeedbackGroup> all,
 			Map<FeedbackGroup, Integer> ranks
 	) {
@@ -90,7 +90,7 @@ public final class FeedbackGroups {
 	/// The groups of an effect: the ones packs list it in. They depend only on the effect, not
 	/// on the event playing it. An effect in no group belongs to `fallback` if a pack defines
 	/// that group, else to [FeedbackGroup#UNGROUPED].
-	public Membership membership(Identifier effectId, FeedbackGroup fallback) {
+	public Membership membership(ResourceLocation effectId, FeedbackGroup fallback) {
 		return this.cache.computeIfAbsent(new Key(effectId, fallback), this::computeMembership);
 	}
 
@@ -114,7 +114,7 @@ public final class FeedbackGroups {
 		return new Membership(List.copyOf(groups), rank);
 	}
 
-	private record Key(Identifier effectId, FeedbackGroup fallback) {
+	private record Key(ResourceLocation effectId, FeedbackGroup fallback) {
 	}
 
 	// ---- resolving ----
@@ -145,7 +145,7 @@ public final class FeedbackGroups {
 
 	/// Merges pack files, lowest-priority pack first.
 	public static FeedbackGroups resolve(List<PackFile> files, Reporter reporter) {
-		Map<FeedbackGroup, Set<Identifier>> byGroup = new HashMap<>();
+		Map<FeedbackGroup, Set<ResourceLocation>> byGroup = new HashMap<>();
 		Set<FeedbackGroup> defined = new LinkedHashSet<>();
 		Set<FeedbackGroup> removedFrom = new LinkedHashSet<>();
 		Map<Edge, Origin> edges = new LinkedHashMap<>();
@@ -163,7 +163,7 @@ public final class FeedbackGroups {
 				}
 			}
 
-			List<Entry<List<Identifier>>> groupEntries = parseEntries(root, "groups", pack, reporter, FeedbackGroups::parseEffects);
+			List<Entry<List<ResourceLocation>>> groupEntries = parseEntries(root, "groups", pack, reporter, FeedbackGroups::parseEffects);
 			groupEntries.removeIf(entry -> {
 				if (entry.group().equals(FeedbackGroup.UNGROUPED)) {
 					reporter.warn("Pack '" + pack + "' changes the group '" + entry.group().id()
@@ -189,10 +189,10 @@ public final class FeedbackGroups {
 			}
 		}
 
-		Map<Identifier, Set<FeedbackGroup>> membership = new HashMap<>();
+		Map<ResourceLocation, Set<FeedbackGroup>> membership = new HashMap<>();
 		byGroup.forEach((group, effects) -> effects.forEach(effect ->
-				membership.computeIfAbsent(effect, _ -> new HashSet<>()).add(group)));
-		membership.replaceAll((_, groups) -> Set.copyOf(groups));
+				membership.computeIfAbsent(effect, unused -> new HashSet<>()).add(group)));
+		membership.replaceAll((unused2, groups) -> Set.copyOf(groups));
 
 		Set<FeedbackGroup> orderable = new LinkedHashSet<>(defined);
 		orderable.add(FeedbackGroup.UNGROUPED);
@@ -201,39 +201,39 @@ public final class FeedbackGroups {
 	}
 
 	private static void applyGroups(
-			List<Entry<List<Identifier>>> entries,
+			List<Entry<List<ResourceLocation>>> entries,
 			String pack,
-			Map<FeedbackGroup, Set<Identifier>> byGroup,
+			Map<FeedbackGroup, Set<ResourceLocation>> byGroup,
 			Set<FeedbackGroup> defined,
 			Set<FeedbackGroup> removedFrom,
 			Reporter reporter
 	) {
 		// within one file: replace, then remove, then add
-		for (Entry<List<Identifier>> entry : entries) {
+		for (Entry<List<ResourceLocation>> entry : entries) {
 			if (entry.op() == Op.REPLACE) {
 				byGroup.put(entry.group(), new HashSet<>(entry.value()));
 				defined.add(entry.group());
 			}
 		}
-		Map<FeedbackGroup, Set<Identifier>> removedHere = new HashMap<>();
-		for (Entry<List<Identifier>> entry : entries) {
+		Map<FeedbackGroup, Set<ResourceLocation>> removedHere = new HashMap<>();
+		for (Entry<List<ResourceLocation>> entry : entries) {
 			if (entry.op() == Op.REMOVE) {
-				Set<Identifier> effects = byGroup.computeIfAbsent(entry.group(), _ -> new HashSet<>());
-				for (Identifier effect : entry.value()) {
+				Set<ResourceLocation> effects = byGroup.computeIfAbsent(entry.group(), unused3 -> new HashSet<>());
+				for (ResourceLocation effect : entry.value()) {
 					if (!effects.remove(effect)) {
 						reporter.debug("Pack '" + pack + "' removes '" + effect + "' from feedback group '"
 								+ entry.group().id() + "', which no lower pack put it in");
 					}
 				}
-				removedHere.computeIfAbsent(entry.group(), _ -> new HashSet<>()).addAll(entry.value());
+				removedHere.computeIfAbsent(entry.group(), unused4 -> new HashSet<>()).addAll(entry.value());
 				removedFrom.add(entry.group());
 			}
 		}
-		for (Entry<List<Identifier>> entry : entries) {
+		for (Entry<List<ResourceLocation>> entry : entries) {
 			if (entry.op() == Op.ADD) {
-				Set<Identifier> effects = byGroup.computeIfAbsent(entry.group(), _ -> new HashSet<>());
-				Set<Identifier> removed = removedHere.getOrDefault(entry.group(), Set.of());
-				for (Identifier effect : entry.value()) {
+				Set<ResourceLocation> effects = byGroup.computeIfAbsent(entry.group(), unused5 -> new HashSet<>());
+				Set<ResourceLocation> removed = removedHere.getOrDefault(entry.group(), Set.of());
+				for (ResourceLocation effect : entry.value()) {
 					if (removed.contains(effect)) {
 						reporter.warn("Pack '" + pack + "' both adds '" + effect + "' to feedback group '"
 								+ entry.group().id() + "' and removes it; it is added");
@@ -320,12 +320,12 @@ public final class FeedbackGroups {
 						+ "': it contradicts " + path + " from " + String.join(", ", packs));
 				continue;
 			}
-			up.computeIfAbsent(edge.lower(), _ -> new LinkedHashMap<>()).put(edge.upper(), entry.getValue());
+			up.computeIfAbsent(edge.lower(), unused6 -> new LinkedHashMap<>()).put(edge.upper(), entry.getValue());
 		}
 
 		Map<FeedbackGroup, List<FeedbackGroup>> down = new HashMap<>();
 		up.forEach((lower, uppers) -> uppers.keySet().forEach(upper ->
-				down.computeIfAbsent(upper, _ -> new ArrayList<>()).add(lower)));
+				down.computeIfAbsent(upper, unused7 -> new ArrayList<>()).add(lower)));
 
 		Map<FeedbackGroup, Integer> ranks = new HashMap<>();
 		for (FeedbackGroup group : defined) {
@@ -401,7 +401,7 @@ public final class FeedbackGroups {
 			String key = member.getKey();
 			String where = "'" + field + "." + key + "' in feedback groups from pack '" + pack + "'";
 			Op op = key.startsWith("=") ? Op.REPLACE : key.startsWith("-") ? Op.REMOVE : Op.ADD;
-			Identifier id = Identifier.tryParse(op == Op.ADD ? key : key.substring(1));
+			ResourceLocation id = ResourceLocation.tryParse(op == Op.ADD ? key : key.substring(1));
 			if (id == null) {
 				reporter.warn(where + ": '" + key + "' is not a valid group id; ignoring it");
 				continue;
@@ -415,7 +415,7 @@ public final class FeedbackGroups {
 		return entries;
 	}
 
-	private static @Nullable List<Identifier> parseEffects(FeedbackGroup group, JsonElement json, String where, Reporter reporter) {
+	private static @Nullable List<ResourceLocation> parseEffects(FeedbackGroup group, JsonElement json, String where, Reporter reporter) {
 		if (!(json instanceof JsonArray array)) {
 			reporter.warn(where + " must be a list of effect ids; ignoring it");
 			return null;
@@ -439,7 +439,7 @@ public final class FeedbackGroups {
 				reporter.warn(where + ": '" + member.getKey() + "' must be a list of group ids; ignoring it");
 				continue;
 			}
-			for (Identifier other : parseIds(array, where, reporter)) {
+			for (ResourceLocation other : parseIds(array, where, reporter)) {
 				FeedbackGroup otherGroup = new FeedbackGroup(other);
 				if (otherGroup.equals(group)) {
 					reporter.warn(where + ": a group cannot be ordered against itself; ignoring it");
@@ -451,11 +451,11 @@ public final class FeedbackGroups {
 		return edges;
 	}
 
-	private static List<Identifier> parseIds(JsonArray array, String where, Reporter reporter) {
-		List<Identifier> ids = new ArrayList<>(array.size());
+	private static List<ResourceLocation> parseIds(JsonArray array, String where, Reporter reporter) {
+		List<ResourceLocation> ids = new ArrayList<>(array.size());
 		for (JsonElement element : array) {
-			Identifier id = element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()
-					? Identifier.tryParse(element.getAsString())
+			ResourceLocation id = element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()
+					? ResourceLocation.tryParse(element.getAsString())
 					: null;
 			if (id == null) {
 				reporter.warn(where + ": '" + element + "' is not a valid id; ignoring it");

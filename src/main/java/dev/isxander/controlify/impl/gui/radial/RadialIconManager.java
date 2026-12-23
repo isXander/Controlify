@@ -13,7 +13,7 @@ import com.mojang.serialization.JsonOps;
 import dev.isxander.controlify.impl.action.ControlifyActions;
 import dev.isxander.controlify.impl.platform.client.resource.SimpleControlifyReloadListener;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -24,28 +24,28 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
-public class RadialIconManager implements SimpleControlifyReloadListener<Map<Identifier, RadialIcon>> {
-	public static final Identifier EMPTY = CUtil.rl("empty");
+public class RadialIconManager implements SimpleControlifyReloadListener<Map<ResourceLocation, RadialIcon>> {
+	public static final ResourceLocation EMPTY = CUtil.rl("empty");
 
-	private static final Identifier DEFINITIONS = CUtil.rl("controller/radial_icons.json");
-	private static final Codec<Map<Identifier, RadialIcon>> CODEC = Codec.unboundedMap(Identifier.CODEC, RadialIcon.CODEC);
-	private static final RadialIcon FALLBACK = RadialIcon.model(Identifier.withDefaultNamespace("book"));
+	private static final ResourceLocation DEFINITIONS = CUtil.rl("controller/radial_icons.json");
+	private static final Codec<Map<ResourceLocation, RadialIcon>> CODEC = Codec.unboundedMap(ResourceLocation.CODEC, RadialIcon.CODEC);
+	private static final RadialIcon FALLBACK = RadialIcon.model(ResourceLocation.withDefaultNamespace("book"));
 
-	private volatile Map<Identifier, RadialIcon> iconsByActionId = Map.of();
+	private volatile Map<ResourceLocation, RadialIcon> iconsByActionId = Map.of();
 
-	public boolean isRadialCandidate(Identifier actionId) {
+	public boolean isRadialCandidate(ResourceLocation actionId) {
 		return this.iconsByActionId.containsKey(actionId)
 			|| actionId.getNamespace().equals(ControlifyActions.MODDED_ACTION_NAMESPACE);
 	}
 
-	public RadialIcon getIcon(Identifier actionId) {
+	public RadialIcon getIcon(ResourceLocation actionId) {
 		return iconsByActionId.getOrDefault(actionId, FALLBACK);
 	}
 
 	@Override
-	public CompletableFuture<Map<Identifier, RadialIcon>> load(ResourceManager manager, Executor executor) {
+	public CompletableFuture<Map<ResourceLocation, RadialIcon>> load(ResourceManager manager, Executor executor) {
 		return CompletableFuture.supplyAsync(() -> {
-			Map<Identifier, RadialIcon> mappings = new HashMap<>();
+			Map<ResourceLocation, RadialIcon> mappings = new HashMap<>();
 			List<Resource> resources = manager.getResourceStack(DEFINITIONS);
 
 			// Resource stacks are returned from lowest to highest priority, so later
@@ -70,12 +70,12 @@ public class RadialIconManager implements SimpleControlifyReloadListener<Map<Ide
 	}
 
 	@Override
-	public CompletableFuture<Void> apply(Map<Identifier, RadialIcon> data, ResourceManager manager, Executor executor) {
+	public CompletableFuture<Void> apply(Map<ResourceLocation, RadialIcon> data, ResourceManager manager, Executor executor) {
 		return CompletableFuture.runAsync(() -> iconsByActionId = data, executor);
 	}
 
 	@Override
-	public Identifier getReloadId() {
+	public ResourceLocation getReloadId() {
 		return CUtil.rl("radial_icons");
 	}
 }

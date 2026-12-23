@@ -8,16 +8,16 @@ package dev.isxander.controlify.impl.config.dto.profile;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Map;
 
 public record RumbleConfig(
 		boolean enabled,
-		Map<Identifier, Float> vibrationStrengths
+		Map<ResourceLocation, Float> vibrationStrengths
 ) {
 	public static final Codec<RumbleConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.BOOL.fieldOf("enabled").forGetter(RumbleConfig::enabled),
-			Codec.unboundedMap(Identifier.CODEC, Codec.FLOAT).optionalFieldOf("strengths", Map.of()).forGetter(RumbleConfig::vibrationStrengths)
+			Codec.unboundedMap(ResourceLocation.CODEC, Codec.FLOAT).optionalFieldOf("strengths", Map.of()).forGetter(RumbleConfig::vibrationStrengths)
 	).apply(instance, RumbleConfig::new));
 }

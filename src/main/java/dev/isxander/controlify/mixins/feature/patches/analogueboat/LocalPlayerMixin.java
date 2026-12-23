@@ -12,27 +12,27 @@ import dev.isxander.controlify.impl.Controlify;
 import dev.isxander.controlify.impl.boatfix.AnalogBoatInput;
 import dev.isxander.controlify.impl.ingame.InGameInputHandler;
 import dev.isxander.controlify.impl.utils.MthExt;
-import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec2;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.Boat;
 
 @Mixin(LocalPlayer.class)
 public class LocalPlayerMixin {
-	@Shadow public ClientInput input;
+	@Shadow public Input input;
 
 	@WrapOperation(
 			method = "rideTick",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/world/entity/vehicle/boat/AbstractBoat;setInput(ZZZZ)V"
+					target = "Lnet/minecraft/world/entity/vehicle/Boat;setInput(ZZZZ)V"
 			)
 	)
 	private void useAnalogInput(
-			AbstractBoat boat,
+			Boat boat,
 			boolean left, boolean right, boolean up, boolean down,
 			Operation<Void> original
 	) {

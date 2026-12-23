@@ -6,7 +6,7 @@
  */
 package dev.isxander.controlify.impl.gui.layout;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -44,15 +44,15 @@ public class PositionedComponent<T extends RenderComponent> implements Renderabl
 	}
 
 	@Override
-	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+	public void render(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
 		//? if >=26.4 {
 		//float a = graphics.partialTicks();
 		//?}
 		this.extractComponentRenderState(graphics, a);
 	}
 
-	public void extractComponentRenderState(GuiGraphicsExtractor graphics, float deltaTime) {
-		component.extractRenderState(graphics, x, y, deltaTime);
+	public void extractComponentRenderState(GuiGraphics graphics, float deltaTime) {
+		component.render(graphics, x, y, deltaTime);
 	}
 
 	public int x() {

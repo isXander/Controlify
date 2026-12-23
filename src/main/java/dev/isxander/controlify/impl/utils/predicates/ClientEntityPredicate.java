@@ -76,7 +76,7 @@ public record ClientEntityPredicate(
 					SlotsPredicate.CODEC.optionalFieldOf("slots").forGetter(ClientEntityPredicate::slots),
 					GameTypePredicate.CODEC.optionalFieldOf("game_mode").forGetter(ClientEntityPredicate::gameMode),
 					//? if >=26.3 {
-					/*net.minecraft.core.registries.codec.RegistryCodecs.holderSet(Registries.BIOME)
+					/*net.minecraft.core.RegistryCodecs.holderSet(Registries.BIOME)
 							.optionalFieldOf("biome")
 							.forGetter(ClientEntityPredicate::biome)
 					*///?} else {

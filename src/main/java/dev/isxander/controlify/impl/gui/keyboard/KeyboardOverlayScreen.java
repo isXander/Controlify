@@ -12,11 +12,11 @@ import dev.isxander.controlify.api.gui.keyboard.KeyboardPositioner;
 import dev.isxander.controlify.impl.Controlify;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import dev.isxander.controlify.mixins.feature.screenop.GuiMixin;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 
@@ -35,7 +35,7 @@ import org.jspecify.annotations.NonNull;
  */
 public class KeyboardOverlayScreen extends Screen {
 	private final Screen backgroundScreen;
-	private final Identifier initialKeyboardLayout;
+	private final ResourceLocation initialKeyboardLayout;
 	private final InputTarget inputTarget;
 	private final KeyboardPositioner keyboardPositioner;
 
@@ -43,7 +43,7 @@ public class KeyboardOverlayScreen extends Screen {
 
 	public KeyboardOverlayScreen(
 			Screen backgroundScreen,
-			Identifier initialKeyboardLayout,
+			ResourceLocation initialKeyboardLayout,
 			InputTarget inputTarget,
 			KeyboardPositioner keyboardPositioner
 	) {
@@ -81,15 +81,15 @@ public class KeyboardOverlayScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
-		this.backgroundScreen.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+	public void render(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+		this.backgroundScreen.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 		graphics.nextStratum();
-		super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+		super.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 	}
 
 	@Override
-	public void extractBackground(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
-		this.backgroundScreen.extractBackground(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+	public void renderBackground(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+		this.backgroundScreen.renderBackground(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 	}
 
 	@Override

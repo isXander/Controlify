@@ -35,7 +35,7 @@ public class SignEditScreenMixin {
 
 
 	//? if <26.2 {
-	@Definition(id = "sign", method = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;sign(Lnet/minecraft/client/model/Model$Simple;FLnet/minecraft/world/level/block/state/properties/WoodType;IIII)V")
+	@Definition(id = "sign", method = "Lnet/minecraft/client/gui/GuiGraphics;sign(Lnet/minecraft/client/model/Model$Simple;FLnet/minecraft/world/level/block/state/properties/WoodType;IIII)V")
 	@Expression("?.sign(?, ?, ?, ?, @(66), ?, @(168))")
 	@ModifyExpressionValue(method = "extractSignBackground", at = @At("MIXINEXTRAS:EXPRESSION"))
 	private int modifySignRenderY(int original) {

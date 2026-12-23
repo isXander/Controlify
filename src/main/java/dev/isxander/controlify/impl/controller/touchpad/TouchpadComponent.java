@@ -8,10 +8,10 @@ package dev.isxander.controlify.impl.controller.touchpad;
 
 import dev.isxander.controlify.impl.controller.ControllerComponent;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class TouchpadComponent extends ControllerComponent {
-	public static final Identifier ID = CUtil.rl("touchpad");
+	public static final ResourceLocation ID = CUtil.rl("touchpad");
 
 	private final Touchpads touchpads;
 

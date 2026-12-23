@@ -11,7 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -23,11 +23,11 @@ public final class Boats {
 	private static final float MAX_TURN_PER_TICK = 4f;
 
 	private static int boostTicksLeft = MAX_BOOST_TICKS;
-	private static @Nullable AbstractBoat boostedBoat;
+	private static @Nullable Boat boostedBoat;
 	private static long lastBoostTick = Long.MIN_VALUE;
 
-	public static @Nullable AbstractBoat currentBoat(Minecraft minecraft) {
-		return minecraft.player != null && minecraft.player.getVehicle() instanceof AbstractBoat boat ? boat : null;
+	public static @Nullable Boat currentBoat(Minecraft minecraft) {
+		return minecraft.player != null && minecraft.player.getVehicle() instanceof Boat boat ? boat : null;
 	}
 
 	public static void tick(Minecraft minecraft) {
@@ -53,7 +53,7 @@ public final class Boats {
 	}
 
 	/// Speeds the boat up, if there is boost left.
-	public static void boost(AbstractBoat boat) {
+	public static void boost(Boat boat) {
 		if (boostTicksLeft <= 0) {
 			return;
 		}
@@ -65,13 +65,13 @@ public final class Boats {
 
 	/// Whether the player's boat boosted this tick or the last.
 	public static boolean isPlayerInBoostingBoat(Player player) {
-		return player.getVehicle() instanceof AbstractBoat boat
+		return player.getVehicle() instanceof Boat boat
 				&& boat == boostedBoat
 				&& boat.level().getGameTime() - lastBoostTick <= 1;
 	}
 
 	/// Pushes the boat forwards, steering it towards where its driver is looking.
-	public static void accelerate(AbstractBoat boat, float amount) {
+	public static void accelerate(Boat boat, float amount) {
 		if (boat.getControllingPassenger() instanceof Player driver) {
 			float turn = Mth.degreesDifference(boat.getYRot(), driver.getYRot());
 			boat.setYRot(boat.getYRot() + Math.clamp(turn, -MAX_TURN_PER_TICK, MAX_TURN_PER_TICK) * amount);

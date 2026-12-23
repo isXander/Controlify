@@ -10,7 +10,7 @@ import dev.isxander.controlify.api.controller.Controller;
 import dev.isxander.controlify.api.screenop.ScreenBehaviour;
 import dev.isxander.controlify.api.screenop.SnapPoint;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -72,8 +72,8 @@ public final class CompositeScreenBehaviour implements ScreenBehaviour {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, float tickDelta, Controller controller, Runnable next) {
-		run((behaviour, continuation) -> behaviour.extractRenderState(graphics, tickDelta, controller, continuation), next);
+	public void render(GuiGraphics graphics, float tickDelta, Controller controller, Runnable next) {
+		run((behaviour, continuation) -> behaviour.render(graphics, tickDelta, controller, continuation), next);
 	}
 
 	@Override

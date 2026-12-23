@@ -84,7 +84,7 @@ public abstract class ChatScreenMixin extends Screen implements ChatScreenBehavi
 		return this.height - (int) (this.height * this.shiftChatAmt) - 12;
 	}
 
-	@Definition(id = "fill", method = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V")
+	@Definition(id = "fill", method = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V")
 	@Definition(id = "height", field = "Lnet/minecraft/client/gui/screens/ChatScreen;height:I")
 	@Definition(id = "width", field = "Lnet/minecraft/client/gui/screens/ChatScreen;width:I")
 	@Expression("?.fill(2, @(this.height - 14), this.width - 2, this.height - 2, ?)")
@@ -93,7 +93,7 @@ public abstract class ChatScreenMixin extends Screen implements ChatScreenBehavi
 		return this.input.getY() - 2;
 	}
 
-	@Definition(id = "fill", method = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V")
+	@Definition(id = "fill", method = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V")
 	@Definition(id = "height", field = "Lnet/minecraft/client/gui/screens/ChatScreen;height:I")
 	@Definition(id = "width", field = "Lnet/minecraft/client/gui/screens/ChatScreen;width:I")
 	@Expression("?.fill(2, this.height - 14, this.width - 2, @(this.height - 2), ?)")

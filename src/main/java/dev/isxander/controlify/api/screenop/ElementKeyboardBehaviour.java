@@ -8,7 +8,7 @@ package dev.isxander.controlify.api.screenop;
 
 import dev.isxander.controlify.api.gui.keyboard.InputTarget;
 import dev.isxander.controlify.api.gui.keyboard.KeyboardPositioner;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /// Policy describing whether and how an element handles on-screen keyboard activation.
 /// [ElementBehaviour#keyboardBehaviour] returns an optional policy: an empty result
@@ -34,7 +34,7 @@ public sealed interface ElementKeyboardBehaviour {
 	/// @param inputTarget receives text and editing input from the popup keyboard
 	/// @param positioner positions the popup relative to the parent screen
 	record Handled(
-			Identifier layout,
+			ResourceLocation layout,
 			InputTarget inputTarget,
 			KeyboardPositioner positioner
 	) implements ElementKeyboardBehaviour {

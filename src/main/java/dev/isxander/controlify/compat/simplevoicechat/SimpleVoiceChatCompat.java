@@ -25,7 +25,7 @@ import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class SimpleVoiceChatCompat {
 	private static ActionAccessor pttHoldSupplier, pttToggleSupplier;
@@ -57,7 +57,7 @@ public class SimpleVoiceChatCompat {
 
 	private static ActionAccessor register(ActionSpecRegistry registry, Component category, String path, Component name, boolean onScreens) {
 		var builder = ActionSpec.builder()
-				.id(Identifier.fromNamespaceAndPath("voicechat", path))
+				.id(ResourceLocation.fromNamespaceAndPath("voicechat", path))
 				.name(name)
 				.category(category);
 		return registry.register((onScreens

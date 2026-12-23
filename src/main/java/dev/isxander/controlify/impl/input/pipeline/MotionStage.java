@@ -104,7 +104,7 @@ public class MotionStage implements EventStage<PhysicalSignal, LogicalSignal.Mot
 	) {
 		this.params = Objects.requireNonNull(this.paramsSupplier.get());
 		switch (event) {
-			case PhysicalSignal.Frame(long timeNanos, _) -> {
+			case PhysicalSignal.Frame(long timeNanos, var unused) -> {
 				if (this.pendingNanos > 0) {
 					downstream.accept(new LogicalSignal.MotionInterval(
 							timeNanos,
@@ -121,9 +121,9 @@ public class MotionStage implements EventStage<PhysicalSignal, LogicalSignal.Mot
 				this.pendingPitchDeg = 0;
 				this.pendingNanos = 0;
 			}
-			case PhysicalSensorSignal(long timeNanos, _, SensorType type, float x, float y, float z)
+			case PhysicalSensorSignal(long timeNanos, var unused2, SensorType type, float x, float y, float z)
 					when type == SensorType.GYROSCOPE -> this.onGyro(timeNanos, x, y, z);
-			case PhysicalSensorSignal(long timeNanos, _, SensorType type, float x, float y, float z)
+			case PhysicalSensorSignal(long timeNanos, var unused3, SensorType type, float x, float y, float z)
 					when type == SensorType.ACCELEROMETER -> this.onAccel(timeNanos, x, y, z);
 			default -> {
 			}

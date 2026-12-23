@@ -8,7 +8,7 @@ package dev.isxander.controlify.impl.contextual;
 
 import dev.isxander.controlify.impl.debug.DebugProperties;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.StringJoiner;
 
 final class ContextualDebug {
-	private static final Comparator<Identifier> IDENTIFIER_ORDER = Comparator.comparing(Identifier::toString);
+	private static final Comparator<ResourceLocation> IDENTIFIER_ORDER = Comparator.comparing(ResourceLocation::toString);
 
 	private ContextualDebug() {
 	}
@@ -31,9 +31,9 @@ final class ContextualDebug {
 	}
 
 	static void logStateStart(
-			Identifier domain,
+			ResourceLocation domain,
 			ContextualState state,
-			@Nullable Collection<Identifier> requiredFacts
+			@Nullable Collection<ResourceLocation> requiredFacts
 	) {
 		if (!enabled()) {
 			return;
@@ -50,7 +50,7 @@ final class ContextualDebug {
 		);
 	}
 
-	static void logStateComplete(Identifier domain, ContextualState state) {
+	static void logStateComplete(ResourceLocation domain, ContextualState state) {
 		if (!enabled()) {
 			return;
 		}
@@ -69,9 +69,9 @@ final class ContextualDebug {
 	}
 
 	static void logFact(
-			Identifier domain,
-			Identifier fact,
-			Set<Identifier> dependencies,
+			ResourceLocation domain,
+			ResourceLocation fact,
+			Set<ResourceLocation> dependencies,
 			PredicateEvaluation evaluation
 	) {
 		if (!enabled()) {
@@ -150,7 +150,7 @@ final class ContextualDebug {
 			case ContextualPredicate.Entity entity -> "entity slot " + entity.slot() + "=" + describeEntity(state.entities().get(entity.slot()))
 					+ ", predicate=" + entity.entity();
 			case ContextualPredicate.Static staticPredicate -> "static " + staticPredicate.value();
-			case ContextualPredicate.Compound _ -> throw new AssertionError();
+			case ContextualPredicate.Compound unused -> throw new AssertionError();
 		};
 		trace.append(indent).append(detail).append(" -> ").append(result).append('\n');
 		return result;
@@ -185,7 +185,7 @@ final class ContextualDebug {
 		};
 	}
 
-	private static String describeFactValues(Set<Identifier> facts, ContextualState state) {
+	private static String describeFactValues(Set<ResourceLocation> facts, ContextualState state) {
 		var values = new StringJoiner(", ", "{", "}");
 		facts.stream().sorted(IDENTIFIER_ORDER).forEach(id ->
 				values.add(id + "=" + state.facts().getOrDefault(id, false))
@@ -193,7 +193,7 @@ final class ContextualDebug {
 		return values.toString();
 	}
 
-	private static String describeIdentifiers(@Nullable Collection<Identifier> identifiers) {
+	private static String describeIdentifiers(@Nullable Collection<ResourceLocation> identifiers) {
 		if (identifiers == null) {
 			return "<all>";
 		}
@@ -203,7 +203,7 @@ final class ContextualDebug {
 		return result.toString();
 	}
 
-	private static <T> String describeMap(Map<Identifier, T> map, java.util.function.Function<T, String> describer) {
+	private static <T> String describeMap(Map<ResourceLocation, T> map, java.util.function.Function<T, String> describer) {
 		var result = new StringJoiner(", ", "{", "}");
 		map.entrySet().stream()
 				.sorted(Map.Entry.comparingByKey(IDENTIFIER_ORDER))

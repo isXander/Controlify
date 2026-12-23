@@ -8,7 +8,7 @@ package dev.isxander.controlify.api.action;
 
 import dev.isxander.controlify.api.controller.Controller;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Contract;
 
@@ -17,7 +17,7 @@ import java.util.function.Predicate;
 @ApiStatus.NonExtendable
 public interface ActionSpecBuilder {
 	@Contract("_ -> this")
-	ActionSpecBuilder id(Identifier id);
+	ActionSpecBuilder id(ResourceLocation id);
 
 	@Contract("_ -> this")
 	ActionSpecBuilder name(Component name);
@@ -31,7 +31,7 @@ public interface ActionSpecBuilder {
 	/// Accepts IDs from {@link BuiltinActionLayers} or addon IDs registered during {@link ActionEvents#REGISTER_LAYERS}.
 	/// An action in several layers receives input through whichever of them is reachable.
 	@Contract("_ -> this")
-	ActionSpecBuilder layer(Identifier... contexts);
+	ActionSpecBuilder layer(ResourceLocation... contexts);
 
 	@Contract("_ -> this")
 	ActionSpecBuilder shouldExpose(Predicate<Controller> predicate);

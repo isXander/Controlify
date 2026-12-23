@@ -11,7 +11,7 @@ import dev.isxander.controlify.impl.screenop.behaviours.vanilla.ContainerScreenB
 import dev.isxander.controlify.impl.screenop.behaviours.vanilla.ItemSlotControllerAction;
 import net.minecraft.client.gui.ItemSlotMouseAction;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -42,7 +42,7 @@ public abstract class AbstractContainerScreenMixin implements ContainerScreenBeh
 	protected abstract @Nullable SlotWidget getHoveredSlot();
 
 	@Shadow
-	protected abstract void slotClicked(@Nullable SlotWidget slotWidget, int slotId, int buttonNum, ContainerInput containerInput);
+	protected abstract void slotClicked(@Nullable SlotWidget slotWidget, int slotId, int buttonNum, ClickType containerInput);
 
 	@Shadow
 	protected abstract boolean hasClickedOutside(double mx, double my);
@@ -59,7 +59,7 @@ public abstract class AbstractContainerScreenMixin implements ContainerScreenBeh
 	}
 
 	@Override
-	public void controlify$clickSlot(@Nullable Slot slot, int slotId, int button, @NonNull ContainerInput input) {
+	public void controlify$clickSlot(@Nullable Slot slot, int slotId, int button, @NonNull ClickType input) {
 		this.slotClicked(this.controlify$findSlotWidget(slot), slotId, button, input);
 	}
 
@@ -104,7 +104,7 @@ public abstract class AbstractContainerScreenMixin implements ContainerScreenBeh
 			Slot slot,
 			int slotId,
 			int buttonNum,
-			ContainerInput containerInput
+			ClickType containerInput
 	);
 
 	@Shadow
@@ -125,7 +125,7 @@ public abstract class AbstractContainerScreenMixin implements ContainerScreenBeh
 	}
 
 	@Override
-	public void controlify$clickSlot(@Nullable Slot slot, int slotId, int button, @NonNull ContainerInput input) {
+	public void controlify$clickSlot(@Nullable Slot slot, int slotId, int button, @NonNull ClickType input) {
 		this.slotClicked(slot, slotId, button, input);
 	}
 

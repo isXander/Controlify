@@ -11,7 +11,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 final class MappingEntryCodecs {
 
@@ -21,16 +21,16 @@ final class MappingEntryCodecs {
 	).apply(instance, MappingEntryStub::new));
 
 	public static final Codec<MappingEntry.FromButton.ToButton> CODEC_BUTTON_TO_BUTTON = RecordCodecBuilder.create(instance -> instance.group(
-			Identifier.CODEC.fieldOf("from").forGetter(MappingEntry.FromButton.ToButton::sourceInput),
-			Identifier.CODEC.fieldOf("to").forGetter(MappingEntry.FromButton.ToButton::to),
+			ResourceLocation.CODEC.fieldOf("from").forGetter(MappingEntry.FromButton.ToButton::sourceInput),
+			ResourceLocation.CODEC.fieldOf("to").forGetter(MappingEntry.FromButton.ToButton::to),
 			Codec.BOOL.fieldOf("invert").forGetter(MappingEntry.FromButton.ToButton::invert),
 			MapType.CODEC.fieldOf("input_type").forGetter(MappingEntry.FromButton.ToButton::inputType),
 			MapType.CODEC.fieldOf("output_type").forGetter(MappingEntry.FromButton.ToButton::outputType)
 	).apply(instance, MappingEntry.FromButton.ToButton::new));
 
 	public static final Codec<MappingEntry.FromButton.ToAxis> CODEC_BUTTON_TO_AXIS = RecordCodecBuilder.create(instance -> instance.group(
-			Identifier.CODEC.fieldOf("from").forGetter(MappingEntry.FromButton.ToAxis::sourceInput),
-			Identifier.CODEC.fieldOf("to").forGetter(MappingEntry.FromButton.ToAxis::to),
+			ResourceLocation.CODEC.fieldOf("from").forGetter(MappingEntry.FromButton.ToAxis::sourceInput),
+			ResourceLocation.CODEC.fieldOf("to").forGetter(MappingEntry.FromButton.ToAxis::to),
 			Codec.FLOAT.fieldOf("off_state").forGetter(MappingEntry.FromButton.ToAxis::offState),
 			Codec.FLOAT.fieldOf("on_state").forGetter(MappingEntry.FromButton.ToAxis::onState),
 			MapType.CODEC.fieldOf("input_type").forGetter(MappingEntry.FromButton.ToAxis::inputType),
@@ -38,16 +38,16 @@ final class MappingEntryCodecs {
 	).apply(instance, MappingEntry.FromButton.ToAxis::new));
 
 	public static final Codec<MappingEntry.FromAxis.ToButton> CODEC_AXIS_TO_BUTTON = RecordCodecBuilder.create(instance -> instance.group(
-			Identifier.CODEC.fieldOf("from").forGetter(MappingEntry.FromAxis.ToButton::sourceInput),
-			Identifier.CODEC.fieldOf("to").forGetter(MappingEntry.FromAxis.ToButton::to),
+			ResourceLocation.CODEC.fieldOf("from").forGetter(MappingEntry.FromAxis.ToButton::sourceInput),
+			ResourceLocation.CODEC.fieldOf("to").forGetter(MappingEntry.FromAxis.ToButton::to),
 			Codec.FLOAT.fieldOf("threshold").forGetter(MappingEntry.FromAxis.ToButton::threshold),
 			MapType.CODEC.fieldOf("input_type").forGetter(MappingEntry.FromAxis.ToButton::inputType),
 			MapType.CODEC.fieldOf("output_type").forGetter(MappingEntry.FromAxis.ToButton::outputType)
 	).apply(instance, MappingEntry.FromAxis.ToButton::new));
 
 	public static final Codec<MappingEntry.FromAxis.ToAxis> CODEC_AXIS_TO_AXIS = RecordCodecBuilder.create(instance -> instance.group(
-			Identifier.CODEC.fieldOf("from").forGetter(MappingEntry.FromAxis.ToAxis::sourceInput),
-			Identifier.CODEC.fieldOf("to").forGetter(MappingEntry.FromAxis.ToAxis::to),
+			ResourceLocation.CODEC.fieldOf("from").forGetter(MappingEntry.FromAxis.ToAxis::sourceInput),
+			ResourceLocation.CODEC.fieldOf("to").forGetter(MappingEntry.FromAxis.ToAxis::to),
 			Codec.FLOAT.fieldOf("min_in").forGetter(MappingEntry.FromAxis.ToAxis::minIn),
 			Codec.FLOAT.fieldOf("min_out").forGetter(MappingEntry.FromAxis.ToAxis::minOut),
 			Codec.FLOAT.fieldOf("max_in").forGetter(MappingEntry.FromAxis.ToAxis::maxIn),

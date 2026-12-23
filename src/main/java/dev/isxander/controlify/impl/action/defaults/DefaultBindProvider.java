@@ -7,18 +7,18 @@
 package dev.isxander.controlify.impl.action.defaults;
 
 import dev.isxander.controlify.api.action.ActionBinding;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 
 public interface DefaultBindProvider {
 	/// The default bindings for an action; empty when it is unbound by default.
-	List<ActionBinding> getDefaultBindings(Identifier actionId);
+	List<ActionBinding> getDefaultBindings(ResourceLocation actionId);
 
 	/// Whether this provider defines bindings, including an explicit unbinding.
-	default boolean hasDefaultBindings(Identifier actionId) {
+	default boolean hasDefaultBindings(ResourceLocation actionId) {
 		return !this.getDefaultBindings(actionId).isEmpty();
 	}
 
-	DefaultBindProvider EMPTY = _ -> List.of();
+	DefaultBindProvider EMPTY = unused -> List.of();
 }

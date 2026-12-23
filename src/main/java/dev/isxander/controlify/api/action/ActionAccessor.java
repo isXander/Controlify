@@ -8,7 +8,7 @@ package dev.isxander.controlify.api.action;
 
 import dev.isxander.controlify.api.controller.Controller;
 import dev.isxander.controlify.api.controller.input.InputComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;
 
@@ -19,7 +19,7 @@ import java.util.Optional;
 @ApiStatus.NonExtendable
 public interface ActionAccessor {
 	/// The identifier of the action this accessor tries to retrieve
-	Identifier actionId();
+	ResourceLocation actionId();
 
 	/// Try and access this action on a given [InputComponent],
 	/// or null if the action is not registered on the given input component.

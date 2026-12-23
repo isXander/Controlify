@@ -8,13 +8,13 @@ package dev.isxander.controlify.impl.ingame;
 
 import net.minecraft.world.phys.Vec2;
 import org.apache.commons.lang3.Validate;
-import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.Input;
 import net.minecraft.world.entity.player.Input;
 
-public class DualInput extends ClientInput {
-	private final ClientInput input1, input2;
+public class DualInput extends Input {
+	private final Input input1, input2;
 
-	public DualInput(ClientInput input1, ClientInput input2) {
+	public DualInput(Input input1, Input input2) {
 		Validate.isTrue(!(input1 instanceof DualInput), "Cannot nest DualInputs");
 		Validate.isTrue(!(input2 instanceof DualInput), "Cannot nest DualInputs");
 

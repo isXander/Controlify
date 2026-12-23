@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.action.defaults;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.isxander.controlify.api.action.ActionBinding;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Arrays;
 import java.util.List;
@@ -23,7 +23,7 @@ public record LayeredDefaultBindProvider(List<Layer> layers) implements DefaultB
 	}
 
 	@Override
-	public List<ActionBinding> getDefaultBindings(Identifier actionId) {
+	public List<ActionBinding> getDefaultBindings(ResourceLocation actionId) {
 		for (var layer : layers()) {
 			if (layer.provider().hasDefaultBindings(actionId)) return layer.provider().getDefaultBindings(actionId);
 			if (layer.clearBelow()) return List.of();
@@ -32,7 +32,7 @@ public record LayeredDefaultBindProvider(List<Layer> layers) implements DefaultB
 	}
 
 	@Override
-	public boolean hasDefaultBindings(Identifier actionId) {
+	public boolean hasDefaultBindings(ResourceLocation actionId) {
 		return this.layers.stream().anyMatch(layer -> layer.provider().hasDefaultBindings(actionId) || layer.clearBelow());
 	}
 

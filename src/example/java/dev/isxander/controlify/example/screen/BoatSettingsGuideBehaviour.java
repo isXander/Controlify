@@ -14,7 +14,7 @@ import dev.isxander.controlify.example.contextual.BoatSettingsContext;
 import dev.isxander.controlify.example.contextual.BoatSettingsDomain;
 import dev.isxander.controlify.example.settings.BoatSettingsScreen;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 
 import java.util.List;
@@ -38,9 +38,9 @@ public class BoatSettingsGuideBehaviour implements ScreenBehaviour {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, float tickDelta, Controller controller, Runnable next) {
+	public void render(GuiGraphics graphics, float tickDelta, Controller controller, Runnable next) {
 		next.run();
-		this.guide.extractRenderState(graphics, true, false);
+		this.guide.render(graphics, true, false);
 	}
 }
 // #endregion guide-behaviour

@@ -20,7 +20,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Locale;
 
@@ -463,7 +463,7 @@ public final class ControlifyActions {
 			try {
 				String idPath = keyMapping.getName().toLowerCase(Locale.ROOT)
 						.replaceAll("[^a-z0-9/._-]", "_").trim();
-				Identifier id = Identifier.fromNamespaceAndPath(MODDED_ACTION_NAMESPACE, idPath);
+				ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MODDED_ACTION_NAMESPACE, idPath);
 				ActionAccessor action = register(ActionSpec.builder()
 						.id(id)
 						.name(Component.translatable(keyMapping.getName()))

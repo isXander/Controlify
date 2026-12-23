@@ -7,7 +7,7 @@
 package dev.isxander.controlify.example;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 
 public final class ExampleKeyMappings {
@@ -19,11 +19,11 @@ public final class ExampleKeyMappings {
 	public static KeyMapping SETTINGS;
 
 	public static void register() {
-		SETTINGS = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		SETTINGS = KeyBindingHelper.registerKeyMapping(new KeyMapping(
 				"key.examplemod.settings", InputConstants.KEY_B, KeyMapping.Category.MISC));
-		HORN = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		HORN = KeyBindingHelper.registerKeyMapping(new KeyMapping(
 				"key.examplemod.horn", InputConstants.KEY_H, KeyMapping.Category.MISC));
-		ZOOM = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+		ZOOM = KeyBindingHelper.registerKeyMapping(new KeyMapping(
 				"key.examplemod.zoom", InputConstants.KEY_C, KeyMapping.Category.MISC));
 	}
 

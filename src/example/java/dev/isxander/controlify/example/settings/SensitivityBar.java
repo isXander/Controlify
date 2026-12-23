@@ -7,7 +7,7 @@
 package dev.isxander.controlify.example.settings;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -43,12 +43,12 @@ public class SensitivityBar extends AbstractWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float tickDelta/*?}*/) {
+	protected void renderWidget(GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float tickDelta/*?}*/) {
 		int filled = (int) (this.getWidth() * BoatSettings.tiltSensitivity);
 		graphics.fill(this.getX(), this.getY(), this.getRight(), this.getBottom(), 0xFF202020);
 		graphics.fill(this.getX(), this.getY(), this.getX() + filled, this.getBottom(), 0xFF4A90D9);
 		if (this.isFocused()) {
-			graphics.outline(this.getX(), this.getY(), this.getWidth(), this.getHeight(), 0xFFFFFFFF);
+			graphics.renderOutline(this.getX(), this.getY(), this.getWidth(), this.getHeight(), 0xFFFFFFFF);
 		}
 	}
 

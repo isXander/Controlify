@@ -8,7 +8,7 @@ package dev.isxander.controlify.api.action;
 
 import dev.isxander.controlify.api.controller.Controller;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.function.Predicate;
@@ -37,7 +37,7 @@ public interface ActionProxyManager {
 
 	/// Equivalent to {@link #proxyKeyMapping(ActionAccessor, KeyMapping)} using a registered action ID.
 	/// Throws if the action is not registered or the key is already proxied by a different action.
-	default void proxyKeyMapping(Identifier actionId, KeyMapping keyMapping) {
+	default void proxyKeyMapping(ResourceLocation actionId, KeyMapping keyMapping) {
 		proxyKeyMapping(actionId, keyMapping, controller -> false);
 	}
 
@@ -50,5 +50,5 @@ public interface ActionProxyManager {
 	}
 
 	/// Equivalent to {@link #proxyKeyMapping(ActionAccessor, KeyMapping, Predicate)} using an action ID.
-	void proxyKeyMapping(Identifier actionId, KeyMapping keyMapping, Predicate<Controller> toggleCondition);
+	void proxyKeyMapping(ResourceLocation actionId, KeyMapping keyMapping, Predicate<Controller> toggleCondition);
 }

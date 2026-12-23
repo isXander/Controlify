@@ -11,7 +11,7 @@ import dev.isxander.controlify.api.action.ActionLayerMode;
 import dev.isxander.controlify.api.action.Gesture;
 import dev.isxander.controlify.api.input.LogicalInput;
 import dev.isxander.controlify.impl.action.activator.ActivatorConfig;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -42,22 +42,22 @@ public final class BindingConflicts {
 	}
 
 	/// @param bindings the bindings to check, which may be unsaved
-	public record Entry(Identifier action, Set<Identifier> contexts, List<ActionBinding> bindings, ActivatorConfig<?> activator) {
+	public record Entry(ResourceLocation action, Set<ResourceLocation> contexts, List<ActionBinding> bindings, ActivatorConfig<?> activator) {
 	}
 
 	/// Reported on the binding at {@code bindingIndex} of {@code action}, caused by {@code other}'s binding.
-	public record Conflict(Kind kind, Identifier action, int bindingIndex, Identifier other, int otherBindingIndex) {
+	public record Conflict(Kind kind, ResourceLocation action, int bindingIndex, ResourceLocation other, int otherBindingIndex) {
 	}
 
 	/// @param layerOrder every layer, top to bottom
 	public static List<Conflict> find(List<Entry> entries, List<ActionLayer> layerOrder) {
-		Map<Identifier, Integer> position = new HashMap<>();
-		Map<Identifier, ActionLayer> layers = new HashMap<>();
+		Map<ResourceLocation, Integer> position = new HashMap<>();
+		Map<ResourceLocation, ActionLayer> layers = new HashMap<>();
 		for (int i = 0; i < layerOrder.size(); i++) {
 			position.put(layerOrder.get(i).id(), i);
 			layers.put(layerOrder.get(i).id(), layerOrder.get(i));
 		}
-		Map<Identifier, Integer> reach = new HashMap<>();
+		Map<ResourceLocation, Integer> reach = new HashMap<>();
 		for (ActionLayer layer : layerOrder) {
 			reach.put(layer.id(), reach(layer, position, layers));
 		}
@@ -95,7 +95,7 @@ public final class BindingConflicts {
 								conflicts.add(new Conflict(Kind.CONFLICT, a.action(), i, b.action(), j));
 							}
 						} else if (shareContext
-								&& bindingA.input() instanceof LogicalInput.Single(Identifier button)
+								&& bindingA.input() instanceof LogicalInput.Single(ResourceLocation button)
 								&& bindingB.input() instanceof LogicalInput.ModifiedChord chord
 								&& chord.modifiers().contains(button)
 								&& gesturesA.stream().anyMatch(BindingConflicts::firesBeforeRelease)) {
@@ -137,11 +137,11 @@ public final class BindingConflicts {
 	/// Layers are only known to coexist when one requires the other. Sharing a requirement is not enough:
 	/// siblings such as the virtual mouse and regular screen layers both require any screen but never coexist.
 	private static boolean shareTransparently(
-			Set<Identifier> contextsA, Set<Identifier> contextsB,
-			Map<Identifier, Integer> position, Map<Identifier, ActionLayer> layers
+			Set<ResourceLocation> contextsA, Set<ResourceLocation> contextsB,
+			Map<ResourceLocation, Integer> position, Map<ResourceLocation, ActionLayer> layers
 	) {
-		for (Identifier idA : contextsA) {
-			for (Identifier idB : contextsB) {
+		for (ResourceLocation idA : contextsA) {
+			for (ResourceLocation idB : contextsB) {
 				ActionLayer layerA = layers.get(idA);
 				ActionLayer layerB = layers.get(idB);
 				if (layerA == null || layerB == null || idA.equals(idB)) {
@@ -158,11 +158,11 @@ public final class BindingConflicts {
 	}
 
 	/// The layer and everything it transitively requires.
-	private static Set<Identifier> requiredClosure(ActionLayer layer, Map<Identifier, ActionLayer> layers) {
-		Set<Identifier> closure = new HashSet<>(Set.of(layer.id()));
+	private static Set<ResourceLocation> requiredClosure(ActionLayer layer, Map<ResourceLocation, ActionLayer> layers) {
+		Set<ResourceLocation> closure = new HashSet<>(Set.of(layer.id()));
 		Deque<ActionLayer> pending = new ArrayDeque<>(List.of(layer));
 		while (!pending.isEmpty()) {
-			for (Identifier requiredId : pending.pop().requires()) {
+			for (ResourceLocation requiredId : pending.pop().requires()) {
 				ActionLayer required = layers.get(requiredId);
 				if (required != null && closure.add(requiredId)) {
 					pending.push(required);
@@ -174,17 +174,17 @@ public final class BindingConflicts {
 
 	/// Whether some upper context consumes inputs that some lower context would otherwise receive.
 	private static boolean shadows(
-			Set<Identifier> upper, Set<Identifier> lower,
-			Map<Identifier, Integer> position, Map<Identifier, ActionLayer> layers, Map<Identifier, Integer> reach
+			Set<ResourceLocation> upper, Set<ResourceLocation> lower,
+			Map<ResourceLocation, Integer> position, Map<ResourceLocation, ActionLayer> layers, Map<ResourceLocation, Integer> reach
 	) {
-		for (Identifier upperContext : upper) {
+		for (ResourceLocation upperContext : upper) {
 			ActionLayer upperLayer = layers.get(upperContext);
 			if (upperLayer == null || upperLayer.mode() == ActionLayerMode.TRANSPARENT) {
 				continue;
 			}
 			int upperPosition = position.get(upperContext);
 			int upperReach = reach.get(upperContext);
-			for (Identifier lowerContext : lower) {
+			for (ResourceLocation lowerContext : lower) {
 				Integer lowerPosition = position.get(lowerContext);
 				if (lowerPosition != null && upperPosition < lowerPosition && lowerPosition <= upperReach) {
 					return true;
@@ -196,10 +196,10 @@ public final class BindingConflicts {
 
 	/// The position of the lowest layer that can receive input while this layer is active: the nearest
 	/// blocking layer at or below it that is always active alongside it, being itself or one it requires.
-	private static int reach(ActionLayer layer, Map<Identifier, Integer> position, Map<Identifier, ActionLayer> layers) {
+	private static int reach(ActionLayer layer, Map<ResourceLocation, Integer> position, Map<ResourceLocation, ActionLayer> layers) {
 		int layerPosition = position.get(layer.id());
 		int reach = Integer.MAX_VALUE;
-		Set<Identifier> seen = new HashSet<>(Set.of(layer.id()));
+		Set<ResourceLocation> seen = new HashSet<>(Set.of(layer.id()));
 		Deque<ActionLayer> pending = new ArrayDeque<>(List.of(layer));
 		while (!pending.isEmpty()) {
 			ActionLayer alwaysActive = pending.pop();
@@ -207,7 +207,7 @@ public final class BindingConflicts {
 			if (alwaysActive.mode() == ActionLayerMode.BLOCKING && alwaysActivePosition >= layerPosition) {
 				reach = Math.min(reach, alwaysActivePosition);
 			}
-			for (Identifier requiredId : alwaysActive.requires()) {
+			for (ResourceLocation requiredId : alwaysActive.requires()) {
 				ActionLayer required = layers.get(requiredId);
 				if (required != null && seen.add(requiredId)) {
 					pending.push(required);

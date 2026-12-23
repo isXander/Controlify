@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(ClientPacketListener.class)
 public class ClientPacketListenerMixin {
-	@Definition(id = "input", field = "Lnet/minecraft/client/player/LocalPlayer;input:Lnet/minecraft/client/player/ClientInput;")
+	@Definition(id = "input", field = "Lnet/minecraft/client/player/LocalPlayer;input:Lnet/minecraft/client/player/Input;")
 	@Definition(id = "minecraft", field = "Lnet/minecraft/client/multiplayer/ClientPacketListener;minecraft:Lnet/minecraft/client/Minecraft;")
 	@Definition(id = "player", field = "Lnet/minecraft/client/Minecraft;player:Lnet/minecraft/client/player/LocalPlayer;")
 	@Expression("?.minecraft.player.input = ?")
@@ -35,7 +35,7 @@ public class ClientPacketListenerMixin {
 	}
 
 	@Definition(id = "newPlayer", local = @Local(type = LocalPlayer.class, name = "newPlayer"))
-	@Definition(id = "input", field = "Lnet/minecraft/client/player/LocalPlayer;input:Lnet/minecraft/client/player/ClientInput;")
+	@Definition(id = "input", field = "Lnet/minecraft/client/player/LocalPlayer;input:Lnet/minecraft/client/player/Input;")
 	@Expression("newPlayer.input = ?")
 	@Inject(method = "handleRespawn", at = @At(value = "MIXINEXTRAS:EXPRESSION", shift = At.Shift.AFTER))
 	private void overrideRespawnInput(ClientboundRespawnPacket packet, CallbackInfo ci, @Local(name = "newPlayer") LocalPlayer newPlayer) {

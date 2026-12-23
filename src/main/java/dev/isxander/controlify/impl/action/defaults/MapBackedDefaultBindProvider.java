@@ -12,24 +12,24 @@ import com.mojang.serialization.MapCodec;
 import dev.isxander.controlify.api.action.ActionBinding;
 import dev.isxander.controlify.impl.action.ActionCodecs;
 import dev.isxander.controlify.impl.action.ActionSpecRegistryImpl;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Map;
 import java.util.List;
 
-public record MapBackedDefaultBindProvider(Map<Identifier, List<ActionBinding>> map) implements DefaultBindProvider {
+public record MapBackedDefaultBindProvider(Map<ResourceLocation, List<ActionBinding>> map) implements DefaultBindProvider {
 	public static final MapCodec<MapBackedDefaultBindProvider> MAP_CODEC = Codec.simpleMap(
-			Identifier.CODEC, ActionCodecs.BINDING.listOf(),
+			ResourceLocation.CODEC, ActionCodecs.BINDING.listOf(),
 			Keyable.forStrings(() -> ActionSpecRegistryImpl.INSTANCE.getActionSpecs().stream().map(spec -> spec.id().toString()))
 	).xmap(MapBackedDefaultBindProvider::new, MapBackedDefaultBindProvider::map);
 
 	@Override
-	public List<ActionBinding> getDefaultBindings(Identifier actionId) {
+	public List<ActionBinding> getDefaultBindings(ResourceLocation actionId) {
 		return this.map.getOrDefault(actionId, List.of());
 	}
 
 	@Override
-	public boolean hasDefaultBindings(Identifier actionId) {
+	public boolean hasDefaultBindings(ResourceLocation actionId) {
 		return this.map.containsKey(actionId);
 	}
 }

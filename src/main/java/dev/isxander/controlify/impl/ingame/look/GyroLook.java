@@ -15,7 +15,7 @@ import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.controller.capsense.CapSenseComponent;
 import dev.isxander.controlify.impl.controller.gyro.GyroActivation;
 import dev.isxander.controlify.impl.controller.gyro.GyroComponentImpl;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector2fc;
 import org.jspecify.annotations.NonNull;
 
@@ -71,7 +71,7 @@ public final class GyroLook implements LookSource {
 		if (capSense.isEmpty()) {
 			return false;
 		}
-		for (Identifier sensor : settings.touchActivators) {
+		for (ResourceLocation sensor : settings.touchActivators) {
 			if (capSense.get().isTouched(sensor)) {
 				return true;
 			}

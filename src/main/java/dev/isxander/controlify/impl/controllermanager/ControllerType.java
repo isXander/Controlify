@@ -10,28 +10,28 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Optional;
 
 public record ControllerType(
-		Identifier id,
+		ResourceLocation id,
 		Optional<String> friendlyName,
-		Optional<Identifier> mappingId,
+		Optional<ResourceLocation> mappingId,
 		boolean forceJoystick,
 		boolean preventLoading
 ) {
 	public static final ControllerType DEFAULT = new ControllerType(CUtil.rl("default"), Optional.empty(), Optional.empty(), false, false);
 
 	public static final MapCodec<ControllerType> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-			Identifier.CODEC.optionalFieldOf("id", DEFAULT.id()).forGetter(ControllerType::id),
+			ResourceLocation.CODEC.optionalFieldOf("id", DEFAULT.id()).forGetter(ControllerType::id),
 			Codec.STRING.optionalFieldOf("friendly_name").forGetter(ControllerType::friendlyName),
-			Identifier.CODEC.optionalFieldOf("mapping_id").forGetter(ControllerType::mappingId),
+			ResourceLocation.CODEC.optionalFieldOf("mapping_id").forGetter(ControllerType::mappingId),
 			Codec.BOOL.optionalFieldOf("force_joystick", false).forGetter(ControllerType::forceJoystick),
 			Codec.BOOL.optionalFieldOf("prevent_loading", false).forGetter(ControllerType::preventLoading)
 	).apply(instance, ControllerType::new));
 
-	public Identifier getIconSprite() {
+	public ResourceLocation getIconSprite() {
 		return id.withPrefix("controllers/");
 	}
 }

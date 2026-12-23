@@ -26,12 +26,12 @@ import dev.isxander.yacl3.gui.YACLScreen;
 import dev.isxander.yacl3.gui.controllers.ControllerWidget;
 import dev.isxander.yacl3.gui.utils.GuiUtils;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import dev.isxander.controlify.impl.utils.render.GuiPipelines;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -124,7 +124,7 @@ public class BindController implements Controller<List<ActionBinding>> {
 	}
 
 	private Component slotText(int slot) {
-		Identifier fontNamespace = this.controller == null ? ControllerType.DEFAULT.id() : this.controller.info().type().id();
+		ResourceLocation fontNamespace = this.controller == null ? ControllerType.DEFAULT.id() : this.controller.info().type().id();
 		return this.slot(slot)
 				.map(binding -> Controlify.instance().inputFontMapper().getComponentFromBinding(fontNamespace, binding, this.activator.displayGesture(binding)))
 				.orElseGet(() -> Component.literal("-").withStyle(ChatFormatting.DARK_GRAY));
@@ -148,7 +148,7 @@ public class BindController implements Controller<List<ActionBinding>> {
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+		public void render(GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
 			//? if >=26.4 {
 			/*int mouseX = graphics.mouseX();
 			int mouseY = graphics.mouseY();
@@ -160,7 +160,7 @@ public class BindController implements Controller<List<ActionBinding>> {
 			int nameWidth = getDimension().width() - getControlWidth() - getXPadding() * 2;
 			Component shortenedName = Component.literal(GuiUtils.shortenString(name.getString(), textRenderer, nameWidth, "..."))
 					.setStyle(name.getStyle());
-			graphics.text(textRenderer, shortenedName, getDimension().x() + getXPadding(), getTextY(), isAvailable() ? -1 : inactiveColor, true);
+			graphics.drawString(textRenderer, shortenedName, getDimension().x() + getXPadding(), getTextY(), isAvailable() ? -1 : inactiveColor, true);
 
 			for (int slot = 0; slot < SLOTS; slot++) {
 				int x1 = slotX(slot);
@@ -181,7 +181,7 @@ public class BindController implements Controller<List<ActionBinding>> {
 						? Component.literal(GuiUtils.shortenString(text.getString(), textRenderer, slotWidth() - 4, "...")).setStyle(text.getStyle())
 						: text;
 				int textX = x1 + (slotWidth() - textRenderer.width(shortened)) / 2;
-				graphics.text(textRenderer, shortened, textX, getTextY() + 1, isAvailable() ? -1 : inactiveColor, true);
+				graphics.drawString(textRenderer, shortened, textX, getTextY() + 1, isAvailable() ? -1 : inactiveColor, true);
 			}
 		}
 

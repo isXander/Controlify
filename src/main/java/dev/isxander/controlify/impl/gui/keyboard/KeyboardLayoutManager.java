@@ -13,10 +13,10 @@ import dev.isxander.controlify.impl.platform.client.resource.SimpleControlifyRel
 import dev.isxander.controlify.impl.utils.CUtil;
 import dev.isxander.controlify.impl.utils.log.ControlifyLogger;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 
 import java.io.BufferedReader;
 import java.util.Map;
@@ -56,7 +56,7 @@ public class KeyboardLayoutManager implements SimpleControlifyReloadListener<Key
 	}
 
 	private CompletableFuture<Stream<Map.Entry<KeyboardLayoutKey, KeyboardLayout>>> loadLayout(
-			Identifier file, Resource resource, Executor executor
+			ResourceLocation file, Resource resource, Executor executor
 	) {
 		return CompletableFuture.supplyAsync(() -> {
 			KeyboardLayoutKey key = null;
@@ -82,7 +82,7 @@ public class KeyboardLayoutManager implements SimpleControlifyReloadListener<Key
 		}, executor);
 	}
 
-	public KeyboardLayoutWithId getLayout(Identifier layoutId, String languageCode) {
+	public KeyboardLayoutWithId getLayout(ResourceLocation layoutId, String languageCode) {
 		var key = new KeyboardLayoutKey(languageCode, layoutId);
 
 		return Optional.ofNullable(this.layouts.get(key))
@@ -91,21 +91,21 @@ public class KeyboardLayoutManager implements SimpleControlifyReloadListener<Key
 				.orElse(new KeyboardLayoutWithId(FallbackKeyboardLayout.QWERTY, FallbackKeyboardLayout.ID));
 	}
 
-	public KeyboardLayoutWithId getLayout(Identifier layout) {
+	public KeyboardLayoutWithId getLayout(ResourceLocation layout) {
 		String currentLanguage = Minecraft.getInstance().getLanguageManager().getSelected();
 		return getLayout(layout, currentLanguage);
 	}
 
 	@Override
-	public Identifier getReloadId() {
+	public ResourceLocation getReloadId() {
 		return CUtil.rl("keyboard_layout");
 	}
 
-	private static Identifier keyToFile(KeyboardLayoutKey key) {
+	private static ResourceLocation keyToFile(KeyboardLayoutKey key) {
 		return key.layoutId().withPath(PREFIX + "/" + key.layoutId().getPath() + "/" + key.languageCode() + ".json");
 	}
 
-	private static KeyboardLayoutKey fileToKey(Identifier file) {
+	private static KeyboardLayoutKey fileToKey(ResourceLocation file) {
 		try {
 			var components = file.getPath().split("/");
 			var layoutPath = components[2];
@@ -120,14 +120,14 @@ public class KeyboardLayoutManager implements SimpleControlifyReloadListener<Key
 
 	}
 
-	private static Map<Identifier, Resource> listMatchingResources(ResourceManager resourceManager) {
+	private static Map<ResourceLocation, Resource> listMatchingResources(ResourceManager resourceManager) {
 		return resourceManager.listResources(PREFIX, path -> path.getPath().endsWith(".json"));
 	}
 
 	public record Preparations(Map<KeyboardLayoutKey, KeyboardLayout> layouts) {
 	}
 
-	private record KeyboardLayoutKey(String languageCode, Identifier layoutId) {
+	private record KeyboardLayoutKey(String languageCode, ResourceLocation layoutId) {
 		public static final String DEFAULT_LANGUAGE = "en_us";
 
 		public KeyboardLayoutKey withLanguage(String languageCode) {

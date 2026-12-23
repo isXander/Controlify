@@ -17,7 +17,7 @@ import dev.isxander.controlify.impl.contextual.TriggerEffectRule;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.driver.dualsense.DualsenseTriggerEffect;
 import dev.isxander.controlify.impl.input.mapping.GamepadInputs;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
@@ -25,14 +25,14 @@ import java.util.function.Supplier;
 
 public class TriggerEffectInstance<C extends Context> implements ContextualInstance<C> {
 	private final ContextualDomainImpl<C> domain;
-	private final Supplier<RuleEngine<Identifier, TriggerEffectRule>> ruleEngineSupplier;
+	private final Supplier<RuleEngine<ResourceLocation, TriggerEffectRule>> ruleEngineSupplier;
 
 	private DualsenseTriggerEffect leftEffect = DualsenseTriggerEffect.Off.INSTANCE;
 	private DualsenseTriggerEffect rightEffect = DualsenseTriggerEffect.Off.INSTANCE;
 
 	public TriggerEffectInstance(
 			ContextualDomainImpl<C> domain,
-			Supplier<RuleEngine<Identifier, TriggerEffectRule>> ruleEngineSupplier
+			Supplier<RuleEngine<ResourceLocation, TriggerEffectRule>> ruleEngineSupplier
 	) {
 		this.domain = domain;
 		this.ruleEngineSupplier = ruleEngineSupplier;
@@ -42,7 +42,7 @@ public class TriggerEffectInstance<C extends Context> implements ContextualInsta
 	public void update(@NonNull C context) {
 		var controller = (ControllerImpl) context.controller();
 
-		RuleEngine<Identifier, TriggerEffectRule> ruleEngine = this.ruleEngineSupplier.get();
+		RuleEngine<ResourceLocation, TriggerEffectRule> ruleEngine = this.ruleEngineSupplier.get();
 		boolean useTriggerEffects = controller.dualsense()
 				.map(ds -> ds.settings().triggerEffects)
 				.orElse(false);
@@ -87,7 +87,7 @@ public class TriggerEffectInstance<C extends Context> implements ContextualInsta
 			return Trigger.NEITHER;
 		}
 
-		if (action.primaryInput() instanceof LogicalInput.Single(Identifier physicalInput)) {
+		if (action.primaryInput() instanceof LogicalInput.Single(ResourceLocation physicalInput)) {
 			if (GamepadInputs.LEFT_TRIGGER_AXIS.equals(physicalInput)) {
 				return Trigger.LEFT;
 			} else if (GamepadInputs.RIGHT_TRIGGER_AXIS.equals(physicalInput)) {

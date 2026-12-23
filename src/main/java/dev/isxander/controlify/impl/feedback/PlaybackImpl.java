@@ -8,7 +8,7 @@ package dev.isxander.controlify.impl.feedback;
 
 import dev.isxander.controlify.api.feedback.FeedbackEffect;
 import dev.isxander.controlify.api.feedback.Playback;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -18,8 +18,8 @@ import java.util.function.Supplier;
 
 /// The engine's per-playback state. Effect definitions never hold any of this.
 public final class PlaybackImpl implements Playback<Object> {
-	final Identifier eventId;
-	final Identifier effectId;
+	final ResourceLocation eventId;
+	final ResourceLocation effectId;
 	final FeedbackEffect<Object> effect;
 	final FeedbackGroup fallbackGroup;
 	final boolean held;
@@ -46,8 +46,8 @@ public final class PlaybackImpl implements Playback<Object> {
 	private boolean finished;
 
 	PlaybackImpl(
-			Identifier eventId,
-			Identifier effectId,
+			ResourceLocation eventId,
+			ResourceLocation effectId,
 			FeedbackEffect<Object> effect,
 			FeedbackGroup fallbackGroup,
 			boolean held,

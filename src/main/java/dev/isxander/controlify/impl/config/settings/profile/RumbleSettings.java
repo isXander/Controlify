@@ -8,7 +8,7 @@ package dev.isxander.controlify.impl.config.settings.profile;
 
 import dev.isxander.controlify.impl.config.dto.profile.RumbleConfig;
 import dev.isxander.controlify.impl.feedback.FeedbackGroup;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.HashMap;
 import java.util.List;
@@ -16,9 +16,9 @@ import java.util.Map;
 
 public class RumbleSettings {
 	public boolean enabled;
-	public Map<Identifier, Float> vibrationStrengths;
+	public Map<ResourceLocation, Float> vibrationStrengths;
 
-	public RumbleSettings(boolean enabled, Map<Identifier, Float> vibrationStrengths) {
+	public RumbleSettings(boolean enabled, Map<ResourceLocation, Float> vibrationStrengths) {
 		this.enabled = enabled;
 		this.vibrationStrengths = new HashMap<>(vibrationStrengths);
 	}
@@ -32,7 +32,7 @@ public class RumbleSettings {
 	}
 
 
-	public float getStrengthForGroup(Identifier groupId) {
+	public float getStrengthForGroup(ResourceLocation groupId) {
 		return this.vibrationStrengths.getOrDefault(groupId, 1.0f);
 	}
 

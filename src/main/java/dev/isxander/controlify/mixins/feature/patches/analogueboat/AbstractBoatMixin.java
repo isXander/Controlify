@@ -8,7 +8,7 @@ package dev.isxander.controlify.mixins.feature.patches.analogueboat;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.isxander.controlify.impl.boatfix.AnalogBoatInput;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.Boat;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(AbstractBoat.class)
+@Mixin(Boat.class)
 public abstract class AbstractBoatMixin implements AnalogBoatInput {
 	@Shadow private float deltaRotation;
 	@Shadow private boolean inputLeft;
@@ -34,7 +34,7 @@ public abstract class AbstractBoatMixin implements AnalogBoatInput {
 			method = "controlBoat",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/world/entity/vehicle/boat/AbstractBoat;getYRot()F",
+					target = "Lnet/minecraft/world/entity/vehicle/Boat;getYRot()F",
 					ordinal = 0
 			)
 	)
@@ -55,10 +55,10 @@ public abstract class AbstractBoatMixin implements AnalogBoatInput {
 	}
 
 	@ModifyExpressionValue(method = "controlBoat", at = {
-			@At(value = "FIELD", target = "Lnet/minecraft/world/entity/vehicle/boat/AbstractBoat" + ";inputLeft:Z", opcode = Opcodes.GETFIELD, ordinal = 0),
-			@At(value = "FIELD", target = "Lnet/minecraft/world/entity/vehicle/boat/AbstractBoat" + ";inputRight:Z", opcode = Opcodes.GETFIELD, ordinal = 0),
-			@At(value = "FIELD", target = "Lnet/minecraft/world/entity/vehicle/boat/AbstractBoat" + ";inputUp:Z", opcode = Opcodes.GETFIELD, ordinal = 1),
-			@At(value = "FIELD", target = "Lnet/minecraft/world/entity/vehicle/boat/AbstractBoat" + ";inputDown:Z", opcode = Opcodes.GETFIELD, ordinal = 1)
+			@At(value = "FIELD", target = "Lnet/minecraft/world/entity/vehicle/Boat" + ";inputLeft:Z", opcode = Opcodes.GETFIELD, ordinal = 0),
+			@At(value = "FIELD", target = "Lnet/minecraft/world/entity/vehicle/Boat" + ";inputRight:Z", opcode = Opcodes.GETFIELD, ordinal = 0),
+			@At(value = "FIELD", target = "Lnet/minecraft/world/entity/vehicle/Boat" + ";inputUp:Z", opcode = Opcodes.GETFIELD, ordinal = 1),
+			@At(value = "FIELD", target = "Lnet/minecraft/world/entity/vehicle/Boat" + ";inputDown:Z", opcode = Opcodes.GETFIELD, ordinal = 1)
 	})
 	private boolean shouldDoDigitalInput(boolean original) {
 		return !usingAnalogInput && original;

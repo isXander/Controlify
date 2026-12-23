@@ -8,10 +8,10 @@ package dev.isxander.controlify.impl.controller.battery;
 
 import dev.isxander.controlify.impl.controller.ControllerComponent;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class BatteryLevelComponent extends ControllerComponent {
-	public static final Identifier ID = CUtil.rl("battery_level");
+	public static final ResourceLocation ID = CUtil.rl("battery_level");
 
 	private PowerState batteryLevel = new PowerState.Unknown();
 

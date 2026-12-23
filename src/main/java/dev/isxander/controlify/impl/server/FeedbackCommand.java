@@ -17,7 +17,7 @@ import dev.isxander.controlify.impl.server.packets.FeedbackEffectPacket;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
 //? if >=26.4 {
 /*import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.commands.arguments.StringArgument;
@@ -27,7 +27,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 //?}
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 //? if >=26.4 {
 /*import net.minecraft.server.permissions.PermissionCheck;
@@ -60,9 +60,9 @@ public final class FeedbackCommand {
 	private static Pending current;
 
 	private static final class Pending {
-		Identifier effect;
+		ResourceLocation effect;
 		FeedbackEffectPacket.Origin origin;
-		final List<Identifier> groups = new ArrayList<>();
+		final List<ResourceLocation> groups = new ArrayList<>();
 		final Map<String, Float> params = new LinkedHashMap<>();
 		Collection<ServerPlayer> targets;
 	}
@@ -73,7 +73,7 @@ public final class FeedbackCommand {
 	/// The `feedback` subcommand of [ControlifyCommand].
 	public static LiteralArgumentBuilder<CommandSourceStack> build() {
 		// Holds the clauses, and every clause redirects back here.
-		CommandNode<CommandSourceStack> effect = Commands.argument("effect", IdentifierArgument.id())
+		CommandNode<CommandSourceStack> effect = Commands.argument("effect", ResourceLocationArgument.id())
 				.executes(FeedbackCommand::run)
 				.build();
 		// After a group, another group can follow without repeating `groups`.
@@ -122,7 +122,7 @@ public final class FeedbackCommand {
 				.build();
 
 		// `groups a b c`: each group is an identifier, tried after the literal clauses below
-		groups.addChild(Commands.argument("group", IdentifierArgument.id())
+		groups.addChild(Commands.argument("group", ResourceLocationArgument.id())
 				.executes(FeedbackCommand::run)
 				.redirect(groups, FeedbackCommand::addGroup)
 				.build());
@@ -142,7 +142,7 @@ public final class FeedbackCommand {
 	}
 
 	private static CommandSourceStack addGroup(CommandContext<CommandSourceStack> context) {
-		Identifier group = IdentifierArgument.getId(context, "group");
+		ResourceLocation group = ResourceLocationArgument.getId(context, "group");
 		pending(context).groups.add(group);
 		return context.getSource();
 	}
@@ -152,7 +152,7 @@ public final class FeedbackCommand {
 		if (current == null || has(context, "effect")) {
 			current = new Pending();
 			if (has(context, "effect")) {
-				current.effect = IdentifierArgument.getId(context, "effect");
+				current.effect = ResourceLocationArgument.getId(context, "effect");
 			}
 		}
 		return current;
@@ -179,7 +179,7 @@ public final class FeedbackCommand {
 			SidedNetworkApi.S2C().sendPacket(player, FeedbackEffectPacket.CHANNEL, packet);
 		}
 
-		Identifier effect = pending.effect;
+		ResourceLocation effect = pending.effect;
 		int count = targets.size();
 		source.sendSuccess(
 				() -> count == 1
@@ -193,7 +193,7 @@ public final class FeedbackCommand {
 	/// The clause that ends the chain has no redirect after it, so its arguments are only in this context.
 	private static void applyFinalSegment(CommandContext<CommandSourceStack> context, Pending pending) throws CommandSyntaxException {
 		if (has(context, "effect")) {
-			pending.effect = IdentifierArgument.getId(context, "effect");
+			pending.effect = ResourceLocationArgument.getId(context, "effect");
 		}
 		if (has(context, "pos")) {
 			Vec3 pos = Vec3Argument.getVec3(context, "pos");
@@ -203,7 +203,7 @@ public final class FeedbackCommand {
 			pending.origin = new FeedbackEffectPacket.Origin.EntityOrigin(EntityArgument.getEntity(context, "entity").getId());
 		}
 		if (has(context, "group")) {
-			pending.groups.add(IdentifierArgument.getId(context, "group"));
+			pending.groups.add(ResourceLocationArgument.getId(context, "group"));
 		}
 		if (has(context, "name") && has(context, "value")) {
 			pending.params.put(getWord(context, "name"), getFloat(context, "value"));

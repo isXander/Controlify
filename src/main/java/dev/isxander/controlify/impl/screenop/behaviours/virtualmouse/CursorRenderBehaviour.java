@@ -13,12 +13,12 @@ import dev.isxander.controlify.impl.screenop.ScreenContextImpl;
 import dev.isxander.controlify.impl.screenop.VirtualMouseState;
 import dev.isxander.controlify.impl.utils.CUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import dev.isxander.controlify.impl.utils.render.GuiPipelines;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class CursorRenderBehaviour implements ScreenBehaviour {
-	private static final Identifier CURSOR_TEXTURE = CUtil.rl("textures/gui/virtual_mouse.png");
+	private static final ResourceLocation CURSOR_TEXTURE = CUtil.rl("textures/gui/virtual_mouse.png");
 
 	private final ScreenContextImpl<?> context;
 	private final VirtualMouseState mouse;
@@ -29,7 +29,7 @@ public final class CursorRenderBehaviour implements ScreenBehaviour {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, float tickDelta, Controller controller, Runnable next) {
+	public void render(GuiGraphics graphics, float tickDelta, Controller controller, Runnable next) {
 		next.run();
 		if (!context.isCurrentScreen() || !mouse.isEnabled()) {
 			return;

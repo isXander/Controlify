@@ -10,7 +10,7 @@ import dev.isxander.controlify.impl.config.dto.profile.GyroConfig;
 import dev.isxander.controlify.impl.controller.gyro.GyroActivation;
 import dev.isxander.controlify.impl.controller.gyro.GyroSpace;
 import dev.isxander.controlify.impl.input.pipeline.MotionParams;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -30,7 +30,7 @@ public class GyroSettings {
 	public GyroActivation activation;
 	public boolean activeWhileAiming;
 	public float aimMultiplier;
-	public Set<Identifier> touchActivators;
+	public Set<ResourceLocation> touchActivators;
 	public boolean invertPitch;
 	public boolean invertYaw;
 
@@ -48,7 +48,7 @@ public class GyroSettings {
 			GyroActivation activation,
 			boolean activeWhileAiming,
 			float aimMultiplier,
-			Set<Identifier> touchActivators,
+			Set<ResourceLocation> touchActivators,
 			boolean invertPitch,
 			boolean invertYaw
 	) {

@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.gui.keyboard;
 import dev.isxander.controlify.api.action.ActionAccessor;
 import dev.isxander.controlify.impl.action.ControlifyActions;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -23,7 +23,7 @@ import static dev.isxander.controlify.impl.gui.keyboard.KeyboardLayout.KeyFuncti
  * are not available or the layout required is not defined.
  */
 public final class FallbackKeyboardLayout {
-	public static final Identifier ID = CUtil.rl("fallback");
+	public static final ResourceLocation ID = CUtil.rl("fallback");
 
 	public static final KeyboardLayout QWERTY = KeyboardLayout.of(13.0f,
 			List.of(

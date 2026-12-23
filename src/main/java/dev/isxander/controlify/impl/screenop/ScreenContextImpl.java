@@ -21,7 +21,7 @@ import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import dev.isxander.controlify.mixins.feature.screenop.ScreenAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -225,9 +225,9 @@ public final class ScreenContextImpl<T extends Screen> implements ScreenContext<
 		synchronizeFocus();
 	}
 
-	public void extractRenderState(GuiGraphicsExtractor graphics, float tickDelta, Controller controller) {
+	public void render(GuiGraphics graphics, float tickDelta, Controller controller) {
 		observeWidgets();
-		behaviour.extractRenderState(graphics, tickDelta, controller, () -> {
+		behaviour.render(graphics, tickDelta, controller, () -> {
 		});
 		synchronizeFocus();
 	}

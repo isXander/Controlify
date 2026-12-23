@@ -14,7 +14,7 @@ import dev.isxander.controlify.impl.Controlify;
 import dev.isxander.controlify.impl.platform.client.resource.SimpleControlifyReloadListener;
 import dev.isxander.controlify.impl.utils.CUtil;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -30,19 +30,19 @@ public class ControllerMappingManager implements SimpleControlifyReloadListener<
 
 	private static final FileToIdConverter converter = FileToIdConverter.json("controller/mapping");
 
-	private final Map<Identifier, ControllerMapping> mappingById = new HashMap<>();
+	private final Map<ResourceLocation, ControllerMapping> mappingById = new HashMap<>();
 
-	public Optional<ControllerMapping> getMappingById(Identifier id) {
+	public Optional<ControllerMapping> getMappingById(ResourceLocation id) {
 		return Optional.ofNullable(this.mappingById.get(id));
 	}
 
 	@Override
 	public CompletableFuture<Preparations> load(ResourceManager manager, Executor executor) {
 		return CompletableFuture.supplyAsync(() -> {
-			Map<Identifier, Resource> resources = converter.listMatchingResources(manager);
-			Map<Identifier, ControllerMapping> mappingById = new HashMap<>();
+			Map<ResourceLocation, Resource> resources = converter.listMatchingResources(manager);
+			Map<ResourceLocation, ControllerMapping> mappingById = new HashMap<>();
 			resources.forEach((fileId, resource) -> {
-				Identifier id = converter.fileToId(fileId);
+				ResourceLocation id = converter.fileToId(fileId);
 				// A malformed mapping must not stop the others, or the rest of the reload, from loading.
 				parseFile(resource).ifPresentOrElse(
 						mapping -> mappingById.put(id, mapping),
@@ -79,10 +79,10 @@ public class ControllerMappingManager implements SimpleControlifyReloadListener<
 	}
 
 	@Override
-	public Identifier getReloadId() {
+	public ResourceLocation getReloadId() {
 		return CUtil.rl("controller_mapping");
 	}
 
-	public record Preparations(Map<Identifier, ControllerMapping> mappingById) {
+	public record Preparations(Map<ResourceLocation, ControllerMapping> mappingById) {
 	}
 }

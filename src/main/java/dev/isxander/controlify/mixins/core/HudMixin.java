@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 		//? if >=26.4 {
 		//net.minecraft.client.gui.components.PlayerTabOverlay.class
 		//?} else if >=26.2 {
-		//net.minecraft.client.gui.Hud.class
+		//net.minecraft.client.gui.Gui.class
 		//?} else {
 		net.minecraft.client.gui.Gui.class
 		//?}

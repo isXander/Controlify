@@ -16,7 +16,7 @@ import dev.isxander.controlify.impl.action.ControlifyActions;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.utils.HoldRepeatHelper;
 import net.minecraft.client.gui.ComponentPath;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -24,7 +24,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -41,8 +41,8 @@ import java.util.function.Predicate;
  * state between keys.
  */
 public class KeyboardWidget extends AbstractWidget implements ContainerEventHandler, ElementBehaviour {
-	private Identifier currentLayout;
-	private @Nullable Identifier previousLayout;
+	private ResourceLocation currentLayout;
+	private @Nullable ResourceLocation previousLayout;
 
 	private InputTarget inputConsumer;
 
@@ -63,7 +63,7 @@ public class KeyboardWidget extends AbstractWidget implements ContainerEventHand
 	}
 
 	public void updateLayout(KeyboardLayoutWithId layout) {
-		Identifier oldLayoutId = this.getCurrentLayoutId();
+		ResourceLocation oldLayoutId = this.getCurrentLayoutId();
 		@Nullable String oldIdentifier = Optional.ofNullable(getFocused())
 				.map(k -> k.getKey().identifier())
 				.orElse(null);
@@ -71,7 +71,7 @@ public class KeyboardWidget extends AbstractWidget implements ContainerEventHand
 		this.updateLayout(layout, oldIdentifier, oldLayoutId);
 	}
 
-	public void updateLayout(KeyboardLayoutWithId layout, @Nullable String identifierToFocus, @Nullable Identifier oldLayoutChangerToFocus) {
+	public void updateLayout(KeyboardLayoutWithId layout, @Nullable String identifierToFocus, @Nullable ResourceLocation oldLayoutChangerToFocus) {
 		this.previousLayout = this.currentLayout;
 		this.currentLayout = layout.id();
 
@@ -124,7 +124,7 @@ public class KeyboardWidget extends AbstractWidget implements ContainerEventHand
 	}
 
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+	protected void renderWidget(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
 		//? if >=26.4 {
 		/*int mouseX = graphics.mouseX();
 		int mouseY = graphics.mouseY();
@@ -133,13 +133,13 @@ public class KeyboardWidget extends AbstractWidget implements ContainerEventHand
 		for (KeyWidget key : keys) {
 			// vanilla widget render does other stuff like mouse hover update etc
 			// render method of keys are empty - this doesn't actually do any rendering
-			key.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
+			key.render(graphics/*? if <26.4 {*/, mouseX, mouseY, a/*?}*/);
 		}
 
 		// draw in a managed context so we can batch render calls
 		// everything within here is rendered in a single draw call
 		graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0x80000000);
-		graphics.outline(getX(), getY(), getWidth(), getHeight(), 0xFFAAAAAA);
+		graphics.renderOutline(getX(), getY(), getWidth(), getHeight(), 0xFFAAAAAA);
 
 		for (KeyWidget key : keys) {
 			// every key background is rendered into the same vertex buffer to upload at once
@@ -215,11 +215,11 @@ public class KeyboardWidget extends AbstractWidget implements ContainerEventHand
 		return inputConsumer;
 	}
 
-	public Identifier getCurrentLayoutId() {
+	public ResourceLocation getCurrentLayoutId() {
 		return this.currentLayout;
 	}
 
-	public Optional<Identifier> getPreviousLayoutId() {
+	public Optional<ResourceLocation> getPreviousLayoutId() {
 		return Optional.ofNullable(this.previousLayout);
 	}
 

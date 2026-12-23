@@ -25,7 +25,7 @@ import net.minecraft.client.multiplayer.ClientRegistryLayer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.PlaceholderLookupProvider;
@@ -43,20 +43,20 @@ public final class ContextualDomainImpl<C extends Context> implements Contextual
 	private static final FileToIdConverter converter = FileToIdConverter.json(DIRECTORY);
 
 	private final ControlifyLogger logger;
-	private final Identifier id;
+	private final ResourceLocation id;
 	private final CacheSlot<ClientLevel, FactDependencyGraph> resolvedFactGraphs = new CacheSlot<>(this::resolveFactGraph);
 	private ContextualStateContributor<C> contributor = ContextualStateContributor.noop();
 	private volatile Preparations preparations = Preparations.EMPTY;
 	private FactDependencyGraph factGraphWithoutLevel = FactDependencyGraph.empty();
 
-	public ContextualDomainImpl(Identifier id) {
+	public ContextualDomainImpl(ResourceLocation id) {
 		this.id = Objects.requireNonNull(id, "id");
 		this.logger = CUtil.LOGGER.createSubLogger("ContextualDomain " + this.id);
 		this.registerContributor(ContextualStateContributors.COMMON);
 	}
 
 	@Override
-	public @NonNull Identifier id() {
+	public @NonNull ResourceLocation id() {
 		return this.id;
 	}
 
@@ -75,7 +75,7 @@ public final class ContextualDomainImpl<C extends Context> implements Contextual
 	}
 
 	public @NonNull TriggerEffectInstance<C> createTriggerEffectInstance() {
-		RuleSetManager<Identifier, TriggerEffectRule> ruleSetManager = RuleSetManager.TRIGGER_EFFECT_RULES;
+		RuleSetManager<ResourceLocation, TriggerEffectRule> ruleSetManager = RuleSetManager.TRIGGER_EFFECT_RULES;
 
 		return new TriggerEffectInstance<>(this, () -> this.requireRuleEngine(ruleSetManager, "trigger effect"));
 	}
@@ -88,7 +88,7 @@ public final class ContextualDomainImpl<C extends Context> implements Contextual
 	@Override
 	public CompletableFuture<ContextualDomainImpl.Preparations> load(ResourceManager manager, Executor executor) {
 		return CompletableFuture.supplyAsync(() -> {
-			Identifier file = converter.idToFile(this.id);
+			ResourceLocation file = converter.idToFile(this.id);
 			List<Resource> resources = manager.getResourceStack(file);
 
 			if (resources.isEmpty()) {
@@ -99,7 +99,7 @@ public final class ContextualDomainImpl<C extends Context> implements Contextual
 			var lookup = new PlaceholderLookupProvider(RegistryAccess.EMPTY);
 			var ops = lookup.createSerializationContext(JsonOps.INSTANCE);
 
-			var factsMap = new HashMap<Identifier, FactDefinition>();
+			var factsMap = new HashMap<ResourceLocation, FactDefinition>();
 			for (Resource resource : resources) {
 				try (BufferedReader reader = resource.openAsReader()) {
 					JsonElement json = JsonParser.parseReader(reader);
@@ -107,7 +107,7 @@ public final class ContextualDomainImpl<C extends Context> implements Contextual
 					var facts = result.getOrThrow(error -> new IllegalArgumentException("Failed to parse contextual facts: " + error));
 
 					// layers are read from the lowest priority pack up, so the map holds the layers below this one
-					var layer = new HashMap<Identifier, FactDefinition>();
+					var layer = new HashMap<ResourceLocation, FactDefinition>();
 					for (FactDefinition fact : facts) {
 						layer.put(fact.id(), fact.layeredOver(factsMap.get(fact.id())));
 					}
@@ -214,11 +214,11 @@ public final class ContextualDomainImpl<C extends Context> implements Contextual
 	}
 
 	@Override
-	public Identifier getReloadId() {
+	public ResourceLocation getReloadId() {
 		return this.id.withPrefix("contextual/domain/");
 	}
 
-	public ContextualState calculateState(C context, @Nullable Collection<Identifier> requiredFacts) {
+	public ContextualState calculateState(C context, @Nullable Collection<ResourceLocation> requiredFacts) {
 		Objects.requireNonNull(context, "context");
 
 		ContextualStateAccumulator state = new ContextualStateAccumulator();

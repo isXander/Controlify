@@ -11,7 +11,7 @@ import dev.isxander.controlify.impl.controller.ControllerComponent;
 import dev.isxander.controlify.impl.driver.steam.SteamHapticReports;
 import dev.isxander.controlify.impl.feedback.SteamHapticsRenderer;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /// Present on the 2026 Steam Controller, whose haptics are not an audio stream but commands:
 /// tones, ticks, clicks, pulse trains and sweeps, each a small HID output report that the
@@ -20,7 +20,7 @@ import net.minecraft.resources.Identifier;
 /// Rumble is not sent from here. It goes through the ordinary rumble component, which the
 /// driver already turns into this controller's rumble report.
 public class SteamHapticsComponent extends ControllerComponent implements SteamHapticsRenderer.Output {
-	public static final Identifier ID = CUtil.rl("steam_haptics");
+	public static final ResourceLocation ID = CUtil.rl("steam_haptics");
 
 	/// Sends one complete report to the controller.
 	@FunctionalInterface

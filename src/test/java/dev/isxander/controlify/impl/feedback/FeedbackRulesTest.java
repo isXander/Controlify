@@ -10,7 +10,7 @@ import dev.isxander.controlify.impl.contextual.ContextualPredicate;
 import dev.isxander.controlify.impl.contextual.FeedbackRule;
 import dev.isxander.controlify.impl.feedback.FeedbackTestSupport.RecordingRenderer;
 import dev.isxander.controlify.impl.feedback.FeedbackTestSupport.TestServices;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -25,11 +25,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /// How rules choose effects, and how the engine plays several effects for one event.
 class FeedbackRulesTest {
-	private static final Identifier EVENT = id("event");
-	private static final Identifier A = id("a");
-	private static final Identifier B = id("b");
+	private static final ResourceLocation EVENT = id("event");
+	private static final ResourceLocation A = id("a");
+	private static final ResourceLocation B = id("b");
 
-	private static FeedbackRule rule(Identifier event, Identifier effect) {
+	private static FeedbackRule rule(ResourceLocation event, ResourceLocation effect) {
 		return new FeedbackRule(event, new ContextualPredicate.Static(true), effect);
 	}
 

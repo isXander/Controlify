@@ -6,12 +6,12 @@
  */
 package dev.isxander.controlify.impl.ingame.look;
 
-import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.UseAnim;
 
 /// Which items being used count as aiming, for look sources that slow down or change behaviour while aiming.
 final class AimingItems {
 	/// A crossbow is not included: using it loads the bolt rather than aiming.
-	static boolean isAiming(ItemUseAnimation animation) {
+	static boolean isAiming(UseAnim animation) {
 		return switch (animation) {
 			case BOW, TRIDENT, SPEAR, SPYGLASS -> true;
 			default -> false;

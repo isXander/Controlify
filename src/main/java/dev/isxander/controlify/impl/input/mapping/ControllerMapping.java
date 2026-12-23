@@ -9,13 +9,13 @@ package dev.isxander.controlify.impl.input.mapping;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.*;
 
 public record ControllerMapping(
 		List<MappingEntry> mappings,
-		LinkedHashMap<Identifier, DeadzoneGroup> deadzones
+		LinkedHashMap<ResourceLocation, DeadzoneGroup> deadzones
 ) {
 	public static final Codec<ControllerMapping> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			MappingEntry.codec()
@@ -28,7 +28,7 @@ public record ControllerMapping(
 					})
 					.fieldOf("mappings")
 					.forGetter(ControllerMapping::mappings),
-			Codec.unboundedMap(Identifier.CODEC, DeadzoneGroup.CODEC)
+			Codec.unboundedMap(ResourceLocation.CODEC, DeadzoneGroup.CODEC)
 					.xmap(LinkedHashMap::new, map -> map)
 					.validate(groups -> {
 						if (!validateDisjointDeadzoneGroups(groups.values())) {
@@ -76,7 +76,7 @@ public record ControllerMapping(
 
 	public static class Builder {
 		private final List<MappingEntry> mappings = new ArrayList<>();
-		private final LinkedHashMap<Identifier, DeadzoneGroup> deadzones = new LinkedHashMap<>();
+		private final LinkedHashMap<ResourceLocation, DeadzoneGroup> deadzones = new LinkedHashMap<>();
 
 		public Builder putMapping(MappingEntry mapping) {
 			if (mapping == null)

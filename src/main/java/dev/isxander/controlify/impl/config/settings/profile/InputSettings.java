@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.config.settings.profile;
 import dev.isxander.controlify.impl.config.dto.profile.InputConfig;
 import dev.isxander.controlify.impl.ingame.InputCurves;
 import dev.isxander.controlify.api.action.ActionBinding;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.HashMap;
 import java.util.List;
@@ -83,13 +83,13 @@ public class InputSettings {
 
 	public static class BindingsSettings {
 		/// Missing entries inherit the controller default; an empty list explicitly unbinds an action.
-		public Map<Identifier, List<ActionBinding>> bindings;
+		public Map<ResourceLocation, List<ActionBinding>> bindings;
 
-		public BindingsSettings(Map<Identifier, List<ActionBinding>> bindings) {
+		public BindingsSettings(Map<ResourceLocation, List<ActionBinding>> bindings) {
 			this.bindings = new HashMap<>(bindings);
 		}
 
-		public List<ActionBinding> resolve(Identifier actionId, List<ActionBinding> defaultBindings) {
+		public List<ActionBinding> resolve(ResourceLocation actionId, List<ActionBinding> defaultBindings) {
 			return this.bindings.getOrDefault(actionId, defaultBindings);
 		}
 
@@ -112,7 +112,7 @@ public class InputSettings {
 		public InputCurves lookInputCurve;
 		public boolean isLCE;
 		public float defaultDeadzone;
-		private final Map<Identifier, Float> deadzones;
+		private final Map<ResourceLocation, Float> deadzones;
 
 		public SensitivitySettings(
 				float hLookSensitivity,
@@ -124,7 +124,7 @@ public class InputSettings {
 				InputCurves lookInputCurve,
 				boolean isLCE,
 				float defaultDeadzone,
-				Map<Identifier, Float> deadzones
+				Map<ResourceLocation, Float> deadzones
 		) {
 			this.hLookSensitivity = hLookSensitivity;
 			this.vLookSensitivity = vLookSensitivity;
@@ -138,11 +138,11 @@ public class InputSettings {
 			this.deadzones = new HashMap<>(deadzones);
 		}
 
-		public float getDeadzone(Identifier deadzoneGroupId) {
+		public float getDeadzone(ResourceLocation deadzoneGroupId) {
 			return deadzones.getOrDefault(deadzoneGroupId, defaultDeadzone);
 		}
 
-		public void putDeadzone(Identifier deadzoneGroupId, float deadzone) {
+		public void putDeadzone(ResourceLocation deadzoneGroupId, float deadzone) {
 			deadzones.put(deadzoneGroupId, deadzone);
 		}
 
@@ -178,10 +178,10 @@ public class InputSettings {
 	}
 
 	public static class RadialMenuSettings {
-		public List<Identifier> radialActions;
+		public List<ResourceLocation> radialActions;
 		public int radialButtonFocusTimeoutTicks;
 
-		public RadialMenuSettings(List<Identifier> radialActions, int radialButtonFocusTimeoutTicks) {
+		public RadialMenuSettings(List<ResourceLocation> radialActions, int radialButtonFocusTimeoutTicks) {
 			this.radialActions = new ArrayList<>(radialActions);
 			this.radialButtonFocusTimeoutTicks = radialButtonFocusTimeoutTicks;
 		}

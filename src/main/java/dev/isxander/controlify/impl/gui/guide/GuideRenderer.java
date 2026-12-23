@@ -10,13 +10,13 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import org.jspecify.annotations.NonNull;
 
 public final class GuideRenderer {
 	private GuideRenderer() {}
 
-	public static void extractRenderState(GuiGraphicsExtractor graphics, GuideInstanceImpl<?> guideInstance, Minecraft minecraft, boolean bottomAligned, boolean textContrast, int guiScale) {
+	public static void render(GuiGraphics graphics, GuideInstanceImpl<?> guideInstance, Minecraft minecraft, boolean bottomAligned, boolean textContrast, int guiScale) {
 		Window window = minecraft.getWindow();
 		int standardGuiScale = window.getGuiScale();
 		if (guiScale == -1) { // unset
@@ -47,7 +47,7 @@ public final class GuideRenderer {
 		graphics.pose().popMatrix();
 	}
 
-	private static void extractLines(GuiGraphicsExtractor graphics, PrecomputedLines lines, Font font, int width, int height, boolean bottomAligned, boolean rightAligned, boolean textContrast) {
+	private static void extractLines(GuiGraphics graphics, PrecomputedLines lines, Font font, int width, int height, boolean bottomAligned, boolean rightAligned, boolean textContrast) {
 		int safeAreaX = 2;
 		int safeAreaY = 5;
 		int betweenLines = 2;
@@ -69,7 +69,7 @@ public final class GuideRenderer {
 				);
 			}
 
-			graphics.text(font, line.text(), lineX, y, 0xFFFFFFFF, !textContrast);
+			graphics.drawString(font, line.text(), lineX, y, 0xFFFFFFFF, !textContrast);
 
 			y += line.height() + betweenLines;
 		}
@@ -92,8 +92,8 @@ public final class GuideRenderer {
 
 
 		@Override
-		public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
-			GuideRenderer.extractRenderState(graphics, instance, minecraft, bottomAligned, textContrast, guiScale);
+		public void render(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float a/*?}*/) {
+			GuideRenderer.render(graphics, instance, minecraft, bottomAligned, textContrast, guiScale);
 		}
 
 		public void setBottomAligned(boolean bottomAligned) {

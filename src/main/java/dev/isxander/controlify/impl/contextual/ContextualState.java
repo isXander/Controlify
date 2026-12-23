@@ -6,7 +6,7 @@
  */
 package dev.isxander.controlify.impl.contextual;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
@@ -15,9 +15,9 @@ import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import java.util.Map;
 
 public record ContextualState(
-		Map<Identifier, Boolean> facts,
-		Map<Identifier, ItemInstance> items,
-		Map<Identifier, BlockInWorld> blocks,
-		Map<Identifier, Entity> entities
+		Map<ResourceLocation, Boolean> facts,
+		Map<ResourceLocation, ItemInstance> items,
+		Map<ResourceLocation, BlockInWorld> blocks,
+		Map<ResourceLocation, Entity> entities
 ) {
 }

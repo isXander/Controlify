@@ -66,6 +66,9 @@ dependencies {
 
     commonApi(libs.quilt.parsers.json)
 
+    // later Minecraft versions ship it
+    commonCompileOnly(libs.jspecify)
+
     modCompileOnlyApi("dev.isxander:yet-another-config-lib:${property("dep.yacl")}") {
 		exclude(group = "net.fabricmc.fabric-api")
 	}
@@ -212,6 +215,7 @@ tasks.withType<Jar>().configureEach {
 // incremental compilation and anonymous class constructor parameter LVT
 tasks.withType<JavaCompile>().configureEach {
 	options.compilerArgs.add("-parameters")
+	options.compilerArgs.addAll(listOf("-Xmaxerrs", "5000"))
 }
 
 /// Natives in the jar

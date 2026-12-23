@@ -25,7 +25,7 @@ public class SensorProcessorStage implements UnaryEventStage<PhysicalSignal> {
 	private final Map<SensorType, List<SensorProcessor>> processors;
 
 	public SensorProcessorStage() {
-		this(_ -> List.of());
+		this(unused -> List.of());
 	}
 
 	public SensorProcessorStage(Function<SensorType, List<SensorProcessor>> processorFactory) {

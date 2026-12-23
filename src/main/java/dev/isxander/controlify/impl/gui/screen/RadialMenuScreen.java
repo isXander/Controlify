@@ -25,7 +25,7 @@ import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import dev.isxander.controlify.impl.utils.animation.api.Animation;
 import dev.isxander.controlify.impl.utils.animation.api.EasingFunction;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.Renderable;
@@ -39,7 +39,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import dev.isxander.controlify.impl.utils.render.GuiPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
@@ -219,24 +219,24 @@ public class RadialMenuScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
-		super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, delta/*?}*/);
+	public void render(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+		super.render(graphics/*? if <26.4 {*/, mouseX, mouseY, delta/*?}*/);
 
 		if (buttons.length == 0) {
-			graphics.centeredText(font, Component.translatable("controlify.radial_menu.empty"), width / 2, height / 2, -1);
+			graphics.drawCenteredString(font, Component.translatable("controlify.radial_menu.empty"), width / 2, height / 2, -1);
 		}
-		graphics.centeredText(font, footerText, width / 2, height - 39, -1);
+		graphics.drawCenteredString(font, footerText, width / 2, height - 39, -1);
 
 		if (pageCount() > 1) {
 			Component page = getPageTitle();
-			graphics.centeredText(font, page, width / 2, height - 25, -1);
+			graphics.drawCenteredString(font, page, width / 2, height - 25, -1);
 			renderPageDots(graphics);
 
 			Component previous = ActionGlyphs.action(ControlifyActions.GUI_PREV_TAB.actionId());
 			Component next = ActionGlyphs.action(ControlifyActions.GUI_NEXT_TAB.actionId());
 			int pageWidth = font.width(page);
-			graphics.text(font, previous, width / 2 - pageWidth / 2 - font.width(previous) - 8, height - 25, -1);
-			graphics.text(font, next, width / 2 + pageWidth / 2 + 8, height - 25, -1);
+			graphics.drawString(font, previous, width / 2 - pageWidth / 2 - font.width(previous) - 8, height - 25, -1);
+			graphics.drawString(font, next, width / 2 + pageWidth / 2 + 8, height - 25, -1);
 		}
 	}
 
@@ -264,7 +264,7 @@ public class RadialMenuScreen extends Screen {
 		return bonusPages.size() + userPages.size();
 	}
 
-	private void renderPageDots(GuiGraphicsExtractor graphics) {
+	private void renderPageDots(GuiGraphics graphics) {
 		int visibleCount = Math.min(pageCount(), 15);
 		int firstPage = Math.clamp(pageIndex - visibleCount / 2, 0, pageCount() - visibleCount);
 		int totalWidth = visibleCount * 5 - 2;
@@ -301,7 +301,7 @@ public class RadialMenuScreen extends Screen {
 	}
 
 	public class RadialButton implements Renderable, GuiEventListener, NarratableEntry {
-		public static final Identifier TEXTURE = CUtil.rl("textures/gui/radial-buttons.png");
+		public static final ResourceLocation TEXTURE = CUtil.rl("textures/gui/radial-buttons.png");
 
 		private int x, y;
 		private float translateX, translateY;
@@ -317,7 +317,7 @@ public class RadialMenuScreen extends Screen {
 		}
 
 		@Override
-		public void extractRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+		public void render(@NonNull GuiGraphics graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
 			var pose = graphics.pose().pushMatrix();
 			pose.translate(x + translateX, y + translateY);
 			pose.pushMatrix();

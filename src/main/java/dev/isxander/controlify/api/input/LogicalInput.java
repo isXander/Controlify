@@ -6,7 +6,7 @@
  */
 package dev.isxander.controlify.api.input;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Optional;
@@ -25,20 +25,20 @@ import java.util.stream.Stream;
 /// a chord, like `A` + `B`.
 public sealed interface LogicalInput {
 	/// Every physical input this logical input is made of.
-	Set<Identifier> physicalInputs();
+	Set<ResourceLocation> physicalInputs();
 
 	/// A logical input with a direct relationship with a physical input.
-	record Single(Identifier physicalInput) implements LogicalInput {
+	record Single(ResourceLocation physicalInput) implements LogicalInput {
 
 		@Override
-		public Set<Identifier> physicalInputs() {
+		public Set<ResourceLocation> physicalInputs() {
 			return Set.of(this.physicalInput);
 		}
 	}
 
 	/// A logical input that triggers only after all modifiers are already pressed.
 	/// When several chords match a press, the one with the most modifiers wins.
-	record ModifiedChord(Set<Identifier> modifiers, Identifier trigger) implements LogicalInput {
+	record ModifiedChord(Set<ResourceLocation> modifiers, ResourceLocation trigger) implements LogicalInput {
 		/// Keeps the number of chords recognised for each press small.
 		public static final int MAX_MODIFIERS = 2;
 
@@ -50,13 +50,13 @@ public sealed interface LogicalInput {
 		}
 
 		@Override
-		public Set<Identifier> physicalInputs() {
+		public Set<ResourceLocation> physicalInputs() {
 			return Stream.concat(this.modifiers.stream(), Stream.of(this.trigger))
 					.collect(Collectors.toUnmodifiableSet());
 		}
 
 		@ApiStatus.Internal
-		public static Optional<String> validate(Set<Identifier> modifiers, Identifier trigger) {
+		public static Optional<String> validate(Set<ResourceLocation> modifiers, ResourceLocation trigger) {
 			if (modifiers.isEmpty() || modifiers.size() > MAX_MODIFIERS || modifiers.contains(trigger)) {
 				return Optional.of("A chord needs 1 to " + MAX_MODIFIERS
 						+ " modifiers, none of which is the trigger: " + modifiers + " + " + trigger);

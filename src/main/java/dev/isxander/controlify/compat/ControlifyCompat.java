@@ -16,7 +16,7 @@ import dev.isxander.controlify.compat.sodium.screenop.SodiumScreenBehaviours;
 import dev.isxander.controlify.compat.yacl.screenop.YACLScreenBehaviours;
 import dev.isxander.controlify.impl.platform.main.PlatformMainUtil;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 
 import java.util.HashSet;
 import java.util.Set;

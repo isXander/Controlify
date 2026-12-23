@@ -7,30 +7,30 @@
 package dev.isxander.controlify.impl.gui.radial;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import dev.isxander.controlify.impl.utils.render.GuiPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class RadialIconExtractor {
 
-	public static void extract(GuiGraphicsExtractor graphics, RadialIcon icon, int x, int y) {
+	public static void extract(GuiGraphics graphics, RadialIcon icon, int x, int y) {
 		switch (icon.content()) {
-			case RadialIcon.Empty _ -> {}
-			case RadialIcon.Model(Identifier model, boolean enchantGlint) -> extractModel(graphics, model, enchantGlint, x, y);
-			case RadialIcon.Texture(Identifier texture) -> extractTexture(graphics, texture, x, y);
+			case RadialIcon.Empty unused -> {}
+			case RadialIcon.Model(ResourceLocation model, boolean enchantGlint) -> extractModel(graphics, model, enchantGlint, x, y);
+			case RadialIcon.Texture(ResourceLocation texture) -> extractTexture(graphics, texture, x, y);
 		}
 
 		if (icon.overlay() != null) {
-			graphics.text(Minecraft.getInstance().font, icon.overlay(), x, y, -1);
+			graphics.drawString(Minecraft.getInstance().font, icon.overlay(), x, y, -1);
 		}
 	}
 
-	private static void extractModel(GuiGraphicsExtractor graphics, Identifier model, boolean enchantGlint, int x, int y) {
+	private static void extractModel(GuiGraphics graphics, ResourceLocation model, boolean enchantGlint, int x, int y) {
 		ItemStack stack = new ItemStack(Holder.direct(
 			Items.STICK,
 			DataComponentMap.builder()
@@ -42,10 +42,10 @@ public final class RadialIconExtractor {
 					.build()
 		));
 
-		graphics.item(stack, x, y);
+		graphics.renderItem(stack, x, y);
 	}
 
-	private static void extractTexture(GuiGraphicsExtractor graphics, Identifier texture, int x, int y) {
+	private static void extractTexture(GuiGraphics graphics, ResourceLocation texture, int x, int y) {
 		var pose = graphics.pose().pushMatrix();
 		pose.translate(x, y);
 		pose.scale(0.88f, 0.88f);

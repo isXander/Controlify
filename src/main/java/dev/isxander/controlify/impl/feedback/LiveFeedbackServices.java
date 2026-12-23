@@ -23,7 +23,7 @@ import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import dev.isxander.yacl3.gui.YACLScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -39,7 +39,7 @@ public final class LiveFeedbackServices implements FeedbackServices {
 	/// The in-game state rules are matched against. It is calculated at most once per game
 	/// tick, by the first event in that tick that has rules, and shared by the rest.
 	private @Nullable ContextualState ruleState;
-	private @Nullable RuleEngine<Identifier, FeedbackRule> ruleStateRules;
+	private @Nullable RuleEngine<ResourceLocation, FeedbackRule> ruleStateRules;
 	private long ruleStateTick;
 
 	public LiveFeedbackServices(ControllerImpl controller) {
@@ -60,13 +60,13 @@ public final class LiveFeedbackServices implements FeedbackServices {
 	}
 
 	@Override
-	public boolean feltWhilePaused(Identifier effectId, FeedbackGroup fallback) {
+	public boolean feltWhilePaused(ResourceLocation effectId, FeedbackGroup fallback) {
 		return Controlify.instance().feedbackGroupManager().groups()
 				.membership(effectId, fallback).groups().contains(GUI_GROUP);
 	}
 
 	@Override
-	public Mixing mixing(Identifier effectId, FeedbackGroup fallback) {
+	public Mixing mixing(ResourceLocation effectId, FeedbackGroup fallback) {
 		FeedbackGroups.Membership membership = Controlify.instance().feedbackGroupManager().groups()
 				.membership(effectId, fallback);
 		return new Mixing(this.controller.settings().rumble.strengthMultiplier(membership.groups()), membership.rank());
@@ -102,10 +102,10 @@ public final class LiveFeedbackServices implements FeedbackServices {
 	}
 
 	@Override
-	public List<Identifier> select(FeedbackEventImpl<?> event) {
+	public List<ResourceLocation> select(FeedbackEventImpl<?> event) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ContextualDomainImpl<InGameContext> domain = ContextualDomains.INSTANCE.inGame();
-		RuleEngine<Identifier, FeedbackRule> rules = minecraft.player == null || minecraft.level == null
+		RuleEngine<ResourceLocation, FeedbackRule> rules = minecraft.player == null || minecraft.level == null
 				? null
 				: RuleSetManager.FEEDBACK_RULES.getRuleEngine(minecraft.level, domain.id()).orElse(null);
 		if (rules == null) {
@@ -132,7 +132,7 @@ public final class LiveFeedbackServices implements FeedbackServices {
 	}
 
 	@Override
-	public @Nullable FeedbackEffect<Object> findEffect(Identifier effectId, Identifier eventId) {
+	public @Nullable FeedbackEffect<Object> findEffect(ResourceLocation effectId, ResourceLocation eventId) {
 		return FeedbackRegistryImpl.INSTANCE.find(effectId, eventId);
 	}
 }

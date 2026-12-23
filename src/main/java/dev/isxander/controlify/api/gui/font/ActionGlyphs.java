@@ -9,7 +9,7 @@ package dev.isxander.controlify.api.gui.font;
 import dev.isxander.controlify.api.action.ActionAccessor;
 import dev.isxander.controlify.impl.gui.font.ActionGlyphsImpl;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /// Creates text components whose glyphs are resolved by each receiving Controlify client.
 ///
@@ -26,12 +26,12 @@ public final class ActionGlyphs {
 
 	/// Creates a glyph component for an action, regardless of the client's current input mode.
 	/// Without a selected controller or Controlify, the keybind text is displayed instead;
-	/// use {@link #actionWithFallback(Identifier, Component)} for a readable alternative.
-	public static Component action(Identifier action) {
+	/// use {@link #actionWithFallback(ResourceLocation, Component)} for a readable alternative.
+	public static Component action(ResourceLocation action) {
 		return ActionGlyphsImpl.action(action);
 	}
 
-	/// Equivalent to {@link #action(Identifier)}, using only the accessor's action identifier.
+	/// Equivalent to {@link #action(ResourceLocation)}, using only the accessor's action identifier.
 	/// This does not resolve or retain a controller-specific action instance.
 	public static Component action(ActionAccessor action) {
 		return action(action.actionId());
@@ -41,11 +41,11 @@ public final class ActionGlyphs {
 	/// Controlify clients select the glyph branch regardless of their current input mode.
 	/// This fallback does not handle missing actions, unbound actions, or a missing controller.
 	/// Both alternatives are included in the serialized component.
-	public static Component actionWithFallback(Identifier action, Component fallback) {
+	public static Component actionWithFallback(ResourceLocation action, Component fallback) {
 		return ActionGlyphsImpl.actionWithFallback(action, fallback);
 	}
 
-	/// Equivalent to {@link #actionWithFallback(Identifier, Component)}, using the accessor's identifier.
+	/// Equivalent to {@link #actionWithFallback(ResourceLocation, Component)}, using the accessor's identifier.
 	public static Component actionWithFallback(ActionAccessor action, Component fallback) {
 		return actionWithFallback(action.actionId(), fallback);
 	}
@@ -55,11 +55,11 @@ public final class ActionGlyphs {
 	/// should show an ordinary keybind or text to keyboard and mouse users.
 	/// This fallback does not handle missing or unbound actions.
 	/// Both alternatives are included in the serialized component.
-	public static Component actionWithActiveFallback(Identifier action, Component fallback) {
+	public static Component actionWithActiveFallback(ResourceLocation action, Component fallback) {
 		return ActionGlyphsImpl.actionWithActiveFallback(action, fallback);
 	}
 
-	/// Equivalent to {@link #actionWithActiveFallback(Identifier, Component)}, using the accessor's identifier.
+	/// Equivalent to {@link #actionWithActiveFallback(ResourceLocation, Component)}, using the accessor's identifier.
 	public static Component actionWithActiveFallback(ActionAccessor action, Component fallback) {
 		return actionWithActiveFallback(action.actionId(), fallback);
 	}

@@ -8,7 +8,7 @@ package dev.isxander.controlify.impl.input.mapping;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Collection;
 
@@ -16,11 +16,11 @@ public final class Inputs {
 	private Inputs() {
 	}
 
-	public static MutableComponent getInputComponent(Identifier input) {
+	public static MutableComponent getInputComponent(ResourceLocation input) {
 		return Component.translatable("controlify.input." + input.getNamespace() + "." + input.getPath());
 	}
 
-	public static MutableComponent getInputComponentAnd(Collection<Identifier> inputs) {
+	public static MutableComponent getInputComponentAnd(Collection<ResourceLocation> inputs) {
 		if (inputs.isEmpty())
 			return Component.empty();
 

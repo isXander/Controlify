@@ -7,9 +7,9 @@
 package dev.isxander.controlify.impl.platform.client;
 
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 @FunctionalInterface
 public interface HudRenderLayer {
-	void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+	void render(GuiGraphics graphics, DeltaTracker deltaTracker);
 }

@@ -6,7 +6,7 @@
  */
 package dev.isxander.controlify.impl.contextual;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -30,20 +30,20 @@ import java.util.concurrent.ConcurrentHashMap;
 /// So is a fact's reference to itself: it reads the value contributed under its own ID, before
 /// the fact's definition replaces it.
 public final class FactDependencyGraph {
-	private static final Comparator<Identifier> IDENTIFIER_ORDER = Comparator.comparing(Identifier::toString);
+	private static final Comparator<ResourceLocation> IDENTIFIER_ORDER = Comparator.comparing(ResourceLocation::toString);
 	private static final FactDependencyGraph EMPTY = new FactDependencyGraph(Map.of(), Map.of(), List.of(), Set.of());
 
-	private final Map<Identifier, FactDefinition> definitions;
-	private final Map<Identifier, Set<Identifier>> dependencies;
-	private final List<Identifier> evaluationOrder;
-	private final Set<Identifier> externalDependencies;
-	private final Map<Set<Identifier>, List<Identifier>> evaluationPlans = new ConcurrentHashMap<>();
+	private final Map<ResourceLocation, FactDefinition> definitions;
+	private final Map<ResourceLocation, Set<ResourceLocation>> dependencies;
+	private final List<ResourceLocation> evaluationOrder;
+	private final Set<ResourceLocation> externalDependencies;
+	private final Map<Set<ResourceLocation>, List<ResourceLocation>> evaluationPlans = new ConcurrentHashMap<>();
 
 	private FactDependencyGraph(
-			Map<Identifier, FactDefinition> definitions,
-			Map<Identifier, Set<Identifier>> dependencies,
-			List<Identifier> evaluationOrder,
-			Set<Identifier> externalDependencies
+			Map<ResourceLocation, FactDefinition> definitions,
+			Map<ResourceLocation, Set<ResourceLocation>> dependencies,
+			List<ResourceLocation> evaluationOrder,
+			Set<ResourceLocation> externalDependencies
 	) {
 		this.definitions = definitions;
 		this.dependencies = dependencies;
@@ -63,7 +63,7 @@ public final class FactDependencyGraph {
 		Objects.requireNonNull(factDefinitions, "factDefinitions");
 
 		// put all definitions in a map
-		Map<Identifier, FactDefinition> definitions = new LinkedHashMap<>();
+		Map<ResourceLocation, FactDefinition> definitions = new LinkedHashMap<>();
 		for (FactDefinition definition : factDefinitions) {
 			Objects.requireNonNull(definition, "factDefinition");
 			Objects.requireNonNull(definition.id(), "factDefinition.id");
@@ -79,16 +79,16 @@ public final class FactDependencyGraph {
 		}
 
 		// get dependencies of each fact in a stable order
-		Map<Identifier, Set<Identifier>> dependencies = new LinkedHashMap<>();
+		Map<ResourceLocation, Set<ResourceLocation>> dependencies = new LinkedHashMap<>();
 		for (FactDefinition definition : definitions.values()) {
-			List<Identifier> sortedDependencies = new ArrayList<>(definition.predicate().factDependencies());
+			List<ResourceLocation> sortedDependencies = new ArrayList<>(definition.predicate().factDependencies());
 			sortedDependencies.sort(IDENTIFIER_ORDER); // ensure stable order
 			dependencies.put(definition.id(), Collections.unmodifiableSet(new LinkedHashSet<>(sortedDependencies)));
 		}
 
 		// compile evaluation order for dependencies
 		Compiler compiler = new Compiler(definitions, dependencies);
-		for (Identifier id : definitions.keySet()) {
+		for (ResourceLocation id : definitions.keySet()) {
 			compiler.visit(id); // throws CyclicFactDependencyException
 		}
 
@@ -100,38 +100,38 @@ public final class FactDependencyGraph {
 		);
 	}
 
-	public Map<Identifier, FactDefinition> definitions() {
+	public Map<ResourceLocation, FactDefinition> definitions() {
 		return this.definitions;
 	}
 
 	/// Direct fact references for each data-defined fact, including source-fact references.
-	public Map<Identifier, Set<Identifier>> dependencies() {
+	public Map<ResourceLocation, Set<ResourceLocation>> dependencies() {
 		return this.dependencies;
 	}
 
 	/// Data-defined fact ids ordered so every data-defined dependency precedes its consumer.
-	public List<Identifier> evaluationOrder() {
+	public List<ResourceLocation> evaluationOrder() {
 		return this.evaluationOrder;
 	}
 
 	/// Referenced facts which must be supplied by contributors: those with no data definition, and
 	/// those whose definition references itself.
-	public Set<Identifier> externalDependencies() {
+	public Set<ResourceLocation> externalDependencies() {
 		return this.externalDependencies;
 	}
 
 	/// Resolves required data-defined facts and their transitive dependencies on top of a source state.
-	public ContextualState evaluate(ContextualStateAccumulator state, @Nullable Collection<Identifier> requiredFacts) {
+	public ContextualState evaluate(ContextualStateAccumulator state, @Nullable Collection<ResourceLocation> requiredFacts) {
 		return this.evaluate(state, requiredFacts, null);
 	}
 
 	ContextualState evaluate(
 			ContextualStateAccumulator state,
-			@Nullable Collection<Identifier> requiredFacts,
-			@Nullable Identifier debugDomain
+			@Nullable Collection<ResourceLocation> requiredFacts,
+			@Nullable ResourceLocation debugDomain
 	) {
 		ContextualState view = state.view();
-		for (Identifier id : this.evaluationPlan(requiredFacts)) {
+		for (ResourceLocation id : this.evaluationPlan(requiredFacts)) {
 			FactDefinition definition = this.definitions().get(id);
 			if (debugDomain != null && ContextualDebug.enabled()) {
 				ContextualDebug.PredicateEvaluation evaluation = ContextualDebug.evaluatePredicate(definition.predicate(), view);
@@ -144,7 +144,7 @@ public final class FactDependencyGraph {
 		return state.snapshot();
 	}
 
-	private List<Identifier> evaluationPlan(@Nullable Collection<Identifier> requiredFacts) {
+	private List<ResourceLocation> evaluationPlan(@Nullable Collection<ResourceLocation> requiredFacts) {
 		if (requiredFacts == null) {
 			return this.evaluationOrder;
 		}
@@ -155,10 +155,10 @@ public final class FactDependencyGraph {
 		return this.evaluationPlans.computeIfAbsent(Set.copyOf(requiredFacts), this::createEvaluationPlan);
 	}
 
-	private List<Identifier> createEvaluationPlan(Set<Identifier> requiredFacts) {
-		Set<Identifier> requiredClosure = new HashSet<>(requiredFacts);
+	private List<ResourceLocation> createEvaluationPlan(Set<ResourceLocation> requiredFacts) {
+		Set<ResourceLocation> requiredClosure = new HashSet<>(requiredFacts);
 		for (int index = this.evaluationOrder.size() - 1; index >= 0; index--) {
-			Identifier id = this.evaluationOrder.get(index);
+			ResourceLocation id = this.evaluationOrder.get(index);
 			if (requiredClosure.contains(id)) {
 				requiredClosure.addAll(this.dependencies.get(id));
 			}
@@ -170,29 +170,29 @@ public final class FactDependencyGraph {
 	}
 
 	private static final class Compiler {
-		private final Map<Identifier, FactDefinition> definitions;
-		private final Map<Identifier, Set<Identifier>> dependencies;
-		private final Map<Identifier, VisitState> visitStates = new HashMap<>();
-		private final List<Identifier> path = new ArrayList<>();
-		private final List<Identifier> evaluationOrder = new ArrayList<>();
-		private final Set<Identifier> externalDependencies = new LinkedHashSet<>();
+		private final Map<ResourceLocation, FactDefinition> definitions;
+		private final Map<ResourceLocation, Set<ResourceLocation>> dependencies;
+		private final Map<ResourceLocation, VisitState> visitStates = new HashMap<>();
+		private final List<ResourceLocation> path = new ArrayList<>();
+		private final List<ResourceLocation> evaluationOrder = new ArrayList<>();
+		private final Set<ResourceLocation> externalDependencies = new LinkedHashSet<>();
 
 		private Compiler(
-				Map<Identifier, FactDefinition> definitions,
-				Map<Identifier, Set<Identifier>> dependencies
+				Map<ResourceLocation, FactDefinition> definitions,
+				Map<ResourceLocation, Set<ResourceLocation>> dependencies
 		) {
 			this.definitions = definitions;
 			this.dependencies = dependencies;
 		}
 
-		private void visit(Identifier id) throws CyclicFactDependencyException {
+		private void visit(ResourceLocation id) throws CyclicFactDependencyException {
 			VisitState state = this.visitStates.get(id);
 			if (state == VisitState.VISITED) {
 				return;
 			}
 			if (state == VisitState.VISITING) {
 				int cycleStart = this.path.indexOf(id);
-				List<Identifier> cycle = new ArrayList<>(this.path.subList(cycleStart, this.path.size()));
+				List<ResourceLocation> cycle = new ArrayList<>(this.path.subList(cycleStart, this.path.size()));
 				cycle.add(id);
 				throw new CyclicFactDependencyException(cycle);
 			}
@@ -200,7 +200,7 @@ public final class FactDependencyGraph {
 			this.visitStates.put(id, VisitState.VISITING);
 			this.path.add(id);
 
-			for (Identifier dependency : this.dependencies.get(id)) {
+			for (ResourceLocation dependency : this.dependencies.get(id)) {
 				if (dependency.equals(id)) {
 					// the contributed value, which the definition reads before replacing it
 					this.externalDependencies.add(dependency);

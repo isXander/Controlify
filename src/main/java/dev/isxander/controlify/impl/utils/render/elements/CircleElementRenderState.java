@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.utils.render.elements;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.isxander.controlify.impl.utils.render.BaseRenderState;
 import dev.isxander.controlify.impl.utils.render.CGuiElementRenderState;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.NonNull;
 
@@ -46,7 +46,7 @@ public record CircleElementRenderState(
 	}
 
 	public static CircleElementRenderState outline(
-			GuiGraphicsExtractor graphics,
+			GuiGraphics graphics,
 			float originX, float originY,
 			float radius, float thickness,
 			int color
@@ -65,7 +65,7 @@ public record CircleElementRenderState(
 	}
 
 	public static CircleElementRenderState filled(
-			GuiGraphicsExtractor graphics,
+			GuiGraphics graphics,
 			float originX, float originY,
 			float radius, int color
 	) {

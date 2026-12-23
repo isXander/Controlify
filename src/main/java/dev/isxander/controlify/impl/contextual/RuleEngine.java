@@ -6,7 +6,7 @@
  */
 package dev.isxander.controlify.impl.contextual;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -24,13 +24,13 @@ import java.util.function.Predicate;
 /// not match does not consume its key, allowing a lower-priority fallback for that key to match.
 public final class RuleEngine<K, R extends Rule<K>> {
 	private final List<R> rules;
-	private final Set<Identifier> factDependencies;
+	private final Set<ResourceLocation> factDependencies;
 
 	public RuleEngine(List<? extends R> rules) {
 		Objects.requireNonNull(rules, "rules");
 
 		List<R> copiedRules = new ArrayList<>(rules.size());
-		Set<Identifier> factDependencies = new LinkedHashSet<>();
+		Set<ResourceLocation> factDependencies = new LinkedHashSet<>();
 		for (R rule : rules) {
 			Objects.requireNonNull(rule, "rule");
 			Objects.requireNonNull(rule.key(), "rule.key");
@@ -47,7 +47,7 @@ public final class RuleEngine<K, R extends Rule<K>> {
 		return this.rules;
 	}
 
-	public Set<Identifier> factDependencies() {
+	public Set<ResourceLocation> factDependencies() {
 		return this.factDependencies;
 	}
 
@@ -110,6 +110,6 @@ public final class RuleEngine<K, R extends Rule<K>> {
 	}
 
 	public List<R> evaluate(ContextualState state) {
-		return this.evaluate(state, _ -> true);
+		return this.evaluate(state, unused -> true);
 	}
 }

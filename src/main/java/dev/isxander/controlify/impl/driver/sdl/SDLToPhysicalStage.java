@@ -15,7 +15,7 @@ import dev.isxander.controlify.impl.input.signal.PhysicalSignal;
 import dev.isxander.controlify.api.utils.event.EventSink;
 import dev.isxander.controlify.api.utils.event.EventStage;
 import dev.isxander.sdl.*;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -67,10 +67,10 @@ public class SDLToPhysicalStage implements EventStage<SDLControllerEvent, Physic
 						positive -> JoystickInputs.axis(index, positive), downstream);
 			}
 
-			case SDLControllerEvent.JoyButton(_, long timeNanos, byte button, boolean down) ->
+			case SDLControllerEvent.JoyButton(var unused, long timeNanos, byte button, boolean down) ->
 				downstream.accept(new PhysicalInputSignal.ButtonChanged(timeNanos, JoystickInputs.button(Byte.toUnsignedInt(button)), down));
 
-			case SDLControllerEvent.JoyHat(_, long timeNanos, byte hat, byte value) -> {
+			case SDLControllerEvent.JoyHat(var unused2, long timeNanos, byte hat, byte value) -> {
 				int index = Byte.toUnsignedInt(hat);
 				byte previous = this.prevHatValues[index];
 				this.prevHatValues[index] = value;
@@ -94,29 +94,29 @@ public class SDLToPhysicalStage implements EventStage<SDLControllerEvent, Physic
 				}
 			}
 
-			case SDLControllerEvent.GamepadAxis(_, long timeNanos, byte axis, short value) -> {
+			case SDLControllerEvent.GamepadAxis(var unused3, long timeNanos, byte axis, short value) -> {
 				int index = Byte.toUnsignedInt(axis);
 				emitSplitAxis(timeNanos, this.prevGamepadAxisValues, index, normaliseAxis(value),
 						positive -> SDLInputConversions.getGamepadAxis(index, positive), downstream);
 			}
 
-			case SDLControllerEvent.GamepadButton(_, long timeNanos, byte button, boolean down) -> {
-				Identifier input = SDLInputConversions.getGamepadButton(button);
+			case SDLControllerEvent.GamepadButton(var unused4, long timeNanos, byte button, boolean down) -> {
+				ResourceLocation input = SDLInputConversions.getGamepadButton(button);
 				if (input != null) {
 					downstream.accept(new PhysicalInputSignal.ButtonChanged(timeNanos, input, down));
 				}
 			}
 
-			case SDLControllerEvent.GamepadCapSense(_, long timeNanos, byte capsense, boolean down) -> {
-				Identifier input = SDLInputConversions.getGamepadCapSense(Byte.toUnsignedInt(capsense));
+			case SDLControllerEvent.GamepadCapSense(var unused5, long timeNanos, byte capsense, boolean down) -> {
+				ResourceLocation input = SDLInputConversions.getGamepadCapSense(Byte.toUnsignedInt(capsense));
 				if (input != null) {
 					downstream.accept(new PhysicalInputSignal.CapSenseChanged(timeNanos, input, down));
 				}
 			}
 
-			case SDLControllerEvent.GamepadTouchpad(_, long timeNanos, var action, int touchpad, int finger, _, _, _) -> {
+			case SDLControllerEvent.GamepadTouchpad(var unused6, long timeNanos, var action, int touchpad, int finger, var unused7, var unused8, var unused9) -> {
 				// Touchpad touch is a capsense sensor: touched while at least one finger is down.
-				Set<Integer> fingers = this.touchpadFingers.computeIfAbsent(touchpad, _ -> new HashSet<>());
+				Set<Integer> fingers = this.touchpadFingers.computeIfAbsent(touchpad, unused10 -> new HashSet<>());
 				switch (action) {
 					case DOWN -> {
 						boolean wasEmpty = fingers.isEmpty();
@@ -135,7 +135,7 @@ public class SDLToPhysicalStage implements EventStage<SDLControllerEvent, Physic
 				}
 			}
 
-			case SDLControllerEvent.GamepadSensor(_, long timeNanos, int sensor, float x, float y, float z, long sensorTimestamp) -> {
+			case SDLControllerEvent.GamepadSensor(var unused11, long timeNanos, int sensor, float x, float y, float z, long sensorTimestamp) -> {
 				SensorType sensorType = SDLInputConversions.getSensorType(sensor);
 				if (sensorType != null) {
 					downstream.accept(new PhysicalSensorSignal(timeNanos, sensorTimestamp, sensorType, x, y, z));
@@ -151,7 +151,7 @@ public class SDLToPhysicalStage implements EventStage<SDLControllerEvent, Physic
 	/// so downstream radial deadzones never observe a transiently collapsed magnitude.
 	private static void emitSplitAxis(
 			long timeNanos, float[] prevValues, int index, float normalisedValue,
-			Function<Boolean, @Nullable Identifier> halfAxis,
+			Function<Boolean, @Nullable ResourceLocation> halfAxis,
 			EventSink<? super PhysicalSignal> downstream
 	) {
 		float prevNormalisedValue = prevValues[index];
@@ -160,13 +160,13 @@ public class SDLToPhysicalStage implements EventStage<SDLControllerEvent, Physic
 		boolean positive = normalisedValue > 0;
 		boolean prevPositive = prevNormalisedValue > 0;
 
-		Identifier input = halfAxis.apply(positive);
+		ResourceLocation input = halfAxis.apply(positive);
 		if (input != null) {
 			downstream.accept(new PhysicalInputSignal.AxisMoved(timeNanos, input, Math.abs(normalisedValue)));
 		}
 
 		if (prevPositive != positive) {
-			Identifier prevInput = halfAxis.apply(prevPositive);
+			ResourceLocation prevInput = halfAxis.apply(prevPositive);
 			if (prevInput != null && !prevInput.equals(input)) {
 				downstream.accept(new PhysicalInputSignal.AxisMoved(timeNanos, prevInput, 0f));
 			}

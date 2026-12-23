@@ -10,7 +10,7 @@ import dev.isxander.controlify.api.contextual.*;
 import dev.isxander.controlify.impl.platform.client.PlatformClientUtil;
 import dev.isxander.controlify.impl.utils.CUtil;
 import dev.isxander.controlify.impl.utils.event.EventBus;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
@@ -47,7 +47,7 @@ public final class ContextualDomains implements ContextualDomainRegistry {
 	}
 
 	@Override
-	public <C extends Context> @NonNull ContextualDomainImpl<C> register(@NonNull Identifier domainId) {
+	public <C extends Context> @NonNull ContextualDomainImpl<C> register(@NonNull ResourceLocation domainId) {
 		if (this.locked) {
 			throw new IllegalStateException("Contextual domains must be registered during REGISTER_DOMAINS");
 		}
@@ -61,7 +61,7 @@ public final class ContextualDomains implements ContextualDomainRegistry {
 	}
 
 	@Override
-	public <C extends Context> @NonNull ContextualDomainImpl<C> register(@NonNull Identifier domainId, @NonNull ContextualStateContributor<? super C> contributor) {
+	public <C extends Context> @NonNull ContextualDomainImpl<C> register(@NonNull ResourceLocation domainId, @NonNull ContextualStateContributor<? super C> contributor) {
 		var domain = this.<C>register(domainId);
 		domain.registerContributor(contributor);
 		return domain;

@@ -9,14 +9,14 @@ package dev.isxander.controlify.impl.controller.rumble;
 import dev.isxander.controlify.impl.config.settings.profile.RumbleSettings;
 import dev.isxander.controlify.impl.controller.ControllerComponent;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Optional;
 
 /// The two rumble motors of a controller. Written to by the feedback engine's
 /// `DualMotorRenderer` and read by the driver.
 public class RumbleComponentImpl extends ControllerComponent {
-	public static final Identifier ID = CUtil.rl("rumble");
+	public static final ResourceLocation ID = CUtil.rl("rumble");
 
 	private RumbleState state = null;
 

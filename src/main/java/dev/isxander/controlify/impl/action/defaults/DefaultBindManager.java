@@ -19,7 +19,7 @@ import dev.isxander.controlify.impl.controllermanager.ControllerType;
 import dev.isxander.controlify.impl.platform.client.resource.SimpleControlifyReloadListener;
 import dev.isxander.controlify.impl.utils.CUtil;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.jetbrains.annotations.Nullable;
@@ -38,16 +38,16 @@ public class DefaultBindManager implements SimpleControlifyReloadListener<Defaul
 
 	private static final Logger LOGGER = LogUtils.getLogger();
 
-	private final Map<Identifier, DefaultBindProvider> defaultsByNamespace = new HashMap<>();
+	private final Map<ResourceLocation, DefaultBindProvider> defaultsByNamespace = new HashMap<>();
 
 	@Override
 	public CompletableFuture<@Nullable Preparations> load(ResourceManager manager, Executor executor) {
 		return CompletableFuture.supplyAsync(() -> {
-			Map<Identifier, List<Resource>> defaultFiles = converter.listMatchingResourceStacks(manager);
+			Map<ResourceLocation, List<Resource>> defaultFiles = converter.listMatchingResourceStacks(manager);
 
-			Map<Identifier, DefaultBindProvider> defaultsByNamespace = new HashMap<>();
+			Map<ResourceLocation, DefaultBindProvider> defaultsByNamespace = new HashMap<>();
 
-			Identifier defaultNamespaceFile = converter.idToFile(ControllerType.DEFAULT.id());
+			ResourceLocation defaultNamespaceFile = converter.idToFile(ControllerType.DEFAULT.id());
 			if (!defaultFiles.containsKey(defaultNamespaceFile)) {
 				LOGGER.error("No default binds found! Everything will be unbound!");
 				return null;
@@ -60,15 +60,15 @@ public class DefaultBindManager implements SimpleControlifyReloadListener<Defaul
 			); // default id for the defaults!
 			defaultsByNamespace.put(ControllerType.DEFAULT.id(), defaultNamespaceDefaults);
 
-			for (Map.Entry<Identifier, List<Resource>> stack : defaultFiles.entrySet()) {
-				Identifier id = stack.getKey();
+			for (Map.Entry<ResourceLocation, List<Resource>> stack : defaultFiles.entrySet()) {
+				ResourceLocation id = stack.getKey();
 				List<Resource> files = stack.getValue();
 
 				if (id.equals(defaultNamespaceFile)) {
 					continue; // already processed
 				}
 
-				Pair<Identifier, List<LayeredDefaultBindProvider.Layer>> defaults = this.readDefaults(id, files);
+				Pair<ResourceLocation, List<LayeredDefaultBindProvider.Layer>> defaults = this.readDefaults(id, files);
 				// add the default id to the bottom
 				defaults.getSecond().add(
 						new LayeredDefaultBindProvider.Layer(defaultNamespaceDefaults, false)
@@ -82,7 +82,7 @@ public class DefaultBindManager implements SimpleControlifyReloadListener<Defaul
 		}, executor);
 	}
 
-	private Pair<Identifier, List<LayeredDefaultBindProvider.Layer>> readDefaults(Identifier id, List<Resource> files) {
+	private Pair<ResourceLocation, List<LayeredDefaultBindProvider.Layer>> readDefaults(ResourceLocation id, List<Resource> files) {
 		List<LayeredDefaultBindProvider.Layer> defaults = new ArrayList<>();
 
 		for (Resource resource : files) {
@@ -105,7 +105,7 @@ public class DefaultBindManager implements SimpleControlifyReloadListener<Defaul
 			}
 		}
 
-		Identifier namespace = converter.fileToId(id);
+		ResourceLocation namespace = converter.fileToId(id);
 
 		return Pair.of(namespace, defaults);
 	}
@@ -127,7 +127,7 @@ public class DefaultBindManager implements SimpleControlifyReloadListener<Defaul
 		}, executor);
 	}
 
-	public DefaultBindProvider getDefaultBindProvider(Identifier namespace) {
+	public DefaultBindProvider getDefaultBindProvider(ResourceLocation namespace) {
 		DefaultBindProvider provider = this.defaultsByNamespace.get(namespace);
 		if (provider == null) {
 			provider = this.defaultsByNamespace.get(ControllerType.DEFAULT.id());
@@ -139,7 +139,7 @@ public class DefaultBindManager implements SimpleControlifyReloadListener<Defaul
 	}
 
 	@Override
-	public Identifier getReloadId() {
+	public ResourceLocation getReloadId() {
 		return CUtil.rl("default_binds");
 	}
 
@@ -150,6 +150,6 @@ public class DefaultBindManager implements SimpleControlifyReloadListener<Defaul
 		).apply(instance, ControllerDefault::new));
 	}
 
-	public record Preparations(Map<Identifier, DefaultBindProvider> map) {
+	public record Preparations(Map<ResourceLocation, DefaultBindProvider> map) {
 	}
 }

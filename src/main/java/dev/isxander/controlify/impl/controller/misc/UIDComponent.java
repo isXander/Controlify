@@ -8,10 +8,10 @@ package dev.isxander.controlify.impl.controller.misc;
 
 import dev.isxander.controlify.impl.controller.SingleValueControllerComponent;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class UIDComponent extends SingleValueControllerComponent<String> {
-	public static final Identifier ID = CUtil.rl("uid");
+	public static final ResourceLocation ID = CUtil.rl("uid");
 
 	public UIDComponent(String value) {
 		super(ID, value);

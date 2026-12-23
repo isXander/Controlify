@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.feedback;
 import dev.isxander.controlify.api.feedback.FeedbackEvent;
 import dev.isxander.controlify.impl.utils.CUtil;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /// Controlify's built-in feedback events.
@@ -104,7 +104,7 @@ public final class BuiltinFeedback {
 			.build();
 
 	/// The effect the vibration test button in the settings plays. It has no event.
-	public static final Identifier TEST_VIBRATION = CUtil.rl("test_vibration");
+	public static final ResourceLocation TEST_VIBRATION = CUtil.rl("test_vibration");
 
 	private static FeedbackEvent<Void> event(String path) {
 		return FeedbackEvent.builder(CUtil.rl(path)).build();

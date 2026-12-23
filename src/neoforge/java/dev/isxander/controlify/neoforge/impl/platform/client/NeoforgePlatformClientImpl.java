@@ -18,7 +18,7 @@ import dev.isxander.controlify.impl.platform.client.resource.ControlifyReloadLis
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -26,7 +26,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
@@ -91,8 +91,8 @@ public class NeoforgePlatformClientImpl implements PlatformClientUtilImpl {
 	}
 
 	@Override
-	public void registerBuiltinResourcePack(Identifier id, Component displayName) {
-		Identifier packLocation = id.withPrefix("resourcepacks/");
+	public void registerBuiltinResourcePack(ResourceLocation id, Component displayName) {
+		ResourceLocation packLocation = id.withPrefix("resourcepacks/");
 
 		getModEventBus().<AddPackFindersEvent>addListener(e -> {
 			e.addPackFinders(
@@ -107,7 +107,7 @@ public class NeoforgePlatformClientImpl implements PlatformClientUtilImpl {
 	}
 
 	@Override
-	public void addHudLayer(Identifier id, HudRenderLayer renderLayer) {
+	public void addHudLayer(ResourceLocation id, HudRenderLayer renderLayer) {
 		getModEventBus().addListener(
 				//? if >=26.4 {
 				/*RegisterHudLayersEvent.class,
@@ -149,7 +149,7 @@ public class NeoforgePlatformClientImpl implements PlatformClientUtilImpl {
 	}
 
 	@Override
-	public <I, O> void setupClientsideHandshake(Identifier handshakeId, StreamCodec<FriendlyByteBuf, I> clientBoundCodec, StreamCodec<FriendlyByteBuf, O> serverBoundCodec, Function<I, O> handshakeHandler) {
+	public <I, O> void setupClientsideHandshake(ResourceLocation handshakeId, StreamCodec<FriendlyByteBuf, I> clientBoundCodec, StreamCodec<FriendlyByteBuf, O> serverBoundCodec, Function<I, O> handshakeHandler) {
 		// TODO
 	}
 
@@ -159,12 +159,12 @@ public class NeoforgePlatformClientImpl implements PlatformClientUtilImpl {
 	}
 
 	@Override
-	public @Nullable ScreenRectangle peekScissorStack(GuiGraphicsExtractor graphics) {
+	public @Nullable ScreenRectangle peekScissorStack(GuiGraphics graphics) {
 		return graphics.peekScissorStack();
 	}
 
 	@Override
-	public void submitGuiElement(GuiGraphicsExtractor graphics, GuiElementRenderState guiElement) {
+	public void submitGuiElement(GuiGraphics graphics, GuiElementRenderState guiElement) {
 		graphics.submitGuiElementRenderState(guiElement);
 	}
 

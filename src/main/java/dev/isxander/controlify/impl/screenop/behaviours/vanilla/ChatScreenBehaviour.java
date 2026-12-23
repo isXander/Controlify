@@ -16,7 +16,7 @@ import dev.isxander.controlify.impl.gui.keyboard.CommonKeyboardHints;
 import dev.isxander.controlify.impl.gui.keyboard.KeyboardWidget;
 import dev.isxander.controlify.impl.utils.LazyComponentDims;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
@@ -69,7 +69,7 @@ public final class ChatScreenBehaviour implements ScreenBehaviour {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, float tickDelta, Controller input, Runnable next) {
+	public void render(GuiGraphics graphics, float tickDelta, Controller input, Runnable next) {
 		var controller = (ControllerImpl) input;
 		var settings = controller.settings().generic;
 
@@ -80,7 +80,7 @@ public final class ChatScreenBehaviour implements ScreenBehaviour {
 				int x = access.controlify$getInput().getRight() - hint.getWidth() - 2;
 				int y = access.controlify$getInput().getY() - hint.getHeight();
 
-				graphics.text(minecraft.font, hint.getComponent(), x, y, 0xFFFFFFFF, true);
+				graphics.drawString(minecraft.font, hint.getComponent(), x, y, 0xFFFFFFFF, true);
 			}
 
 			if (settings.keyboard.hintCommandSuggester) {
@@ -92,7 +92,7 @@ public final class ChatScreenBehaviour implements ScreenBehaviour {
 					int x = this.screen.width - hint.getWidth() - 2;
 					int y = 2 + Math.max(0, hint.getHeight() - minecraft.font.lineHeight);
 
-					graphics.text(minecraft.font, hint.getComponent(), x, y, 0xFFFFFFFF, true);
+					graphics.drawString(minecraft.font, hint.getComponent(), x, y, 0xFFFFFFFF, true);
 				}
 			}
 		}

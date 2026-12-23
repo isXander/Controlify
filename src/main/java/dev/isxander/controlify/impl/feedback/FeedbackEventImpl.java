@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.feedback;
 import dev.isxander.controlify.api.feedback.FeedbackEvent;
 import dev.isxander.controlify.impl.Controlify;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -23,24 +23,24 @@ import java.util.Optional;
 public final class FeedbackEventImpl<P> implements FeedbackEvent<P> {
 	public static final float DEFAULT_FALLOFF_RANGE = 32f;
 
-	private final Identifier id;
+	private final ResourceLocation id;
 	private final List<NamedParam<P>> params;
 	private final List<String> paramNames;
 	private final float falloffRange;
 
-	private FeedbackEventImpl(Identifier id, List<NamedParam<P>> params, float falloffRange) {
+	private FeedbackEventImpl(ResourceLocation id, List<NamedParam<P>> params, float falloffRange) {
 		this.id = id;
 		this.params = List.copyOf(params);
 		this.paramNames = this.params.stream().map(NamedParam::name).toList();
 		this.falloffRange = falloffRange;
 	}
 
-	public static FeedbackEvent.Builder builder(Identifier id) {
+	public static FeedbackEvent.Builder builder(ResourceLocation id) {
 		return new UntypedBuilder(Objects.requireNonNull(id, "id"));
 	}
 
 	@Override
-	public Identifier id() {
+	public ResourceLocation id() {
 		return this.id;
 	}
 
@@ -108,10 +108,10 @@ public final class FeedbackEventImpl<P> implements FeedbackEvent<P> {
 	}
 
 	private static final class UntypedBuilder implements FeedbackEvent.Builder {
-		private final Identifier id;
+		private final ResourceLocation id;
 		private float falloffRange = DEFAULT_FALLOFF_RANGE;
 
-		private UntypedBuilder(Identifier id) {
+		private UntypedBuilder(ResourceLocation id) {
 			this.id = id;
 		}
 
@@ -133,11 +133,11 @@ public final class FeedbackEventImpl<P> implements FeedbackEvent<P> {
 	}
 
 	private static final class TypedBuilderImpl<P> implements FeedbackEvent.TypedBuilder<P> {
-		private final Identifier id;
+		private final ResourceLocation id;
 		private final List<NamedParam<P>> params = new ArrayList<>();
 		private float falloffRange;
 
-		private TypedBuilderImpl(Identifier id, float falloffRange) {
+		private TypedBuilderImpl(ResourceLocation id, float falloffRange) {
 			this.id = id;
 			this.falloffRange = falloffRange;
 		}

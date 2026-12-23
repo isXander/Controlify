@@ -20,7 +20,7 @@ import net.minecraft.client.multiplayer.ClientRegistryLayer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.PlaceholderLookupProvider;
@@ -34,24 +34,24 @@ import java.util.concurrent.Executor;
 public class RuleSetManager<K, R extends Rule<K>> implements SimpleControlifyReloadListener<RuleSetManager.Preparations<K, R>> {
 	public static final RuleSetManager<GuideRule.Key, GuideRule> GUIDE_RULES =
 			new RuleSetManager<>(GuideRule.CODEC, "guide");
-	public static final RuleSetManager<Identifier, TriggerEffectRule> TRIGGER_EFFECT_RULES =
+	public static final RuleSetManager<ResourceLocation, TriggerEffectRule> TRIGGER_EFFECT_RULES =
 			new RuleSetManager<>(TriggerEffectRule.CODEC, "trigger_effect");
 
-	public static final RuleSetManager<Identifier, FeedbackRule> FEEDBACK_RULES =
+	public static final RuleSetManager<ResourceLocation, FeedbackRule> FEEDBACK_RULES =
 			new RuleSetManager<>(FeedbackRule.CODEC, "feedback");
 
 	private static final String DIRECTORY = "controller/contextual/";
 
 	private final Codec<RuleSet<K, R>> ruleSetCodec;
 	private final Codec<R> ruleCodec;
-	private final Identifier reloadId;
+	private final ResourceLocation reloadId;
 	private final String directory;
 	private final FileToIdConverter converter;
-	private final CacheSlot<ClientLevel, Map<Identifier, RuleEngine<K, R>>> resolvedRuleEngines =
+	private final CacheSlot<ClientLevel, Map<ResourceLocation, RuleEngine<K, R>>> resolvedRuleEngines =
 			new CacheSlot<>(this::resolveRuleEngines);
 
 	private volatile Preparations<K, R> preparations;
-	private Map<Identifier, RuleEngine<K, R>> ruleEnginesWithoutLevel;
+	private Map<ResourceLocation, RuleEngine<K, R>> ruleEnginesWithoutLevel;
 
 	public RuleSetManager(Codec<R> ruleCodec, String directory) {
 		this.ruleSetCodec = RuleSet.createCodec(ruleCodec);
@@ -65,10 +65,10 @@ public class RuleSetManager<K, R extends Rule<K>> implements SimpleControlifyRel
 
 	/// With no level, the engine uses the client-static registry context captured during reload.
 	/// References to remote registries remain placeholders until the rules are requested with a level.
-	public synchronized Optional<RuleEngine<K, R>> getRuleEngine(@Nullable ClientLevel level, Identifier domainId) {
+	public synchronized Optional<RuleEngine<K, R>> getRuleEngine(@Nullable ClientLevel level, ResourceLocation domainId) {
 		Objects.requireNonNull(domainId, "domainId");
 
-		Map<Identifier, RuleEngine<K, R>> ruleEngines = level == null
+		Map<ResourceLocation, RuleEngine<K, R>> ruleEngines = level == null
 				? this.ruleEnginesWithoutLevel
 				: this.resolvedRuleEngines.compute(level);
 		return Optional.ofNullable(ruleEngines.get(domainId));
@@ -77,13 +77,13 @@ public class RuleSetManager<K, R extends Rule<K>> implements SimpleControlifyRel
 	@Override
 	public CompletableFuture<Preparations<K, R>> load(ResourceManager manager, Executor executor) {
 		return CompletableFuture.supplyAsync(() -> {
-			Map<Identifier, List<Resource>> ruleSetResourcesByDomain = converter.listMatchingResourceStacks(manager);
+			Map<ResourceLocation, List<Resource>> ruleSetResourcesByDomain = converter.listMatchingResourceStacks(manager);
 			var lookup = new PlaceholderLookupProvider(RegistryAccess.EMPTY);
 			DynamicOps<JsonElement> ops = lookup.createSerializationContext(JsonOps.INSTANCE);
 
-			var rulesByDomain = new HashMap<Identifier, List<R>>();
+			var rulesByDomain = new HashMap<ResourceLocation, List<R>>();
 			for (var entry : ruleSetResourcesByDomain.entrySet()) {
-				Identifier domainId = converter.fileToId(entry.getKey());
+				ResourceLocation domainId = converter.fileToId(entry.getKey());
 				List<R> rules = parseRuleSets(domainId, entry.getValue(), ops);
 				rulesByDomain.put(domainId, rules);
 			}
@@ -96,7 +96,7 @@ public class RuleSetManager<K, R extends Rule<K>> implements SimpleControlifyRel
 	}
 
 	// highest priority resource pack's first rule should be the head of the resultant list.
-	private List<R> parseRuleSets(Identifier domainId, List<Resource> ruleSetResources, DynamicOps<JsonElement> ops) {
+	private List<R> parseRuleSets(ResourceLocation domainId, List<Resource> ruleSetResources, DynamicOps<JsonElement> ops) {
 		var rules = new ArrayList<R>();
 
 		for (var ruleSetResource : ruleSetResources.reversed()) {
@@ -125,11 +125,11 @@ public class RuleSetManager<K, R extends Rule<K>> implements SimpleControlifyRel
 		return List.copyOf(rules);
 	}
 
-	private Map<Identifier, RuleEngine<K, R>> resolveRuleEngines(ClientLevel level) {
+	private Map<ResourceLocation, RuleEngine<K, R>> resolveRuleEngines(ClientLevel level) {
 		return resolveRuleEngines(this.preparations, level.registryAccess(), true);
 	}
 
-	private Map<Identifier, RuleEngine<K, R>> resolveRuleEngines(
+	private Map<ResourceLocation, RuleEngine<K, R>> resolveRuleEngines(
 			Preparations<K, R> preparations,
 			HolderLookup.Provider registries,
 			boolean logFailures
@@ -138,7 +138,7 @@ public class RuleSetManager<K, R extends Rule<K>> implements SimpleControlifyRel
 			return createRuleEngines(preparations.rulesByDomain());
 		}
 
-		var resolvedRulesByDomain = new HashMap<Identifier, List<R>>(preparations.rulesByDomain().size());
+		var resolvedRulesByDomain = new HashMap<ResourceLocation, List<R>>(preparations.rulesByDomain().size());
 		for (var entry : preparations.rulesByDomain().entrySet()) {
 			var resolvedRules = new ArrayList<R>(entry.getValue().size());
 			for (R rule : entry.getValue()) {
@@ -163,8 +163,8 @@ public class RuleSetManager<K, R extends Rule<K>> implements SimpleControlifyRel
 		return createRuleEngines(resolvedRulesByDomain);
 	}
 
-	private Map<Identifier, RuleEngine<K, R>> createRuleEngines(Map<Identifier, List<R>> rulesByDomain) {
-		var ruleEngines = new HashMap<Identifier, RuleEngine<K, R>>(rulesByDomain.size());
+	private Map<ResourceLocation, RuleEngine<K, R>> createRuleEngines(Map<ResourceLocation, List<R>> rulesByDomain) {
+		var ruleEngines = new HashMap<ResourceLocation, RuleEngine<K, R>>(rulesByDomain.size());
 		rulesByDomain.forEach((domainId, rules) -> ruleEngines.put(domainId, new RuleEngine<>(rules)));
 		return Map.copyOf(ruleEngines);
 	}
@@ -189,12 +189,12 @@ public class RuleSetManager<K, R extends Rule<K>> implements SimpleControlifyRel
 	}
 
 	@Override
-	public Identifier getReloadId() {
+	public ResourceLocation getReloadId() {
 		return this.reloadId;
 	}
 
 	public record Preparations<K, R extends Rule<K>>(
-			Map<Identifier, List<R>> rulesByDomain,
+			Map<ResourceLocation, List<R>> rulesByDomain,
 			@Nullable RegistryContextSwapper registrySwapper
 	) {}
 }

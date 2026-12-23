@@ -12,7 +12,7 @@ import dev.isxander.controlify.impl.input.signal.PhysicalSignal;
 import dev.isxander.controlify.api.utils.event.EventSink;
 import dev.isxander.controlify.api.utils.event.UnaryEventStage;
 import it.unimi.dsi.fastutil.objects.*;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.NonNull;
 
@@ -24,12 +24,12 @@ import java.util.stream.Collectors;
 /// Applies radial deadzones to physical axes.
 public class DeadzoneStage implements UnaryEventStage<PhysicalSignal> {
 
-	private Map<Identifier, RadialDeadzoneState> stateByAxis;
-	private Object2FloatFunction<Identifier> deadzoneByGroupName;
+	private Map<ResourceLocation, RadialDeadzoneState> stateByAxis;
+	private Object2FloatFunction<ResourceLocation> deadzoneByGroupName;
 
 	public DeadzoneStage(Set<DeadzoneGroup> deadzoneGroups) {
 		this.setDeadzoneGroups(deadzoneGroups);
-		this.deadzoneByGroupName = _ -> 0f;
+		this.deadzoneByGroupName = unused -> 0f;
 	}
 
 	public DeadzoneStage() {
@@ -64,26 +64,26 @@ public class DeadzoneStage implements UnaryEventStage<PhysicalSignal> {
 				.collect(Collectors.toMap(
 						Map.Entry::getKey,
 						Map.Entry::getValue,
-						(_, _) -> {
+						(unused2, unused3) -> {
 							throw new IllegalArgumentException("Axis belongs to multiple deadzone groups");
 						},
 						Object2ObjectOpenHashMap::new
 				));
 	}
 
-	public void setDeadzoneSupplier(Object2FloatFunction<Identifier> deadzoneByGroupName) {
+	public void setDeadzoneSupplier(Object2FloatFunction<ResourceLocation> deadzoneByGroupName) {
 		this.deadzoneByGroupName = deadzoneByGroupName;
 	}
 
 	private class RadialDeadzoneState implements UnaryEventStage<PhysicalInputSignal.AxisMoved> {
 		private final DeadzoneGroup deadzoneGroup;
-		private final Object2FloatMap<Identifier> rawAxes = new Object2FloatArrayMap<>(4);
-		private final Object2FloatMap<Identifier> outputAxes = new Object2FloatArrayMap<>(4);
+		private final Object2FloatMap<ResourceLocation> rawAxes = new Object2FloatArrayMap<>(4);
+		private final Object2FloatMap<ResourceLocation> outputAxes = new Object2FloatArrayMap<>(4);
 
 		public RadialDeadzoneState(DeadzoneGroup deadzoneGroup) {
 			this.deadzoneGroup = deadzoneGroup;
 
-			for (Identifier axis : deadzoneGroup.axes()) {
+			for (ResourceLocation axis : deadzoneGroup.axes()) {
 				this.rawAxes.put(axis, 0.0f);
 				this.outputAxes.put(axis, 0.0f);
 			}
@@ -123,7 +123,7 @@ public class DeadzoneStage implements UnaryEventStage<PhysicalSignal> {
 			}
 
 			for (var entry : Object2FloatMaps.fastIterable(this.rawAxes)) {
-				Identifier axis = entry.getKey();
+				ResourceLocation axis = entry.getKey();
 
 				float newValue = entry.getFloatValue() * scale;
 				float oldValue = this.outputAxes.put(axis, newValue);

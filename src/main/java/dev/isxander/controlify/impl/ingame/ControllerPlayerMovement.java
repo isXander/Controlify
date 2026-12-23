@@ -12,14 +12,14 @@ import dev.isxander.controlify.impl.action.ControlifyActions;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.Input;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec2;
 import org.jetbrains.annotations.Nullable;
 
-public class ControllerPlayerMovement extends ClientInput {
+public class ControllerPlayerMovement extends Input {
 	private final ControllerImpl controller;
 	private final LocalPlayer player;
 	private boolean wasFlying, wasPassenger;

@@ -7,7 +7,7 @@
 package dev.isxander.controlify.api.controller.input;
 
 import dev.isxander.controlify.api.action.Action;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;
 
@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 @ApiStatus.NonExtendable
 public interface InputComponent {
 	/// Null when unavailable. Resolve again after profile changes, which can replace actions.
-	@Nullable Action getAction(Identifier actionId);
+	@Nullable Action getAction(ResourceLocation actionId);
 
 	boolean isGamepad();
 }

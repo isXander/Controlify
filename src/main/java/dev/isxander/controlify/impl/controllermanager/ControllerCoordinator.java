@@ -33,7 +33,7 @@ import dev.isxander.controlify.impl.utils.SetupWizardManager;
 import dev.isxander.controlify.impl.utils.event.EventBus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import static dev.isxander.controlify.impl.utils.ControllerUtils.wrapControllerError;
 
@@ -66,7 +66,7 @@ public class ControllerCoordinator implements AutoCloseable {
 	private final Map<ControllerImpl, EventSource.Subscription> inputSubscriptions = new HashMap<>();
 	private final Set<ControllerImpl> controllersWithInput = new LinkedHashSet<>();
 	/// Physical buttons held and axes beyond {@link #GIVING_INPUT_AXIS_THRESHOLD}, per controller.
-	private final Map<ControllerImpl, Set<Identifier>> heldInputs = new HashMap<>();
+	private final Map<ControllerImpl, Set<ResourceLocation>> heldInputs = new HashMap<>();
 	/// An axis only counts as deliberate input beyond this, so stick jitter does not switch input mode.
 	private static final float GIVING_INPUT_AXIS_THRESHOLD = 0.5f;
 
@@ -325,8 +325,8 @@ public class ControllerCoordinator implements AutoCloseable {
 		}
 	}
 
-	private void setHeld(ControllerImpl controller, Identifier input, boolean held) {
-		Set<Identifier> inputs = this.heldInputs.computeIfAbsent(controller, _ -> new HashSet<>());
+	private void setHeld(ControllerImpl controller, ResourceLocation input, boolean held) {
+		Set<ResourceLocation> inputs = this.heldInputs.computeIfAbsent(controller, unused -> new HashSet<>());
 		if (held) {
 			inputs.add(input);
 			this.controllersWithInput.add(controller);

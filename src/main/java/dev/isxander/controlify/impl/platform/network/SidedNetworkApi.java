@@ -9,7 +9,7 @@ package dev.isxander.controlify.impl.platform.network;
 import dev.isxander.controlify.impl.platform.main.PlatformMainUtil;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public interface SidedNetworkApi {
 	static C2SNetworkApi C2S() {
@@ -20,5 +20,5 @@ public interface SidedNetworkApi {
 		return PlatformMainUtil.s2CNetworkApi();
 	}
 
-	<T> void registerPacket(Identifier channel, StreamCodec<FriendlyByteBuf, T> handler);
+	<T> void registerPacket(ResourceLocation channel, StreamCodec<FriendlyByteBuf, T> handler);
 }

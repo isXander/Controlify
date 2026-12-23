@@ -7,7 +7,7 @@
 package dev.isxander.controlify.impl.feedback;
 
 import com.google.gson.JsonParser;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -37,11 +37,11 @@ class FeedbackGroupsTest {
 	};
 
 	private static FeedbackGroup group(String path) {
-		return new FeedbackGroup(Identifier.fromNamespaceAndPath("test", path));
+		return new FeedbackGroup(ResourceLocation.fromNamespaceAndPath("test", path));
 	}
 
-	private static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath("test", path);
+	private static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath("test", path);
 	}
 
 	/// Packs from lowest to highest priority, each written with `'` for `"`.

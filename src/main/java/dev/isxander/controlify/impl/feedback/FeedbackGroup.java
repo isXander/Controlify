@@ -8,15 +8,15 @@ package dev.isxander.controlify.impl.feedback;
 
 import com.mojang.serialization.Codec;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Objects;
 
 /// A category of feedback that the user can set the strength of, such as `controlify:world`.
 /// An effect can belong to several groups. Which effects belong to which group, and how groups
 /// are ordered against each other, is data: see [FeedbackGroupManager].
-public record FeedbackGroup(Identifier id) {
-	public static final Codec<FeedbackGroup> CODEC = Identifier.CODEC
+public record FeedbackGroup(ResourceLocation id) {
+	public static final Codec<FeedbackGroup> CODEC = ResourceLocation.CODEC
 			.xmap(FeedbackGroup::new, FeedbackGroup::id);
 
 	/// The group of every effect that is in no other group. Nothing can be added to it, and it
@@ -25,7 +25,7 @@ public record FeedbackGroup(Identifier id) {
 
 	/// Not a group: the id of the master strength, which every effect is multiplied by on top
 	/// of its groups'. Packs cannot use it as a group.
-	public static final Identifier MASTER_STRENGTH = CUtil.rl("master");
+	public static final ResourceLocation MASTER_STRENGTH = CUtil.rl("master");
 
 	public FeedbackGroup {
 		Objects.requireNonNull(id);

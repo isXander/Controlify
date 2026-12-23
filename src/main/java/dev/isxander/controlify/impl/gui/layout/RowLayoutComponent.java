@@ -6,7 +6,7 @@
  */
 package dev.isxander.controlify.impl.gui.layout;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import org.apache.commons.lang3.Validate;
 import org.joml.Vector2i;
 import org.joml.Vector2ic;
@@ -38,7 +38,7 @@ public class RowLayoutComponent<T extends RenderComponent> extends AbstractLayou
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float deltaTime) {
+	public void render(GuiGraphics graphics, int x, int y, float deltaTime) {
 		int height = getMaxChildHeight();
 
 		if (height == -1)
@@ -49,7 +49,7 @@ public class RowLayoutComponent<T extends RenderComponent> extends AbstractLayou
 			if (!element.isVisible())
 				continue;
 
-			element.extractRenderState(
+			element.render(
 					graphics,
 					x + rowPaddingLeft + xOffset,
 					y + rowPaddingTop + elementPosition.positionFunction.apply(height, element.size().y()),

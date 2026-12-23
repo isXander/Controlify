@@ -27,34 +27,34 @@ import dev.isxander.controlify.impl.input.mapping.ControllerMappingManager;
 import dev.isxander.controlify.impl.input.pipeline.GestureTimings;
 import dev.isxander.controlify.impl.input.pipeline.InputPipeline;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
 public class InputComponentImpl extends ControllerComponent implements InputComponent {
-	public static final Identifier ID = CUtil.rl("input");
+	public static final ResourceLocation ID = CUtil.rl("input");
 
-	private final Identifier controllerType;
+	private final ResourceLocation controllerType;
 	private DeviceSettings deviceSettings;
 	private ControllerMapping controllerMapping;
 
 	private final InputPipeline inputPipeline;
 	private final ActionDispatcher actionDispatcher;
 
-	private final Map<Identifier, ActionImpl> actions;
+	private final Map<ResourceLocation, ActionImpl> actions;
 
-	private final Set<Identifier> physicalButtons, physicalAxes;
+	private final Set<ResourceLocation> physicalButtons, physicalAxes;
 	private final boolean isGamepad;
 
 	private EventSource.Subscription actionDispatcherSub;
 
 	public InputComponentImpl(
-			Identifier controllerType,
+			ResourceLocation controllerType,
 			InputPipeline inputPipeline,
-			Set<Identifier> physicalButtons,
-			Set<Identifier> physicalAxes,
+			Set<ResourceLocation> physicalButtons,
+			Set<ResourceLocation> physicalAxes,
 			boolean isGamepad
 	) {
 		super(ID);
@@ -77,7 +77,7 @@ public class InputComponentImpl extends ControllerComponent implements InputComp
 				.getOrCreateDeviceSettings(controller.uid());
 
 		this.reloadControllerMapping();
-		this.inputPipeline.stageDeadzone().setDeadzoneSupplier(axis -> settings().sensitivity.getDeadzone((Identifier) axis));
+		this.inputPipeline.stageDeadzone().setDeadzoneSupplier(axis -> settings().sensitivity.getDeadzone((ResourceLocation) axis));
 
 		this.inputPipeline.stageInputDomainExpansion().setThresholdSupplier(() -> settings().buttonActivationThreshold);
 		this.inputPipeline.stagePhysicalToLogical().setTimingsSupplier(() -> {
@@ -93,7 +93,7 @@ public class InputComponentImpl extends ControllerComponent implements InputComp
 	}
 
 	@Override
-	public @Nullable ActionImpl getAction(@NonNull Identifier actionId) {
+	public @Nullable ActionImpl getAction(@NonNull ResourceLocation actionId) {
 		return this.actions.get(actionId);
 	}
 
@@ -181,11 +181,11 @@ public class InputComponentImpl extends ControllerComponent implements InputComp
 		return this.isGamepad;
 	}
 
-	public Set<Identifier> physicalButtons() {
+	public Set<ResourceLocation> physicalButtons() {
 		return this.physicalButtons;
 	}
 
-	public Set<Identifier> physicalAxes() {
+	public Set<ResourceLocation> physicalAxes() {
 		return this.physicalAxes;
 	}
 

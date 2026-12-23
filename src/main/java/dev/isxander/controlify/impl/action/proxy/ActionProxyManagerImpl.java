@@ -13,7 +13,7 @@ import dev.isxander.controlify.impl.action.ActionSpecRegistryImpl;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.utils.event.EventBus;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 import java.util.HashMap;
@@ -36,8 +36,8 @@ public final class ActionProxyManagerImpl implements ActionProxyManager {
 	public static final ActionProxyManagerImpl INSTANCE = new ActionProxyManagerImpl();
 
 	private final Set<KeyMapping> excludedKeyMappings = new HashSet<>();
-	private final Map<KeyMapping, Identifier> proxiedKeyMappings = new HashMap<>();
-	private final Map<Identifier, KeyMappingProxy> keyMappingProxies = new LinkedHashMap<>();
+	private final Map<KeyMapping, ResourceLocation> proxiedKeyMappings = new HashMap<>();
+	private final Map<ResourceLocation, KeyMappingProxy> keyMappingProxies = new LinkedHashMap<>();
 	private final EventBus<ControllerImpl> proxyUpdates = new EventBus<>();
 	private boolean locked;
 
@@ -51,7 +51,7 @@ public final class ActionProxyManagerImpl implements ActionProxyManager {
 	}
 
 	@Override
-	public void proxyKeyMapping(@NonNull Identifier actionId, @NonNull KeyMapping keyMapping, @NonNull Predicate<Controller> toggleCondition) {
+	public void proxyKeyMapping(@NonNull ResourceLocation actionId, @NonNull KeyMapping keyMapping, @NonNull Predicate<Controller> toggleCondition) {
 		this.checkRegistrationOpen();
 		Objects.requireNonNull(actionId);
 		Objects.requireNonNull(keyMapping);
@@ -59,7 +59,7 @@ public final class ActionProxyManagerImpl implements ActionProxyManager {
 		if (ActionSpecRegistryImpl.INSTANCE.getSpec(actionId).isEmpty()) {
 			throw new IllegalArgumentException("Action is not registered: " + actionId);
 		}
-		Identifier previousAction = this.proxiedKeyMappings.get(keyMapping);
+		ResourceLocation previousAction = this.proxiedKeyMappings.get(keyMapping);
 		if (previousAction != null && !previousAction.equals(actionId)) {
 			throw new IllegalArgumentException("Key mapping is already proxied by " + previousAction);
 		}
@@ -76,7 +76,7 @@ public final class ActionProxyManagerImpl implements ActionProxyManager {
 		return !this.excludedKeyMappings.contains(keyMapping) && !this.proxiedKeyMappings.containsKey(keyMapping);
 	}
 
-	public boolean isKeyMappingProxy(Identifier actionId) {
+	public boolean isKeyMappingProxy(ResourceLocation actionId) {
 		return this.keyMappingProxies.containsKey(actionId);
 	}
 
