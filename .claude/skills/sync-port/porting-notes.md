@@ -1,26 +1,22 @@
 # Porting notes for 1.21.1
 
 What someone merging main into this branch needs to know and could not easily work out from the code.
-Keep only what will matter again. Correct or remove what is no longer true. "Decisions" are the maintainer's.
+SKILL.md says what belongs here and when to remove it. "Decisions" are the maintainer's.
 
 ## Decisions
 
 - 1.21.1 only, on Fabric and NeoForge, with a jar for each. Fabric runs in intermediary, so there is no universal jar.
 - This branch holds plain 1.21.1 code. It keeps neither a 26.x form of the source nor main's build script.
-- Config files are identical to main's in both directions.
-- The API follows 1.21.1's conventions where Minecraft's differ.
-- No conversion scripts.
 
 ## Dropped
 
-The rule is in [SKILL.md](SKILL.md). Later changes to these on main have nothing to merge into:
+Later changes to these on main have nothing to merge into:
 
 - Bundle item selection (added to Minecraft in 1.21.2), `ItemSlotMouseAction` and everything built on it.
 - `SlotWidgetMixin` and `SlotWidgetAccess` (slot widgets are 26.4).
 - The AFK framerate limiter notification, preedit/IME keyboard callbacks, and aiming with the spear item.
 - The `bundle_selected` slot. `selected_bundle_slot` is always false.
 - The double-tap part of sprintfix, which vanilla 1.21.1 already handles. The underwater part is still needed.
-
 - Client gametests: Fabric's API for them doesn't exist. The launch test replaces them, see "Verifying".
 - The `publish-docs.yml` and `update-gamecontrollerdb.yml` workflows. Main runs both, and the database arrives by merging.
 
@@ -38,32 +34,15 @@ The rule is in [SKILL.md](SKILL.md). Later changes to these on main have nothing
 
 ## Differences from main
 
-Everything here that is more than a mechanical change. Keep it complete: a merge must not undo these, and main's changes to the
-same code may have to be repeated by hand.
+Behaviour that a merge must not undo. Classes that main doesn't have explain themselves in their doc comments.
 
-### Behaviour
 - Custom radial icons of type `model` must be an item id, because there is no `item_model` component. Unknown ids show a book.
 - One invalid contextual fact or rule is skipped with an error. Main skips the pack's whole file.
-- `selected_bundle_slot` and facts about later content are always false.
 - `PlainTextWidget` ignores hover and click styles.
 - Configs keep virtual mouse screens that can't be resolved. Main drops them.
 - Return on the sign keyboard finishes the sign, and the sign moves up only as far as the keyboard covers it. This is main's
   own behaviour before 26.4.
 - Vanilla's sprint threshold covers everything but swimming, so sprintfix only does that part.
-
-### Classes that main doesn't have
-- Standing in for vanilla or Java: `ScrollableLayout`, `SpriteWidget`, `CacheSlot`, `PlaceholderLookupProvider`,
-  `RegistryContextSwapper`, `MemoryLayout`.
-- Reading main's data: `ClientItemPredicate`, `ItemComponentMatchers`, `ClientEntityFlagsPredicate`, `ClientSlotsPredicate`,
-  `LaterVersionContent`, `ScreenClassNames`.
-- Mixins: `font/FontStringRenderOutputMixin` (no shadow on glyphs), `input/LocalPlayerMixin` (sprint), `input/MinecraftAccessor`,
-  `patches/bookfocusfix` (the book screen clears its focus every frame).
-- Fabric: `FabricReloadListener`.
-- `PlatformClientUtil.canUseElytra`, since 1.21.1 only knows its own elytra item and modded ones need each loader's hook.
-
-### API
-- Only Minecraft's types differ: `Identifier` is `ResourceLocation`, `GuiGraphicsExtractor` is `GuiGraphics`, and `ItemInstance`
-  is `ItemStack` in `ContextualStateSink`.
 
 ## Translations
 
@@ -82,7 +61,7 @@ same code may have to be repeated by hand.
   `renderWidget`, `renderWidget` and `renderBackground`. Controlify's own methods keep main's names, such as `extractRenderState`.
 - `Matrix3x2f` is `PoseStack`: `translate(x, y, 0)`, `scale(x, y, 1)`. Around items use a uniform scale, as z changes their lighting.
 - `graphics.nextStratum()` is `RenderUtils.nextStratum(graphics)`.
-- `ScrollableLayout` is Controlify's own, in `impl/gui/components`. Keep that import. So is `SpriteWidget`, for a changing `ImageWidget`.
+- `ScrollableLayout` is Controlify's own, in `impl/gui/components`. `SpriteWidget` stands in for an `ImageWidget` whose sprite changes.
 - `Minecraft.schedule` is `minecraft.tell`.
 
 ### In game
@@ -95,13 +74,6 @@ same code may have to be repeated by hand.
 - No `PermissionCheck`: `hasPermission(s)(Commands.LEVEL_GAMEMASTERS)`.
 - `codec.withAlternative(x)` is `Codec.withAlternative(codec, x)`.
 - `addClientSystemMessage` is `addMessage`, `getToastManager()` is `getToasts()`.
-
-### Loaders
-- Fabric: payloads use `PayloadTypeRegistry.playS2C()` and `playC2S()`, reload listeners `ResourceManagerHelper`, the HUD
-  `HudRenderCallback`, and creative tabs the item group API (`getItemGroupsOnPage`, `getSelectedItemGroup`, `setSelectedItemGroup`).
-- NeoForge: reload listeners use `RegisterClientReloadListenersEvent`, without an id, and the HUD `RegisterGuiLayersEvent`.
-  Payload handlers go to `playToClient`, and `PacketDistributor.sendToServer` sends.
-- FML 4: `FMLEnvironment.dist` and `production` are fields, and the mod list is `FMLLoader.getLoadingModList()`.
 
 ### Contextual data
 - `net.minecraft.advancements.predicates` and `criterion` are `net.minecraft.advancements.critereon` (Mojang's spelling).
@@ -123,6 +95,7 @@ same code may have to be repeated by hand.
   development and fails there. Use class literals, parameter types, or an interface that a mixin adds.
 
 ### Mixins
+- The mixin service on NeoForge is called `ModLauncher`, not `FML`.
 - Common mixins can only use what NeoForge's Mixin 0.16.4 has. For example, `at` is not an array in every annotation.
 - `@Shadow` of a vanilla member needs a mixin with a single target. Otherwise cast to an interface that vanilla shares.
 - Minecraft 1.21.1 has no local names. Use `@Local` by type or ordinal, and `@ModifyVariable` by ordinal.
@@ -147,7 +120,6 @@ same code may have to be repeated by hand.
 - Chat works out mouse positions in both `screenToChatY` and `handleChatQueueClicked`. Shift both when chat moves.
 - `EditBox.renderWidget` has three `isFocused()` calls: sprite, cursor, hint.
 - NeoForge patches `AbstractWidget.mouseClicked` to call `onClick(DDI)`, so don't target `onClick`.
-- The mixin service on NeoForge is called `ModLauncher`, not `FML`.
 - Compat mixin configs use `defaultRequire: 0`, so a target that is gone fails silently. Check them against the mod jars.
 
 ### Drawing
