@@ -1,0 +1,223 @@
+name: Sync 1.21.1 port
+
+# Merges main into the 1.21.1 port with Claude and opens a PR into port/1.21.1.
+# If a sync PR is already open, the newer commits are added to it.
+#
+# How to port is described on the port branch, in .claude/skills/sync-port.
+#
+# Secrets:
+#   CLAUDE_CODE_OAUTH_TOKEN  from `claude setup-token`
+#   SYNC_APP_PRIVATE_KEY     private key of a GitHub App of your own, installed on this repository, with write access to
+#                            contents, pull requests and workflows. Its client ID is the variable SYNC_APP_CLIENT_ID.
+#                            Claude's own app can't push workflow changes, which main's commits can contain, and CI
+#                            doesn't run on what the default token pushes.
+#
+# If Claude gets stuck or is cut off, its work is still pushed. The PR stays a draft, with a comment
+# that says what is needed. Answer with `@claude`, or run this again to continue.
+on:
+  workflow_dispatch:
+
+# a second run waits for the first instead of racing it for the branch
+concurrency:
+  group: sync-port
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: read
+
+env:
+  PORT_BRANCH: port/1.21.1
+  SYNC_BRANCH: sync/1.21.1
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.PORT_BRANCH }}
+          fetch-depth: 0
+
+      - name: Prepare the sync branch
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "claude[bot]"
+          git config user.email "209825114+claude[bot]@users.noreply.github.com"
+
+          main_sha=$(git rev-parse origin/main)
+          pr=$(gh pr list --head "$SYNC_BRANCH" --base "$PORT_BRANCH" --state open --json number --jq '.[0].number // empty')
+
+          if [ -n "$pr" ]; then
+            echo "Updating the open sync PR $pr"
+            git switch --quiet "$SYNC_BRANCH"
+          elif git rev-parse --verify --quiet "origin/$SYNC_BRANCH" > /dev/null \
+              && ! git merge-base --is-ancestor "origin/$SYNC_BRANCH" "origin/$PORT_BRANCH"; then
+            echo "::error::$SYNC_BRANCH has unmerged commits but no open PR. Reopen its PR, or delete the branch to start over."
+            exit 1
+          else
+            git switch --quiet --no-track -C "$SYNC_BRANCH" "origin/$PORT_BRANCH"
+          fi
+
+          {
+            echo "pr=$pr"
+            echo "main_sha=$main_sha"
+            echo "base_sha=$(git merge-base HEAD "$main_sha")"
+            echo "start_sha=$(git rev-parse HEAD)"
+          } >> "$GITHUB_OUTPUT"
+
+          draft=false
+          [ -z "$pr" ] || draft=$(gh pr view "$pr" --json isDraft --jq .isDraft)
+
+          # a draft was left unfinished, so there is work even without new commits
+          if [ "$draft" = "false" ] && git merge-base --is-ancestor "$main_sha" HEAD; then
+            echo "Already up to date with main." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK
+        if: steps.prepare.outputs.needed == 'true'
+        uses: actions/setup-java@v5
+        with:
+          # the last one runs Gradle, the port compiles for and runs on 21
+          java-version: |
+            21
+            25
+          distribution: microsoft
+
+      - name: Set up Gradle
+        if: steps.prepare.outputs.needed == 'true'
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Use Maven Central mirror
+        if: steps.prepare.outputs.needed == 'true'
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/central-mirror.init.gradle ~/.gradle/init.d/
+
+      - name: Install what the clients need
+        if: steps.prepare.outputs.needed == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dri xvfb libopenal1
+
+      # Claude only commits locally. It gets a read-only token, and the next step pushes.
+      - name: Port with Claude
+        id: claude
+        if: steps.prepare.outputs.needed == 'true'
+        continue-on-error: true
+        # only for a run that hangs, and shorter than the job's so that the work is still saved
+        timeout-minutes: 270
+        uses: anthropics/claude-code-action@v1
+        env:
+          ALSOFT_DRIVERS: 'null'
+          GH_TOKEN: ${{ github.token }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: >-
+            /sync-port
+            main=${{ steps.prepare.outputs.main_sha }}
+            last-synced=${{ steps.prepare.outputs.base_sha }}
+            open-pr=${{ steps.prepare.outputs.pr || 'none' }}
+            report=${{ runner.temp }}/sync-report
+          claude_args: >-
+            --model claude-opus-5-6
+            --effort medium
+            --add-dir ${{ runner.temp }}
+
+      - name: Get the sync app's token
+        id: app
+        if: steps.prepare.outputs.needed == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
+
+      - name: Push and open the PR
+        if: steps.prepare.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          PR: ${{ steps.prepare.outputs.pr }}
+          MAIN_SHA: ${{ steps.prepare.outputs.main_sha }}
+          START_SHA: ${{ steps.prepare.outputs.start_sha }}
+          CLAUDE: ${{ steps.claude.outcome }}
+          REPORT: ${{ runner.temp }}/sync-report
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          mkdir -p "$REPORT"
+          stuck() { echo "::warning::$1"; printf '%s\n\n' "$1" >> "$REPORT/stuck.md"; }
+
+          [ "$(git branch --show-current)" = "$SYNC_BRANCH" ] || fail "Claude left the sync branch."
+          git merge-base --is-ancestor "$START_SHA" HEAD || fail "The history of the sync branch was rewritten."
+
+          [ "$CLAUDE" = "success" ] || stuck "Claude was cut off before it finished, by an error or a usage limit. See [the run]($RUN_URL)."
+
+          # saves what a run that was cut off had not committed
+          if [ -n "$(git status --porcelain)" ] || [ -e .git/MERGE_HEAD ]; then
+            conflicts=$(git diff --name-only --diff-filter=U)
+            [ -z "$conflicts" ] || stuck "These files still have conflicts:"$'\n'"$(sed 's/.*/- `&`/' <<< "$conflicts")"
+            git add -A
+            git -c core.hooksPath=/dev/null commit --quiet -m "unfinished sync with main at ${MAIN_SHA:0:8}"
+            stuck "Its last commit is unfinished work that was saved as it stood."
+          fi
+
+          if [ "$(git rev-parse HEAD)" = "$START_SHA" ] && [ -z "$PR" ]; then
+            fail "Claude changed nothing, so there is no PR to open."
+          fi
+          git merge-base --is-ancestor "$MAIN_SHA" HEAD || stuck "main at ${MAIN_SHA:0:8} is not merged yet."
+
+          if [ -s "$REPORT/body.md" ]; then
+            grep -qi 'not mechanical' "$REPORT/body.md" \
+              || stuck 'The description does not have the section "Not mechanical".'
+          else
+            stuck "The description was not written for this run."
+            if [ -n "$PR" ]; then
+              gh pr view "$PR" --json body --jq .body > "$REPORT/body.md"
+            else
+              echo "Unfinished sync with main at ${MAIN_SHA:0:8}. See the comment below." > "$REPORT/body.md"
+            fi
+          fi
+
+          git -c core.hooksPath=/dev/null push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$SYNC_BRANCH"
+
+          if [ -z "$PR" ]; then
+            gh pr create --draft --base "$PORT_BRANCH" --head "$SYNC_BRANCH" \
+              --title "Sync 1.21.1 port with main" --body-file "$REPORT/body.md"
+            PR=$(gh pr view "$SYNC_BRANCH" --json number --jq .number)
+            # so that GitHub notifies whoever started this
+            gh pr edit "$PR" --add-assignee "$GITHUB_ACTOR" || true
+          else
+            gh pr edit "$PR" --body-file "$REPORT/body.md"
+          fi
+
+          # it stays a draft while something is unresolved
+          if [ -s "$REPORT/stuck.md" ]; then
+            [ "$(gh pr view "$PR" --json isDraft --jq .isDraft)" = "true" ] || gh pr ready "$PR" --undo
+            {
+              printf '**The sync is not finished and needs direction.**\n\n'
+              head -c 50000 "$REPORT/stuck.md"
+              printf '\n\nReply with `@claude` and what to do.\n'
+            } | gh pr comment "$PR" --body-file -
+          else
+            [ "$(gh pr view "$PR" --json isDraft --jq .isDraft)" = "false" ] || gh pr ready "$PR"
+          fi
+
+          gh pr view "$PR" --json url --jq '"Sync PR: " + .url' | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the client logs
+        if: always() && steps.prepare.outputs.needed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Client logs
+          path: |
+            versions/*/run/logs/**
+            versions/*/run/crash-reports/**
+          if-no-files-found: ignore
