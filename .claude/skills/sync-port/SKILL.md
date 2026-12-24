@@ -32,6 +32,10 @@ as an edit, and a sync is small. Look up Minecraft names and signatures in the 1
 
 A failing test is a finding. Fix the cause, and change a test only when main changed what it should expect.
 
+Don't add tests that main doesn't have, or tools for them. Where one would be worth keeping, propose it in the PR under
+"Decisions needed", with what it would check and why main's tests don't, and leave it out. The maintainer answers by
+mentioning @claude on the PR, and only a yes there is a reason to write it. Tests that come from main are ported as usual.
+
 Comment a port edit as `// 1.21.1: <reason>` when the code doesn't show the reason and a later merge could revert it to
 main's version. A class that main doesn't have gives its reason in its doc comment.
 
@@ -52,7 +56,7 @@ workflow, a later step checks and pushes your work, so don't push.
    in JSON, new settings and actions, Java 22+ syntax, and build script changes.
 6. Run `./gradlew build` and start the clients, see "Verifying" in the notes. Compiling proves nothing about mixins. Then, for
    each commit from main, confirm that what it was meant to do happens on 1.21.1, including commits that merged cleanly.
-   Where no test would show it, extend the unit tests, or list it in the PR as not verified.
+   What you can't confirm goes in the PR as not verified.
 7. Bring the notes up to date.
 8. Commit everything as one merge commit with main as a parent, `sync with main at <short sha>`.
 9. Write the PR description to `<report>/body.md`.
@@ -103,7 +107,7 @@ empty ones, except "Not mechanical", where you write "None".
   ids. Build the list from the PR's whole diff against port/1.21.1. When unsure whether a change belongs, include it.
 - **Dropped**: each feature or part left out, and what 1.21.1 lacks.
 - **Verified** and **not verified**: what you ran, and what needs a person, such as a real controller.
-- **Decisions needed**
+- **Decisions needed**, including tests you propose.
 - As the last line: "Merge with a merge commit. Squashing makes the same conflicts return."
 
 Leave unsaid what the maintainer would neither act on nor miss: renames and other mechanical translation, how conflicts were
