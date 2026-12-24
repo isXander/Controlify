@@ -148,10 +148,6 @@ Main's JSON works unchanged. Unknown ids, tags and components never match, and o
 - `HolderSet.emptyNamed` throws when read.
 - `DebugLog` needs `PlatformMainUtil.IMPL`, so using it while decoding breaks unit tests.
 
-### Config
-- `ConfigCompatibilityTest` and `DriverPacketsTest` compare with files in `main-fixtures` that main wrote. When main changes the
-  schema, a setting, an action or a packet, edit them to match main's code, not what the port writes.
-
 ### Drivers
 - Buffers given to SDL must be direct. JNA reads from position to limit and does not move the position.
 - Steam reports are little endian, haptic audio is in native order.
