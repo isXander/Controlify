@@ -22,6 +22,7 @@ doesn't have. If 1.21.1 has it in another form, use that form, however much work
 
 - **Configs** are identical to main, since players move them between versions: same schema version, fields, action ids,
   defaults and migrations. A setting or action that means nothing here still loads and saves, but is ignored and hidden.
+  Values that are Minecraft class names, such as virtual mouse screens, may differ.
 - **Data files** keep main's format, so that resource packs written for main work here. Adapt the code that loads them.
 - **The public API** follows 1.21.1's conventions where Minecraft's own changed. For example, 26.4 folded mouseX, mouseY
   and delta time into the graphics object, while 1.21.1 passes them as parameters. The rest stays as on main.

@@ -42,7 +42,8 @@ Behaviour that a merge must not undo. Classes that main doesn't have explain the
 - Custom radial icons of type `model` must be an item id, because there is no `item_model` component. Unknown ids show a book.
 - One invalid contextual fact or rule is skipped with an error. Main skips the pack's whole file.
 - `PlainTextWidget` ignores hover and click styles.
-- Configs keep virtual mouse screens that can't be resolved. Main drops them.
+- Virtual mouse screens are saved by the class name the game runs with, as on main. Only config keys have to match main, so
+  that list does not carry over to or from Fabric's released jars.
 - Return on the sign keyboard finishes the sign, and the sign moves up only as far as the keyboard covers it. This is main's
   own behaviour before 26.4.
 - Vanilla's sprint threshold covers everything but swimming, so sprintfix only does that part.
@@ -149,10 +150,8 @@ Main's JSON works unchanged. Unknown ids, tags and components never match, and o
 
 ### Config
 - `ConfigCompatibilityTest` and `DriverPacketsTest` compare with files written by main's own code. When main changes the schema,
-  a setting, an action, a screen name or a packet, regenerate them from main with `src/test/main-fixtures-generator`, never by hand.
+  a setting, an action or a packet, regenerate them from main with `src/test/main-fixtures-generator`, never by hand.
   The generator uses main's API, so fix it there when that changes.
-- Screen names in configs are main's. When main renames a screen, `ScreenClassNamesTest` fails after regenerating: add it to
-  `RENAMED_ON_MAIN`, or to `NOT_ON_MAIN` if main has no such screen.
 
 ### Drivers
 - Buffers given to SDL must be direct. JNA reads from position to limit and does not move the position.

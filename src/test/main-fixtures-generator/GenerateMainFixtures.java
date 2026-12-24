@@ -27,7 +27,6 @@ import dev.isxander.controlify.impl.input.mapping.ControllerMapping;
 import dev.isxander.controlify.impl.input.mapping.GamepadInputs;
 import dev.isxander.controlify.impl.input.mapping.MappingEntry;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.joml.Vector3f;
@@ -35,17 +34,14 @@ import org.joml.Vector3f;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.lang.classfile.ClassFile;
 import java.lang.foreign.MemorySegment;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,8 +49,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.jar.JarEntry;
-import java.util.jar.JarFile;
 
 /// Writes the port's `main-fixtures` with main's own classes. This is written against main's API and Java 25,
 /// and must be kept working with main. See `generate.init.gradle.kts` for how to run it.
@@ -66,7 +60,6 @@ class GenerateMainFixtures {
 		Files.createDirectories(out);
 
 		writeJson(out.resolve("driver_packets.json"), driverPackets());
-		Files.write(out.resolve("screens.txt"), screens());
 
 		SharedConstants.tryDetectVersion();
 		Bootstrap.bootStrap();
@@ -117,9 +110,6 @@ class GenerateMainFixtures {
 		GlobalSettings global = manager.getSettings().globalSettings();
 		changeEverySetting(global, 1);
 		global.preferredProfile = 3;
-		// one that 1.21.1 has and one that it doesn't
-		global.virtualMouseScreens.add(screen("net.minecraft.client.gui.screens.inventory.BeaconScreen"));
-		global.virtualMouseScreens.add(screen("net.minecraft.client.gui.screens.inventory.NautilusInventoryScreen"));
 		global.analogueMovementWhitelist = new ArrayList<>(List.of("play.example.net", "192.168.0.2:25566"));
 		global.seenServers.add("seen.example.net");
 
@@ -256,43 +246,8 @@ class GenerateMainFixtures {
 		Files.writeString(file, new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(json) + "\n");
 	}
 
-	private static Class<?> screen(String name) throws ClassNotFoundException {
-		return Class.forName(name, false, GenerateMainFixtures.class.getClassLoader());
-	}
-
 	private static Identifier id(String id) {
 		return Identifier.parse(id);
-	}
-
-	// Screens
-
-	/// The names of every vanilla screen, since the config stores them.
-	private static List<String> screens() throws Exception {
-		Map<String, String> superclasses = new TreeMap<>();
-		URI jar = Screen.class.getProtectionDomain().getCodeSource().getLocation().toURI();
-		try (JarFile file = new JarFile(Path.of(jar).toFile())) {
-			for (JarEntry entry : Collections.list(file.entries())) {
-				if (entry.getName().endsWith(".class")) {
-					try (InputStream stream = file.getInputStream(entry)) {
-						var type = ClassFile.of().parse(stream.readAllBytes());
-						superclasses.put(type.thisClass().asInternalName(),
-								type.superclass().map(superclass -> superclass.asInternalName()).orElse(""));
-					}
-				}
-			}
-		}
-
-		String screen = Screen.class.getName().replace('.', '/');
-		return superclasses.keySet().stream()
-				.filter(name -> {
-					String type = name;
-					while (type != null && !type.equals(screen)) {
-						type = superclasses.get(type);
-					}
-					return type != null;
-				})
-				.map(name -> name.replace('/', '.'))
-				.toList();
 	}
 
 	// Driver packets. DriverPacketsTest builds the same ones.

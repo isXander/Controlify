@@ -2,9 +2,7 @@
   "schema_version": 17,
   "global": {
     "virtual_mouse_screens": [
-      "net.minecraft.client.gui.screens.inventory.AbstractContainerScreen",
-      "net.minecraft.client.gui.screens.inventory.BeaconScreen",
-      "net.minecraft.client.gui.screens.inventory.NautilusInventoryScreen"
+      "net.minecraft.client.gui.screens.inventory.AbstractContainerScreen"
     ],
     "mixed_input": true,
     "out_of_focus_input": true,

@@ -292,28 +292,6 @@ if (includeNatives) {
     }
 }
 
-/// Screen names
-
-// `<intermediary>=<mojang>` for every vanilla screen, so ScreenClassNames can save names that main can read
-val generateScreenNames = tasks.register<Sync>("generateScreenNames") {
-	group = "controlify/internal"
-
-	// tiny v2: `c <official> <intermediary> <named>`, separated by tabs
-	from(provider { loom.mappingsFile })
-	into(layout.buildDirectory.dir("generated-resources/screen-names"))
-	rename { "controlify-screen-names.properties" }
-	val screenClass = Regex("""c\t[^\t]+\t([^\t]+)\t([^\t]+Screen(?:\$[^\t]+)?)""")
-	filter { line ->
-		screenClass.matchEntire(line)?.destructured?.let { (intermediary, mojang) ->
-			"$intermediary=$mojang".replace('/', '.')
-		}
-	}
-}
-
-sourceSets.main {
-	resources.srcDir(generateScreenNames.map { it.destinationDir })
-}
-
 /// Testing
 
 fabricApi {

@@ -24,8 +24,6 @@ import java.util.stream.Stream;
 
 public class GlobalSettings {
 	public final Set<Class<?>> virtualMouseScreens;
-	// 1.21.1: screens of later versions and missing mods, kept so that saving does not drop them
-	private final List<String> unknownVirtualMouseScreens = new ArrayList<>();
 	public boolean mixedInput;
 	public boolean outOfFocusInput;
 	public ReachAroundMode reachAround;
@@ -117,10 +115,16 @@ public class GlobalSettings {
 	}
 
 	public static GlobalSettings fromDTO(GlobalConfig dto) {
-		GlobalSettings settings = new GlobalSettings(
+		return new GlobalSettings(
 				dto.virtualMouseScreens()
 						.stream()
-						.flatMap(className -> ScreenClassNames.findClass(className).stream())
+						.flatMap(className -> {
+							try {
+								return Stream.of(Class.forName(className));
+							} catch (ClassNotFoundException e) {
+								return Stream.empty();
+							}
+						})
 						.collect(Collectors.toSet()),
 				dto.mixedInput(),
 				dto.outOfFocusInput(),
@@ -137,18 +141,14 @@ public class GlobalSettings {
 				dto.bypassSteamInput(),
 				dto.seenBypassSteamInputNotice()
 		);
-		dto.virtualMouseScreens().stream()
-				.filter(className -> ScreenClassNames.findClass(className).isEmpty())
-				.forEach(settings.unknownVirtualMouseScreens::add);
-		return settings;
 	}
 
 	public GlobalConfig toDTO() {
 		return new GlobalConfig(
-				Stream.concat(
-						virtualMouseScreens.stream().map(type -> ScreenClassNames.toConfigName(type.getName())),
-						unknownVirtualMouseScreens.stream()
-				).toList(),
+				virtualMouseScreens
+						.stream()
+						.map(Class::getName)
+						.toList(),
 				mixedInput,
 				outOfFocusInput,
 				reachAround,

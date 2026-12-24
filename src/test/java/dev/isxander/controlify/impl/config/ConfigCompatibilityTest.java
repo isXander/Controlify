@@ -21,8 +21,6 @@ import dev.isxander.controlify.impl.config.dto.profile.ProfileConfig;
 import dev.isxander.controlify.impl.config.settings.ControlifySettings;
 import dev.isxander.controlify.impl.config.settings.profile.ProfileSettings;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.BeaconScreen;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DynamicTest;
@@ -41,7 +39,6 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /// Players move config files between Minecraft versions, so what main writes must load here and be saved unchanged.
 /// The files in `main-fixtures` were written by main's own `ConfigManager`, with every setting changed from its
@@ -109,17 +106,6 @@ class ConfigCompatibilityTest {
 		onMain.remove("someaddon:unknown_action");
 		onMain.remove("controlify_modded:key.some.mod");
 		assertEquals(onMain, registered);
-	}
-
-	/// Screens are stored by class name, and Fabric's runtime names differ from main's.
-	@Test
-	void virtualMouseScreensResolveAndKeepUnknownNames() throws IOException {
-		var settings = ControlifySettings.fromSharedDTO(migrator().migrateShared(read("shared.json")).config());
-		assertEquals(Set.of(AbstractContainerScreen.class, BeaconScreen.class), settings.globalSettings().virtualMouseScreens);
-
-		// a 26.x screen
-		var saved = settings.toSharedDTO().globalConfig().virtualMouseScreens();
-		assertTrue(saved.contains("net.minecraft.client.gui.screens.inventory.NautilusInventoryScreen"), saved::toString);
 	}
 
 	private static JsonElement encode(ProfileSettings settings) {
