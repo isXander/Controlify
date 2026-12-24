@@ -149,7 +149,8 @@ public abstract class AbstractContainerScreenMixin implements ContainerScreenBeh
 			)
 	)
 	private boolean allowItemSlotScrolling(boolean original) {
-		return original && !Controlify.instance().currentInputMode().isController();
+		// Mixed input still receives real mouse-wheel events, including from Steam Input.
+		return original && Controlify.instance().currentInputMode().isKeyboardMouse();
 	}
 	*///?}
 }
