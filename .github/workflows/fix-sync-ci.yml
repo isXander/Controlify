@@ -1,0 +1,179 @@
+name: Fix CI on sync PRs
+
+# When CI fails on the open sync PR (see sync-port.yml), lets Claude fix it, at most twice in a row.
+# After that, or when Claude gets stuck, the PR becomes a draft with a comment that asks for direction.
+# Drafts are left alone.
+on:
+  workflow_run:
+    workflows: [Build and Test]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+
+env:
+  SYNC_BRANCH: sync/1.21.1
+  MAX_ATTEMPTS: 2
+
+jobs:
+  fix:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure'
+      && github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.head_branch == 'sync/1.21.1'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+    # on the job, so that runs that have nothing to do with the sync don't take a place in the queue
+    concurrency:
+      group: sync-port
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SYNC_BRANCH }}
+          fetch-depth: 0
+
+      # Each fix is a commit that carries its number, so any other commit starts the count again.
+      - name: Check whether to try
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          REPORT: ${{ runner.temp }}/sync-report
+        run: |
+          set -euo pipefail
+          git config user.name "claude[bot]"
+          git config user.email "209825114+claude[bot]@users.noreply.github.com"
+
+          pr=$(gh pr list --head "$SYNC_BRANCH" --state open --json number,isDraft --jq '.[] | select(.isDraft | not) | .number' | head -1)
+          [ -n "$pr" ] || { echo "No open sync PR that is ready."; exit 0; }
+          [ "$(git rev-parse HEAD)" = "$FAILED_SHA" ] || { echo "The branch has newer commits."; exit 0; }
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+
+          last=$(git log -1 --format='%(trailers:key=CI-fix-attempt,valueonly)' | tr -dc 0-9)
+          attempt=$(( ${last:-0} + 1 ))
+          if [ "$attempt" -gt "$MAX_ATTEMPTS" ]; then
+            echo "gave_up=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "attempt=$attempt" >> "$GITHUB_OUTPUT"
+
+          mkdir -p "$REPORT"
+          gh run view "$RUN_ID" --log-failed > "$REPORT/ci.log"
+          gh pr view "$pr" --json body --jq .body > "$REPORT/body.md"
+
+      - name: Set up JDK
+        if: steps.check.outputs.attempt
+        uses: actions/setup-java@v5
+        with:
+          # the last one runs Gradle, the port compiles for and runs on 21
+          java-version: |
+            21
+            25
+          distribution: microsoft
+
+      - name: Set up Gradle
+        if: steps.check.outputs.attempt
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Use Maven Central mirror
+        if: steps.check.outputs.attempt
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/central-mirror.init.gradle ~/.gradle/init.d/
+
+      - name: Install what the clients need
+        if: steps.check.outputs.attempt
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dri xvfb libopenal1
+
+      # Claude only edits files. It gets a read-only token, and the next step commits and pushes.
+      - name: Fix with Claude
+        id: claude
+        if: steps.check.outputs.attempt
+        continue-on-error: true
+        # only for a run that hangs, and shorter than the job's so that the work is still saved
+        timeout-minutes: 160
+        uses: anthropics/claude-code-action@v1
+        env:
+          ALSOFT_DRIVERS: 'null'
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          # the pushes that CI ran on come from bots, and only accounts with write access can push to the branch
+          allowed_bots: '*'
+          prompt: |
+            CI failed on the open PR that syncs the Minecraft 1.21.1 port of Controlify with main. Find out why and fix the cause.
+            The run is unattended.
+
+            The log of the failed jobs is in ${{ runner.temp }}/sync-report/ci.log. The rules for the port are in
+            .claude/skills/sync-port/SKILL.md, with porting-notes.md next to it. They apply here too, above all "When you get
+            stuck". This is not a new sync, so don't merge anything. <report> is ${{ runner.temp }}/sync-report.
+
+            The same build passed before it was pushed, so compare what differs on CI. If the code is not at fault, such as when
+            a download failed, change nothing and say so in <report>/stuck.md.
+
+            Leave your changes uncommitted, and write a commit message to <report>/commit.txt. <report>/body.md holds the PR
+            description. Update it if the fix is not mechanical.
+          claude_args: >-
+            --model claude-opus-5-6
+            --effort medium
+            --add-dir ${{ runner.temp }}
+
+      - name: Get the sync app's token
+        id: app
+        if: steps.check.outputs.pr
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
+
+      - name: Push the fix
+        if: steps.check.outputs.pr
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          PR: ${{ steps.check.outputs.pr }}
+          ATTEMPT: ${{ steps.check.outputs.attempt }}
+          GAVE_UP: ${{ steps.check.outputs.gave_up }}
+          CLAUDE: ${{ steps.claude.outcome }}
+          FAILED_SHA: ${{ github.event.workflow_run.head_sha }}
+          FAILED_URL: ${{ github.event.workflow_run.html_url }}
+          REPORT: ${{ runner.temp }}/sync-report
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$REPORT"
+          stuck() { echo "::warning::$1"; printf '%s\n\n' "$1" >> "$REPORT/stuck.md"; }
+
+          if [ "$GAVE_UP" = "true" ]; then
+            stuck "CI [still fails]($FAILED_URL) after $MAX_ATTEMPTS attempts to fix it."
+          else
+            [ "$CLAUDE" = "success" ] || stuck "Claude was cut off while fixing CI, by an error or a usage limit. See [the run]($RUN_URL)."
+            if [ "$(git rev-parse HEAD)" != "$FAILED_SHA" ]; then
+              echo "::error::Claude moved the branch."
+              exit 1
+            fi
+
+            if [ -n "$(git status --porcelain)" ]; then
+              [ -s "$REPORT/commit.txt" ] || echo "fix CI" > "$REPORT/commit.txt"
+              git add -A
+              git -c core.hooksPath=/dev/null commit --quiet -F "$REPORT/commit.txt" --trailer "CI-fix-attempt: $ATTEMPT"
+              git -c core.hooksPath=/dev/null push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$SYNC_BRANCH"
+              [ ! -s "$REPORT/body.md" ] || gh pr edit "$PR" --body-file "$REPORT/body.md"
+            elif [ ! -s "$REPORT/stuck.md" ]; then
+              stuck "CI [failed]($FAILED_URL), and Claude found nothing to change. See [the run]($RUN_URL)."
+            fi
+          fi
+
+          if [ -s "$REPORT/stuck.md" ]; then
+            gh pr ready "$PR" --undo
+            {
+              printf '**CI is not fixed and needs direction.**\n\n'
+              head -c 50000 "$REPORT/stuck.md"
+              printf '\n\nReply with `@claude` and what to do.\n'
+            } | gh pr comment "$PR" --body-file -
+          fi
