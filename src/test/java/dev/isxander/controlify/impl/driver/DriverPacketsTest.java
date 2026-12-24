@@ -73,7 +73,7 @@ class DriverPacketsTest {
 		assertThrows(RuntimeException.class, () -> new DualsenseEffectsState().writeTo(buffer));
 	}
 
-	/// Every byte field gets its own value, in declaration order, like the fixture generator did.
+	/// Every byte field gets its own value, in declaration order, as in the saved packet.
 	private static DualsenseEffectsState distinctState() throws IllegalAccessException {
 		DualsenseEffectsState state = new DualsenseEffectsState();
 		byte next = (byte) 0xF0;
