@@ -8,10 +8,6 @@ on:
     workflows: [Build and Test]
     types: [completed]
 
-concurrency:
-  group: sync-port
-  cancel-in-progress: false
-
 permissions:
   actions: read
   contents: read
@@ -28,6 +24,10 @@ jobs:
       && github.event.workflow_run.event == 'pull_request'
       && github.event.workflow_run.head_branch == 'sync/1.21.1'
       && github.event.workflow_run.head_repository.full_name == github.repository
+    # on the job, so that runs that have nothing to do with the sync don't take a place in the queue
+    concurrency:
+      group: sync-port
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 180
 

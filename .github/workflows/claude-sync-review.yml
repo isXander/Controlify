@@ -1,33 +1,26 @@
 name: Claude on sync PRs
 
-# Lets `@claude` in a comment change an open sync PR (see sync-port.yml).
+# Lets `@claude` in a comment or review change an open sync PR (see sync-port.yml).
 # Needs the Claude GitHub App. The action itself only accepts people with write access.
 on:
   issue_comment:
     types: [created]
   pull_request_review_comment:
     types: [created]
-
-concurrency:
-  group: sync-port
-  cancel-in-progress: false
+  pull_request_review:
+    types: [submitted]
 
 jobs:
-  claude:
+  check:
     if: >-
-      contains(github.event.comment.body, '@claude')
-      && contains(fromJson('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+      contains(github.event.comment.body || github.event.review.body, '@claude')
+      && contains(fromJson('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association || github.event.review.author_association)
       && (github.event.issue.pull_request || github.event.pull_request)
     runs-on: ubuntu-latest
-    timeout-minutes: 180
-
     permissions:
-      contents: write
-      pull-requests: write
-      issues: write
-      actions: read
-      id-token: write
-
+      pull-requests: read
+    outputs:
+      sync: ${{ steps.pr.outputs.sync }}
     steps:
       - name: Check that this is a sync PR
         id: pr
@@ -39,14 +32,30 @@ jobs:
             --jq '"sync=" + ((.headRefName == "sync/1.21.1" and (.isCrossRepository | not) and .state == "OPEN") | tostring)' \
             >> "$GITHUB_OUTPUT"
 
+  claude:
+    needs: check
+    if: needs.check.outputs.sync == 'true'
+    # on the job, so that runs that have nothing to do with the sync don't take a place in the queue
+    concurrency:
+      group: sync-port
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: read
+      id-token: write
+
+    steps:
       - uses: actions/checkout@v7
-        if: steps.pr.outputs.sync == 'true'
         with:
           ref: sync/1.21.1
           fetch-depth: 0
 
       - name: Set up JDK
-        if: steps.pr.outputs.sync == 'true'
         uses: actions/setup-java@v5
         with:
           java-version: |
@@ -55,15 +64,12 @@ jobs:
           distribution: microsoft
 
       - name: Set up Gradle
-        if: steps.pr.outputs.sync == 'true'
         uses: gradle/actions/setup-gradle@v6
 
       - name: Use Maven Central mirror
-        if: steps.pr.outputs.sync == 'true'
         run: mkdir -p ~/.gradle/init.d && cp .github/gradle/central-mirror.init.gradle ~/.gradle/init.d/
 
       - name: Install what the clients need
-        if: steps.pr.outputs.sync == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y libgl1-mesa-dri xvfb libopenal1
@@ -71,7 +77,6 @@ jobs:
       - name: Answer with Claude
         id: claude
         uses: anthropics/claude-code-action@v1
-        if: steps.pr.outputs.sync == 'true'
         # only for a run that hangs, and shorter than the job's so that the work is still saved
         timeout-minutes: 160
         with:
