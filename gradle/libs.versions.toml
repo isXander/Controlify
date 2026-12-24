@@ -1,13 +1,12 @@
 [versions]
 fabric_loader = "0.20.1"
 sdl_natives = "fda4ece2775c"
-# *-local versions are unreleased builds, resolved from .local-maven
-sdl_java = "fda4ece2775c-local"
+sdl_java = "fda4ece2775c-13"
 quilt_parsers = "0.3.0"
-steamworks = "1.65-local"
+steamworks = "1.65-5"
 
-modstitch_manifests = "0.1.5"
-modstitch_multiloader = "0.1.12-local"
+modstitch_manifests = "0.1.6"
+modstitch_multiloader = "0.1.12"
 modstitch_modrepos = "0.1.2"
 fabric_loom = "1.19.7"
 neoforged_gradle = "7.1.39"
