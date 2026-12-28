@@ -333,8 +333,8 @@ tasks.test {
 	workingDir = testRunDir.get().asFile
 	doFirst { testRunDir.get().asFile.mkdirs() }
 
-	// ResourceFormatsTest decodes every shipped resource file, including the example addon's
-	val resourceRoots = listOf("src/main/resources", "src/example/resources").map { rootProject.file(it) }
+	// ResourceFormatsTest decodes every shipped resource file, including the built-in pack's and the example addon's
+	val resourceRoots = listOf("src/main/resources", "src/main/resources/resourcepacks/legacy_console", "src/example/resources").map { rootProject.file(it) }
 	inputs.files(resourceRoots).withPropertyName("resourceRoots")
 	systemProperty("controlify.test.resourceRoots", resourceRoots.joinToString(File.pathSeparator) { it.absolutePath })
 }

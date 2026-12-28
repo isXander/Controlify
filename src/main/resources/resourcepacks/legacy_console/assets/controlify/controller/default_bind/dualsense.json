@@ -1,5 +1,5 @@
 {
   "defaults": {
-    "controlify:show_player_list": "controlify:button/touchpad_1"
+    "controlify:show_player_list": ["controlify:button/touchpad_1"]
   }
 }
