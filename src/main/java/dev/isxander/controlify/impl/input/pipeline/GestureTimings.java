@@ -10,7 +10,7 @@ package dev.isxander.controlify.impl.input.pipeline;
 /// @param tapMaxNanos the longest press that still counts as a tap
 /// @param longPressNanos how long a press lasts before it counts as a long press; always greater than tapMaxNanos
 public record GestureTimings(long tapMaxNanos, long longPressNanos) {
-	public static final GestureTimings DEFAULT = ofMillis(200, 400);
+	public static final GestureTimings DEFAULT = ofMillis(350, 400);
 
 	public GestureTimings {
 		if (tapMaxNanos < 0 || longPressNanos <= tapMaxNanos) {
