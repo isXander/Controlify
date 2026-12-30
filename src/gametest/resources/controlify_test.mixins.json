@@ -18,6 +18,7 @@
     "SDLControllerBackendMixin"
   ],
   "client": [
+    "KeyboardHandlerMixin",
     "RecipeBookPageAccessor",
     "SDLEventHandlerAccessor",
     "SystemToastMixin",

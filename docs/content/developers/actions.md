@@ -277,6 +277,14 @@ radial menu, with a book icon unless it has a [radial icon](#radial-menu-icon). 
 `controlify_modded:` followed by the key mapping's name, lowercased, with every character other than `a-z`, `0-9`,
 `/`, `.`, `_` and `-` replaced by `_`.
 
+Mods that compare key events with their key mapping's bound key work too. When the action is pressed or released,
+Controlify sends a key event with a key that no keyboard has, and the key mapping reports being bound to that key
+while the event is handled. This doesn't work for code that polls the keyboard or checks for a hard-coded key.
+
+The action's layers come from the key mapping's context: `KeyMappingContext` in Fabric API on 26.4 and later, and
+`IKeyConflictContext` on NeoForge. An in-game mapping goes in `IN_GAME`, a screen mapping in `ANY_SCREEN`, and one
+that applies everywhere, or has no context, in both. Set a context to avoid needless binding conflicts.
+
 If your mod has a key mapping for something you've made an action for, the player would see both in the controls
 settings. Tell Controlify how they relate in `ActionEvents.REGISTER_PROXIES`, which fires right after
 `REGISTER_ACTIONS`:

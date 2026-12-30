@@ -11,10 +11,9 @@ import dev.isxander.controlify.api.action.ActionAccessor;
 import dev.isxander.controlify.api.controller.Controller;
 import dev.isxander.controlify.api.utils.event.EventSink;
 import dev.isxander.controlify.impl.Controlify;
-import dev.isxander.controlify.impl.action.KeyMappingHandle;
+import dev.isxander.controlify.impl.action.ActionProxyTarget;
 import dev.isxander.controlify.impl.action.ActionImpl;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -24,9 +23,9 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 /// Consumes an action's pulses and forwards its held state to explicitly registered key mappings.
-final class KeyMappingProxy implements EventSink<ControllerImpl> {
+final class ActionProxy implements EventSink<ControllerImpl> {
 	private final ActionAccessor action;
-	private final Map<KeyMapping, Target> keyMappings = new LinkedHashMap<>();
+	private final Map<ActionProxyTarget, Target> proxyTargets = new LinkedHashMap<>();
 	private @Nullable ControllerImpl owner;
 	private @Nullable Action ownedAction;
 	private long actionResetVersion;
@@ -35,12 +34,12 @@ final class KeyMappingProxy implements EventSink<ControllerImpl> {
 	private static final long PULSE_HOLD_NANOS = 100_000_000L;
 	private long pulseHoldUntilNanos;
 
-	KeyMappingProxy(ActionAccessor action) {
+	ActionProxy(ActionAccessor action) {
 		this.action = action;
 	}
 
-	void addKeyMapping(KeyMapping keyMapping, Predicate<Controller> toggleCondition) {
-		this.keyMappings.put(keyMapping, new Target(toggleCondition, new KeyMappingProxyState()));
+	void addTarget(ActionProxyTarget proxyTarget, Predicate<Controller> toggleCondition) {
+		this.proxyTargets.put(proxyTarget, new Target(toggleCondition, new KeyMappingProxyState()));
 	}
 
 	@Override
@@ -69,8 +68,8 @@ final class KeyMappingProxy implements EventSink<ControllerImpl> {
 		int pulses = 0;
 		while (resolvedAction.pulse().consumePulse()) {
 			pulses++;
-			for (KeyMapping keyMapping : this.keyMappings.keySet()) {
-				((KeyMappingHandle) keyMapping).controlify$click();
+			for (ActionProxyTarget target : this.proxyTargets.keySet()) {
+				target.controlify$click();
 			}
 		}
 		long now = System.nanoTime();
@@ -81,12 +80,12 @@ final class KeyMappingProxy implements EventSink<ControllerImpl> {
 			this.pulseHoldUntilNanos = now + PULSE_HOLD_NANOS;
 		}
 		boolean sourceDown = latchActive || now - this.pulseHoldUntilNanos < 0;
-		for (var entry : this.keyMappings.entrySet()) {
+		for (var entry : this.proxyTargets.entrySet()) {
 			var state = entry.getValue().state();
 			boolean wasDown = state.isDown();
 			state.update(entry.getValue().toggleCondition().test(controller), sourceDown, pulses);
 			if (wasDown || state.isDown()) {
-				((KeyMappingHandle) entry.getKey()).controlify$setDown(state.isDown());
+				entry.getKey().controlify$setDown(state.isDown());
 			}
 		}
 	}
@@ -95,9 +94,9 @@ final class KeyMappingProxy implements EventSink<ControllerImpl> {
 		if (this.owner != controller) {
 			return;
 		}
-		for (var entry : this.keyMappings.entrySet()) {
+		for (var entry : this.proxyTargets.entrySet()) {
 			if (entry.getValue().state().isDown()) {
-				((KeyMappingHandle) entry.getKey()).controlify$setDown(false);
+				entry.getKey().controlify$setDown(false);
 			}
 			entry.getValue().state().reset();
 		}

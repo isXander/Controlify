@@ -185,7 +185,9 @@ Leave screens on `DEFAULT` when they work with focus. The player's toggle exists
 Choosing any other mode removes that toggle for the screen. Container screens use `CURSOR_SCROLL`: the cursor moves
 between slots, and their behaviours decide what pressing does.
 
-Set the mode in your screen behaviour factory, with `context.virtualMouse().setMode(...)`. When the cursor doesn't
+Set the mode in your screen behaviour factory, with `context.virtualMouse().setMode(...)`. If you register a factory
+for a base class that other screens extend, use `setDefaultMode(...)` instead, which keeps a mode that a more specific
+factory has chosen. When the cursor doesn't
 click for you, `virtualMouse().emulateClicks(controller)` performs mouse clicks from the cursor's actions.
 
 The cursor snaps to snap points. Every widget already has one at its centre. Add more in `collectSnapPoints`, for

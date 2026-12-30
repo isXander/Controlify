@@ -167,4 +167,6 @@ The three abstract actions are generic actions that can do different things depe
 Controlify also creates an action for each key mapping another mod adds, unless that mod
 [handles the key mapping itself](../developers/actions#key-mappings). Its ID is `controlify_modded:<name>`, where
 `<name>` is the key mapping's name in lower case, with any character other than `a-z`, `0-9`, `/`, `.`, `_` and
-`-` replaced by `_`. These actions are in the `controlify:in_game` layer.
+`-` replaced by `_`. These actions are in the
+`controlify:in_game` layer, the `controlify:screen` layer or both, depending on the
+[context](../developers/actions#key-mappings) the mod gave its key mapping.

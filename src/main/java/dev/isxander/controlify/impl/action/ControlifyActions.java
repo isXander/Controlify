@@ -12,17 +12,13 @@ import dev.isxander.controlify.api.action.ActionProxyManager;
 import dev.isxander.controlify.api.action.ActionSpec;
 import dev.isxander.controlify.api.action.ActionSpecBuilder;
 import dev.isxander.controlify.api.action.BuiltinActionLayers;
-import dev.isxander.controlify.impl.action.proxy.ActionProxyManagerImpl;
-import dev.isxander.controlify.impl.platform.client.PlatformClientUtil;
 import dev.isxander.controlify.impl.utils.CUtil;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-import java.util.Locale;
 
 public final class ControlifyActions {
 	public static final String MODDED_ACTION_NAMESPACE = "controlify_modded";
@@ -453,28 +449,6 @@ public final class ControlifyActions {
 		Options options = Minecraft.getInstance().options;
 		proxies.proxyKeyMapping(ATTACK, options.keyAttack);
 		proxies.proxyKeyMapping(USE, options.keyUse);
-	}
-
-	public static void registerModdedActions() {
-		for (KeyMapping keyMapping : PlatformClientUtil.getModdedKeyMappings()) {
-			if (!ActionProxyManagerImpl.INSTANCE.shouldAutomaticallyProxyKeyMapping(keyMapping)) {
-				continue;
-			}
-			try {
-				String idPath = keyMapping.getName().toLowerCase(Locale.ROOT)
-						.replaceAll("[^a-z0-9/._-]", "_").trim();
-				Identifier id = Identifier.fromNamespaceAndPath(MODDED_ACTION_NAMESPACE, idPath);
-				ActionAccessor action = register(ActionSpec.builder()
-						.id(id)
-						.name(Component.translatable(keyMapping.getName()))
-						.description(Component.translatable("controlify.custom_binding.vanilla_description").withStyle(ChatFormatting.GRAY))
-						.category(keyMapping.getCategory().label())
-						.layer(BuiltinActionLayers.IN_GAME));
-				ActionProxyManagerImpl.INSTANCE.proxyKeyMapping(action, keyMapping);
-			} catch (Exception e) {
-				CUtil.LOGGER.error("Failed to automatically register modded action: {}", keyMapping.getName(), e);
-			}
-		}
 	}
 
 	private ControlifyActions() {

@@ -69,9 +69,8 @@ public final class VirtualMouseState implements VirtualMouse {
 		synchronizeMode();
 	}
 
-	/// A built-in default must not replace a mode explicitly selected by a more
-	/// specific factory, including an explicit selection of DEFAULT.
-	void setDefaultMode(VirtualMouseMode mode) {
+	@Override
+	public void setDefaultMode(VirtualMouseMode mode) {
 		if (!modeConfigured) {
 			setMode(mode);
 		}
