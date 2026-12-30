@@ -587,6 +587,7 @@
   "controlify.binding_category.debug": "Debug",
 
   "controlify.custom_binding.vanilla_description": "Automatically generated key binding from Fabric API.",
+  "controlify.custom_binding.neoforge_description": "Automatically generated key binding from NeoForge.",
 
   "controlify.guide.ingame.inventory": "Open Inventory",
   "controlify.guide.ingame.swim_up": "Swim Up",

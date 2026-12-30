@@ -14,7 +14,6 @@ import dev.isxander.controlify.impl.platform.client.events.LifecycleEvent;
 import dev.isxander.controlify.impl.platform.client.events.ScreenRenderEvent;
 import dev.isxander.controlify.impl.platform.client.events.TickEvent;
 import dev.isxander.controlify.impl.platform.client.resource.ControlifyReloadListener;
-import dev.isxander.controlify.fabric.mixins.KeyBindingRegistryImplAccessor;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientLoginNetworking;
@@ -27,7 +26,6 @@ import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.fabric.api.tag.client.v1.ClientTags;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -42,7 +40,6 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.tags.TagKey;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
@@ -115,11 +112,6 @@ public class FabricPlatformClientImpl implements PlatformClientUtilImpl {
 		//?} else {
 		//HudElementRegistry.addLast(id, renderLayer::render);
 		//?}
-	}
-
-	@Override
-	public Collection<KeyMapping> getModdedKeyMappings() {
-		return KeyBindingRegistryImplAccessor.getCustomKeys();
 	}
 
 	@Override

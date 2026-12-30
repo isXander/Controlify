@@ -106,6 +106,10 @@ dependencies {
     ifPresent("dep.fancy-menu-neoforge") {
         neoforgeCompileOnly("maven.modrinth:fancymenu:$it")
     }
+
+	ifPresent("dep.malilib") {
+		fabricCompileOnly("maven.modrinth:malilib:$it")
+	}
 }
 
 /// Stonecutter
@@ -117,6 +121,7 @@ stonecutter {
         put("sodium", hasProperty("dep.sodium"))
         put("simple_voice_chat", hasProperty("dep.svc"))
         put("fancy_menu", hasProperty("dep.fancy-menu"))
+		put("malilib", hasProperty("dep.malilib"))
     }
 }
 
@@ -176,9 +181,12 @@ manifests {
         entrypoint("main", "dev.isxander.controlify.fabric.impl.ControlifyBootstrap")
         entrypoint("client", "dev.isxander.controlify.fabric.impl.ControlifyBootstrap")
         entrypoint("server", "dev.isxander.controlify.fabric.impl.ControlifyBootstrap")
+        entrypoint("controlify", "dev.isxander.controlify.fabric.impl.action.FabricKeyMappingProxies")
+        ifPresent("dep.malilib") { entrypoint("controlify", "dev.isxander.controlify.fabric.compat.malilib.MalilibExtension") }
         dependency("fabricloader", REQUIRED, "[0.19,)")
 
         mixin("controlify-platform.fabric.mixins.json")
+        ifPresent("dep.malilib") { mixin("controlify-compat.malilib.mixins.json") }
 
         customData.putAll(rrlsData)
     }
@@ -344,7 +352,12 @@ tasks.test {
 // Fabric
 loom.runConfigs {
 	configureEach {
-		runDirectory = layout.projectDirectory.dir("run")
+		runDirectory = if (name == "clientGameTest") {
+			// Wiped before every run, so it must not be the development run directory.
+			layout.buildDirectory.dir("run/clientGameTest").get()
+		} else {
+			layout.projectDirectory.dir("run")
+		}
 	}
 
 	register("exampleClient") {

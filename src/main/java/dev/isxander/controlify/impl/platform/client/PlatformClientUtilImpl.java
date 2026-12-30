@@ -8,7 +8,6 @@ package dev.isxander.controlify.impl.platform.client;
 
 import dev.isxander.controlify.impl.platform.client.events.*;
 import dev.isxander.controlify.impl.platform.client.resource.ControlifyReloadListener;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -21,7 +20,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
 import java.util.function.Function;
 
 public interface PlatformClientUtilImpl {
@@ -42,8 +40,6 @@ public interface PlatformClientUtilImpl {
 	void addHudLayer(Identifier id, HudRenderLayer renderLayer);
 
 	void registerPostScreenRender(ScreenRenderEvent event);
-
-	Collection<KeyMapping> getModdedKeyMappings();
 
 	<I, O> void setupClientsideHandshake(
 			Identifier handshakeId,

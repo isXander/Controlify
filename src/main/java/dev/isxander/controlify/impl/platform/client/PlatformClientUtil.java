@@ -11,7 +11,6 @@ import dev.isxander.controlify.impl.platform.client.events.LifecycleEvent;
 import dev.isxander.controlify.impl.platform.client.events.ScreenRenderEvent;
 import dev.isxander.controlify.impl.platform.client.events.TickEvent;
 import dev.isxander.controlify.impl.platform.client.resource.ControlifyReloadListener;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -24,7 +23,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
 import java.util.function.Function;
 
 public final class PlatformClientUtil {
@@ -64,10 +62,6 @@ public final class PlatformClientUtil {
 
 	public static void addHudLayer(Identifier id, HudRenderLayer layer) {
 		IMPL.addHudLayer(id, layer);
-	}
-
-	public static Collection<KeyMapping> getModdedKeyMappings() {
-		return IMPL.getModdedKeyMappings();
 	}
 
 	public static <I, O> void setupClientsideHandshake(

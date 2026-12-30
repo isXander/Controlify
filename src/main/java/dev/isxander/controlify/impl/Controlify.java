@@ -263,7 +263,7 @@ public class Controlify implements ControlifyApi {
 			}
 			ActionSpecRegistryImpl.Events.REGISTER_ACTIONS.emit(ActionSpecRegistryImpl.INSTANCE);
 			ActionProxyManagerImpl.Events.REGISTER_PROXIES.emit(ActionProxyManagerImpl.INSTANCE);
-			ControlifyActions.registerModdedActions();
+			ActionProxyManagerImpl.Events.REGISTER_AUTOMATIC_PROXIES.emit(ActionProxyManagerImpl.INSTANCE);
 		} finally {
 			ActionSpecRegistryImpl.INSTANCE.lock();
 			ActionProxyManagerImpl.INSTANCE.lock();

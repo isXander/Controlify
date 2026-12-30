@@ -6,7 +6,6 @@
  */
 package dev.isxander.controlify.neoforge.impl.platform.client;
 
-import dev.isxander.controlify.neoforge.impl.platform.VanillaKeyMappingHolder;
 import dev.isxander.controlify.impl.platform.client.CreativeTabHelper;
 import dev.isxander.controlify.impl.platform.client.HudRenderLayer;
 import dev.isxander.controlify.impl.platform.client.PlatformClientUtilImpl;
@@ -15,9 +14,7 @@ import dev.isxander.controlify.impl.platform.client.events.LifecycleEvent;
 import dev.isxander.controlify.impl.platform.client.events.ScreenRenderEvent;
 import dev.isxander.controlify.impl.platform.client.events.TickEvent;
 import dev.isxander.controlify.impl.platform.client.resource.ControlifyReloadListener;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -40,14 +37,9 @@ import net.neoforged.neoforge.event.GameShuttingDownEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
 import java.util.function.Function;
 
 public class NeoforgePlatformClientImpl implements PlatformClientUtilImpl {
-	private @Nullable Collection<KeyMapping> moddedKeyMappings;
-
 	@Override
 	public void registerClientTickStarted(TickEvent event) {
 		NeoForge.EVENT_BUS.<ClientTickEvent.Pre>addListener(e -> {
@@ -129,23 +121,6 @@ public class NeoforgePlatformClientImpl implements PlatformClientUtilImpl {
 			//event.onRender(e.getScreen(), e.getGuiGraphics(), e.getMouseX(), e.getMouseY(), e.getPartialTick());
 			//?}
 		});
-	}
-
-	@Override
-	public Collection<KeyMapping> getModdedKeyMappings() {
-		if (moddedKeyMappings == null)
-			moddedKeyMappings = calculateModdedKeyMappings();
-		return moddedKeyMappings;
-	}
-
-	private Collection<KeyMapping> calculateModdedKeyMappings() {
-		Options options = Minecraft.getInstance().options;
-		KeyMapping[] vanillaAndModded = options.keyMappings;
-		List<KeyMapping> vanillaOnly = Arrays.asList(((VanillaKeyMappingHolder) options).controlify$getVanillaKeys());
-
-		return Arrays.stream(vanillaAndModded)
-				.filter(key -> !vanillaOnly.contains(key))
-				.toList();
 	}
 
 	@Override

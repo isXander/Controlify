@@ -6,6 +6,9 @@
  */
 package dev.isxander.controlify.neoforge.mixins;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import dev.isxander.controlify.impl.action.proxy.KeyEmulationContext;
 import dev.isxander.controlify.neoforge.impl.platform.VanillaKeyMappingHolder;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Options;
@@ -40,6 +43,12 @@ public class OptionsMixin implements VanillaKeyMappingHolder {
 	)
 	private void storeVanillaKeybindsBeforeModification(CallbackInfo ci) {
 		this.controlify$vanillaKeyMappings = Arrays.copyOf(keyMappings, keyMappings.length);
+	}
+
+	// Emulated key mappings report having no modifier, which must not be saved.
+	@WrapMethod(method = "save")
+	private void saveRealKeyMappings(Operation<Void> original) {
+		KeyEmulationContext.suspend(original::call);
 	}
 
 	@Override

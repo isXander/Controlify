@@ -15,6 +15,7 @@
   "client": [
     "CreativeModeInventoryScreenAccessor",
     "CreativeModeTabPageManagerAccessor",
+    "KeyMappingMixin",
     "OptionsMixin"
   ]
 }

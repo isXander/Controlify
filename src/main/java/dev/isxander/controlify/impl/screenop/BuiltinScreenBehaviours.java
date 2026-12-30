@@ -56,7 +56,7 @@ public final class BuiltinScreenBehaviours {
 		registry.<TitleScreen>register(TitleScreen.class, TitleScreenBehaviour::new);
 		registry.<SelectWorldScreen>register(SelectWorldScreen.class, SelectWorldScreenBehaviour::new);
 		registry.<AbstractContainerScreen<?>>register((Class) AbstractContainerScreen.class, context -> {
-			((ScreenContextImpl<?>) context).virtualMouse().setDefaultMode(VirtualMouseMode.CURSOR_SCROLL);
+			context.virtualMouse().setDefaultMode(VirtualMouseMode.CURSOR_SCROLL);
 			return new ContainerScreenBehaviour(context);
 		});
 		registry.<AbstractRecipeBookScreen<?>>register((Class) AbstractRecipeBookScreen.class, RecipeBookScreenBehaviour::new);

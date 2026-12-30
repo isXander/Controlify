@@ -36,6 +36,14 @@ public interface VirtualMouse {
 	/// @param mode the policy to apply
 	void setMode(VirtualMouseMode mode);
 
+	/// Changes the screen's cursor policy unless [#setMode] has already chosen one.
+	/// Use this when registering a behaviour for a base screen type. Factories for more specific
+	/// types run first within a priority, so with [#setMode] the base type would replace their choice.
+	/// The first default applied to a screen is kept.
+	///
+	/// @param mode the policy to apply if none has been chosen
+	void setDefaultMode(VirtualMouseMode mode);
+
 	/// Reports whether this cursor is currently active.
 	/// An enabled policy alone is insufficient: the screen must be active, controller input
 	/// must be in use with a current controller, and the cursor must not be suspended.
